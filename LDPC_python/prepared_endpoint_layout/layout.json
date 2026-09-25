@@ -1,0 +1,79 @@
+{
+  "schema": "ldpc-endpoint-compact-v1",
+  "matrix_dir": "C:\\Users\\123\\Desktop\\LDPCjiucuobianma\\LDPC_python\\matrices",
+  "mapping": {
+    "+1": [
+      7,
+      -8
+    ],
+    "0": [
+      -8,
+      -8
+    ],
+    "-1": [
+      -8,
+      7
+    ],
+    "differential_scale": 15
+  },
+  "equivalence": "A_multivalue first 95 rows are represented by digitally scaling beta with edge_scale, while RRAM stores A_all_one connectivity",
+  "regions": [
+    {
+      "name": "A2_0_63",
+      "addr": [
+        0,
+        0,
+        3,
+        128
+      ],
+      "first": 0,
+      "stop": 64,
+      "stage": "A2",
+      "target_file": "A2_0_63_target.npy",
+      "rows_file": "A2_0_63_rows_pad.npy",
+      "height_file": "A2_0_63_col_height.npy",
+      "used_pair_mask_file": "A2_0_63_used_pair_mask.npy",
+      "logical_columns": 64,
+      "used_pairs": 188,
+      "target_sha256": "cd6db129898894662f6e124c0d34039195611e279068e1ec58545c6135a2f99d"
+    },
+    {
+      "name": "A2_64_94",
+      "addr": [
+        3,
+        0,
+        3,
+        62
+      ],
+      "first": 64,
+      "stop": 95,
+      "stage": "A2",
+      "target_file": "A2_64_94_target.npy",
+      "rows_file": "A2_64_94_rows_pad.npy",
+      "height_file": "A2_64_94_col_height.npy",
+      "used_pair_mask_file": "A2_64_94_used_pair_mask.npy",
+      "logical_columns": 31,
+      "used_pairs": 61,
+      "target_sha256": "6e4682ebd15a880aa790a6898a09f7a4fbb0af1b81dbfc5ff76828f6cf9c4ca5"
+    },
+    {
+      "name": "A5_0_37",
+      "addr": [
+        6,
+        0,
+        4,
+        76
+      ],
+      "first": 0,
+      "stop": 38,
+      "stage": "A5",
+      "target_file": "A5_0_37_target.npy",
+      "rows_file": "A5_0_37_rows_pad.npy",
+      "height_file": "A5_0_37_col_height.npy",
+      "used_pair_mask_file": "A5_0_37_used_pair_mask.npy",
+      "logical_columns": 38,
+      "used_pairs": 133,
+      "target_sha256": "d48b92fa981814c03546cb21b56908934b49bebcc62ac4aad432186276566beb"
+    }
+  ]
+}

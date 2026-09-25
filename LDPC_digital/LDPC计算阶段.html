@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>LDPC 计算阶段</title>
+<style>
+:root { --bg:#f6f4ef; --ink:#1c1917; --muted:#57534e; --line:#d6d3d1; }
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.55 "Segoe UI","Source Han Sans SC",sans-serif; background:var(--bg); color:var(--ink); }
+header { background:#1c1917; color:#fafaf9; padding:22px 6vw 16px; }
+header a { color:#fdba74; }
+main { max-width:36rem; margin:0 auto; padding:22px 16px 64px; }
+.box { border:1px solid var(--line); background:#fff; padding:10px 12px; }
+.box b { display:block; }
+.box span { color:var(--muted); font-size:14px; }
+.mvm { border-color:#9a3412; background:#fff7ed; }
+.dig { border-color:#1e3a5f; background:#eff6ff; }
+.io { background:#f5f5f4; }
+.arr { text-align:center; color:var(--muted); line-height:1.2; padding:4px 0; }
+.loop { border:1px dashed #9a3412; padding:10px; margin:6px 0; }
+h2 { font-size:1.05rem; color:#9a3412; }
+</style>
+</head>
+<body>
+<header>
+  <h1 style="margin:0;font-size:1.35rem;">LDPC 计算阶段</h1>
+  <p>版本 1 的一轮译码。褐色是矩阵乘，蓝色是数字逻辑。位宽说明在 <a href="位宽版本2_20260924.md">位宽版本2_20260924.md</a>。</p>
+</header>
+<main>
+<div class="box io"><b>1. 装入信道</b><span>38 个 LLR。按键时每个都是 +2；串口时是 76 字节。版本 1 这里就是 16 位 Q8.8。</span></div>
+<div class="arr">↓ start</div>
+<div class="loop">
+  <div class="arr" style="text-align:left;">一轮。版本 1 固定做 6 轮。</div>
+  <div class="box mvm"><b>2. A2 矩阵乘</b><span>95 路加法。每路少加自己那一根，得到 α。版本 1：输入 16 位，累加到 21 位再截成 16 位。</span></div>
+  <div class="arr">↓ 95 个 α</div>
+  <div class="box dig"><b>3. Min-Sum</b><span>13 个检查员。符号相乘，幅度取最小。写出 β。不是矩阵乘。</span></div>
+  <div class="arr">↓ β，再右移一位做 0.5，然后限幅</div>
+  <div class="box mvm"><b>4. A5 矩阵乘</b><span>38 路加法。这个比特上的 β 和信道全部相加，得到后验。</span></div>
+  <div class="arr">↓ 38 个后验</div>
+  <div class="box dig"><b>5. 硬判决和综合征</b><span>后验为负判 1，为正判 0。再算 13 个检查员的举手人数。版本 1 不在这里提前停。</span></div>
+  <div class="arr">未满 6 轮 → 回到 A2</div>
+</div>
+<div class="arr">↓ 6 轮结束</div>
+<div class="box io"><b>6. 送出结果</b><span>硬判决 38 位、综合征权重。串口再打包发出。这一段不参与加法。</span></div>
+<h2>版本 2 改哪些阶段的位宽</h2>
+<p>第 1 步：阶段 1、3、5 的消息改为 6 bit；阶段 2 和 4 的加法改为 8 bit 累加，写回前饱和到 6 bit。第 2 步：阶段 2 和 4 的加法器离开 FPGA，只留请求和应答。</p>
+</main>
+</body>
+</html>

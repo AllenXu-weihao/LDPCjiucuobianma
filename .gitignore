@@ -1,0 +1,16 @@
+# Vivado 工程与产物（体积大，可由 tcl 一键重建）
+vivado_xc7a35t_v3*/
+vivado_xc7a35t_v3_sim/
+.Xil/
+*.jou
+*.str
+*.log
+*.wdb
+
+# 仿真临时产物
+prep_log.txt
+xsim_results.csv
+
+# 系统文件
+Thumbs.db
+desktop.ini

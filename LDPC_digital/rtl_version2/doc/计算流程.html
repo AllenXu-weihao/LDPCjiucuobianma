@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>版本 2 计算流程</title>
+<style>
+:root { --bg:#f6f4ef; --ink:#1c1917; --muted:#57534e; --line:#d6d3d1; }
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.55 "Segoe UI","Source Han Sans SC",sans-serif; background:var(--bg); color:var(--ink); }
+header { background:#1c1917; color:#fafaf9; padding:22px 6vw 16px; }
+header p { color:#d6d3d1; max-width:40rem; }
+main { max-width:38rem; margin:0 auto; padding:22px 16px 64px; }
+.box { border:1px solid var(--line); background:#fff; padding:10px 12px; }
+.box b { display:block; }
+.box span { color:var(--muted); font-size:14px; }
+.stub { border-color:#9a3412; background:#fff7ed; }
+.dig { border-color:#1e3a5f; background:#eff6ff; }
+.io { background:#f5f5f4; }
+.arr { text-align:center; color:var(--muted); padding:4px 0; }
+.loop { border:1px dashed #9a3412; padding:10px; margin:6px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1 style="margin:0;font-size:1.35rem;">版本 2 计算流程</h1>
+  <p>综合和布局布线之前的流程。褐色是 <code>ldpc_mvm_stub</code>，没有加法器。蓝色仍是数字逻辑。固定 6 轮。</p>
+</header>
+<main>
+<div class="box io"><b>1. 装入信道</b><span>38 个 LLR，每个 16 位。按键示例每个都是 +2（整数 512）。串口则收 76 字节。然后给译码器一个周期的 start。</span></div>
+<div class="arr">↓</div>
+<div class="loop">
+  <div class="arr" style="text-align:left;">第 1 轮到第 6 轮，每轮 6 个核心时钟。</div>
+  <div class="box stub"><b>2. 发出 A2</b><span>译码器把 95 个 β 和 38 个信道拼成 133 路，<code>stage_a5 = 0</code>，拉高 request_valid。</span></div>
+  <div class="arr">↓ 下一拍</div>
+  <div class="box stub"><b>3. 桩电路回答 A2</b><span>mvm_valid 拉高，95 路 mvm_data 全部是 0。没有 CARRY4，也不做 x[1]+x[2]+x[95]。</span></div>
+  <div class="arr">↓ α = 0</div>
+  <div class="box dig"><b>4. Min-Sum</b><span>13 个检查员看到的 α 全是 0，写出的 β 也是 0。随后的 0.5 右移和限幅仍执行，结果还是 0。</span></div>
+  <div class="arr">↓ β = 0</div>
+  <div class="box stub"><b>5. 发出 A5</b><span>同一组 133 路输入再送一次，<code>stage_a5 = 1</code>。</span></div>
+  <div class="arr">↓ 下一拍</div>
+  <div class="box stub"><b>6. 桩电路回答 A5</b><span>把输入里后 38 个信道 LLR 抄进 mvm_data 的前 38 路。后验等于信道，因为 β 是 0。</span></div>
+  <div class="arr">↓ 38 个后验</div>
+  <div class="box dig"><b>7. 硬判决和综合征</b><span>后验为负判 1，为正判 0。再算 13 个检查员的举手人数。+2 全是正数，硬判决为 0，综合征为 0。未满 6 轮就回到第 2 步。</span></div>
+</div>
+<div class="arr">↓ 6 轮结束</div>
+<div class="box io"><b>8. 送出结果</b><span>result_valid 拉高。串口发出 0xA5、综合征、5 字节硬判决、0x5A。LED 按版本 1 的含义点亮。</span></div>
+<p>和第 1 版的差别只在第 3 步和第 6 步：那里不再做 95 路和 38 路加法。信道里若真有错，这 6 轮不会把比特拉向合法码字，硬判决只跟信道符号走。</p>
+</main>
+</body>
+</html>

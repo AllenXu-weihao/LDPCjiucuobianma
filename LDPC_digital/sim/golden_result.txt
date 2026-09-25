@@ -1,0 +1,1 @@
+syndrome=0 hard=0000000000

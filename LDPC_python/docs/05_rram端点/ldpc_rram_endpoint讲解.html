@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ldpc_rram_endpoint.py · 稀疏图怎么落到阵列</title>
+<style>
+:root { --bg:#f6f4ef; --ink:#1c1917; --muted:#57534e; --acc:#9a3412;
+        --card:#fff; --line:#d6d3d1; --code:#1e293b; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font:16px/1.65 "Source Han Sans SC","Noto Sans SC","Segoe UI",sans-serif;
+       background:var(--bg); color:var(--ink); }
+a { color:var(--acc); }
+header { background:#1c1917; color:#fafaf9; padding:28px 8vw 20px; }
+header p { color:#d6d3d1; max-width:48rem; margin:8px 0 0; }
+.badge { display:inline-block; background:#ea580c; color:#fff; font-size:12px; letter-spacing:.06em; padding:3px 8px; }
+nav.top { display:flex; flex-wrap:wrap; gap:14px; margin-top:12px; font-size:14px; }
+nav.top a { color:#fdba74; }
+.wrap { display:grid; grid-template-columns:200px 1fr; gap:24px; max-width:1180px; margin:0 auto; padding:24px 20px 80px; }
+@media (max-width:860px) { .wrap { grid-template-columns:1fr; } .toc { display:none; } }
+.toc { position:sticky; top:16px; align-self:start; font-size:13px; line-height:1.7; }
+.toc a { color:var(--muted); text-decoration:none; display:block; }
+.toc a:hover { color:var(--acc); }
+h2 { color:var(--acc); margin:2.2rem 0 .6rem; padding-top:.4rem; border-top:1px solid var(--line); }
+h2:first-child { border-top:0; margin-top:0; }
+h3 { margin:1.1rem 0 .35rem; font-size:1.05rem; }
+code { font-family:Consolas,ui-monospace,monospace; font-size:.9em; background:#efeae4; padding:.1em .35em; }
+pre.eq, pre.code { background:var(--code); color:#e2e8f0; padding:12px 14px; overflow:auto;
+        font:13px/1.5 Consolas,ui-monospace,monospace; }
+.card { background:var(--card); border:1px solid var(--line); padding:14px 16px; margin:12px 0; }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.btn { border:1px solid var(--line); background:#fff; padding:5px 10px; cursor:pointer; font:inherit; }
+.btn.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+.tiny { font-size:13px; color:var(--muted); }
+table.plain { border-collapse:collapse; width:100%; background:#fff; font-size:14px; margin:10px 0; }
+table.plain th, table.plain td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+table.plain th { background:#fff7ed; }
+.cell { width:52px; height:40px; display:flex; align-items:center; justify-content:center;
+        font-family:Consolas,ui-monospace,monospace; font-weight:600; }
+.pair { display:flex; gap:4px; }
+.hi { background:#9a3412; color:#fff7ed; }
+.lo { background:#e7e5e4; color:#1c1917; }
+.call { background:#fff7ed; border-left:3px solid var(--acc); padding:8px 12px; margin:12px 0; }
+.flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+.flow .box { background:#fff; border:1px solid var(--line); padding:8px 10px; font-size:13px; text-align:center; }
+.flow .box.acc { background:#9a3412; color:#fff7ed; border-color:#9a3412; }
+.flow .arr { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">LDPC · 稀疏图 · 端点对 · 不写阵列</span>
+  <h1 style="margin:10px 0 0;font-size:1.7rem;">ldpc_rram_endpoint.py 接到哪条原理</h1>
+  <p>译码公式仍是变量节点求和、校验节点 Min-Sum。这份文件只把「图上的 1」写成阵列上的列差。0.5 和 Min-Sum 留在数字侧。默认不写 RRAM。</p>
+  <nav class="top">
+    <a href="00_阅读顺序与依赖.md">函数阅读顺序</a>
+    <a href="../../ldpc_rram_endpoint.py">源码</a>
+    <a href="../ldpc_reference讲解.html">reference 原理总讲</a>
+    <a href="../0.5从矩阵挪到输入.html">0.5 挪到输入</a>
+  </nav>
+</header>
+<div class="wrap">
+<nav class="toc">
+  <b>目录</b>
+  <a href="#s1">1. 这份文件不译码</a>
+  <a href="#s2">2. 低密度才能压列</a>
+  <a href="#s3">3. 边变成列差</a>
+  <a href="#s4">4. 0.5 仍在输入上</a>
+  <a href="#s5">5. 三块地址</a>
+  <a href="#s6">6. 写与读回</a>
+  <a href="#s7">7. MVM 仍是求和</a>
+  <a href="#s8">8. 函数对照</a>
+</nav>
+<main>
+
+<h2 id="s1">1. 这份文件不重新发明 LDPC</h2>
+<p><a href="../ldpc_reference讲解.html">ldpc_reference.py</a> 已经把原理跑通：</p>
+<pre class="eq">alpha[e]     = Lch[bit] + Σ(同比特其它边的 β)     ← A2，排除自己
+β            = Min-Sum(α)                          ← 数字校验节点
+posterior[v] = Lch[v] + Σ(该比特全部 β)            ← A5，不排除
+硬判决       = posterior &lt; 0
+伴随式       = nnz(H c mod 2)</pre>
+<p><code>ldpc_rram_endpoint.py</code> 只替换 A2/A5 这两次<strong>线性求和</strong>的载体。校验节点的符号、最小、次小仍是 <code>check_node_min_sum</code>。奇偶校验矩阵 H 也不在这里重建，布局来自 <code>load_matrices</code> 读到的全 1 CSV，而 CSV 必须等于代码里的 Tanner 图。</p>
+<div class="flow">
+  <div class="box">H 的 1</div><div class="arr">→</div>
+  <div class="box">A2/A5 全 1</div><div class="arr">→</div>
+  <div class="box acc">压缩非零行</div><div class="arr">→</div>
+  <div class="box acc">端点对列差</div><div class="arr">→</div>
+  <div class="box">阵列求和</div><div class="arr">→</div>
+  <div class="box">回到 Min-Sum</div>
+</div>
+<div class="call"><code>main</code> 默认 dry-run。没有 <code>--execute</code> 不 import SDK，不改 RRAM。讲解这一页也不写板。</div>
+
+<h2 id="s2">2. 低密度：133 行里只有几个 1，所以能压成高度 3 或 4</h2>
+<p>A2 是 133×95。一行输入要么是某条边的 β，要么是某个比特的 Lch。一列只在「该加的那几行」上是 1，其余是 0。这就是稀疏：变量节点的度很小。</p>
+<p><code>compress_columns</code> 把一列里的 0 抽掉，只留下非零的原始行号。本码压完：</p>
+<pre class="eq">A2 最大列深 3     A5 最大列深 4</pre>
+<p>阵列不用铺 133 行。DAC 只送那 3 个或 4 个输入分量，乘的仍是原来的 1。图没变，窗口变短了。</p>
+<p>玩具列 <code>[0, 1, 0, 0, 1, 0]</code>：行号 <code>[1, 4]</code>，高度 2。MVM 就是 <code>x[1] + x[4]</code>。若这是 A2 的某一列，这两个下标一个是邻居边的 β，一个是该比特的 Lch，并且<strong>不含当前边自己</strong>。</p>
+<p>说明：<a href="02_compress_columns.md">compress_columns</a></p>
+
+<h2 id="s3">3. 图上的 1 写成列差 +15，不是写成 0.5</h2>
+<p>一个逻辑权重占相邻两列，用极端阻态：</p>
+<pre class="eq">+1 → [ 7, −8]  列差 +15
+ 0 → [−8, −8]  列差   0
+−1 → [−8,  7]  列差 −15</pre>
+<p>当前压缩矩阵只有 +1 和填充 0。−1 的编码留着，现有 LDPC 图用不上。点一下逻辑值看两列：</p>
+<div class="row">
+  <button class="btn on" id="b1" type="button">逻辑 +1</button>
+  <button class="btn" id="b0" type="button">逻辑 0</button>
+  <button class="btn" id="bm" type="button">逻辑 −1</button>
+</div>
+<div class="card" id="enc"></div>
+<p>读回不会总是精确 ±15。功能判据留了容差 2：列差 ≥ 13 当 +1，|差| ≤ 2 当 0，中间当不确定（99）。不确定不当成边，也不当成无边。</p>
+<p>拖动列差：</p>
+<div class="row">
+  <input id="diff" type="range" min="-20" max="20" value="15" />
+  <span id="diffLab"></span>
+</div>
+<p>说明：<a href="01_endpoint_encode_ternary.md">endpoint_encode_ternary</a> · <a href="06_classify_difference.md">classify_difference</a> · <a href="07_readback_metrics.md">readback_metrics</a></p>
+
+<h2 id="s4">4. 0.5 仍乘在前 95 个 beta 上</h2>
+<p>Min-Sum 幅度偏大，所以每条边有一个 0.5。结合律：</p>
+<pre class="eq">[β, Lch] @ A_multivalue  ==  [0.5×β, Lch] @ A_all_one</pre>
+<p>本文件只存右边的 <code>A_all_one</code>。<code>prepare_layout</code> 把 <code>edge_scale</code>（95 个 0.5）另存成 <code>edge_scale.npy</code>。阵列格子里没有 0.5，也就不必写中间阻态。</p>
+<p><code>EndpointRRAMBackend</code> 收到的 <code>x</code> 在 endpoint 模式下已经是 <code>[edge_scale×β, Lch]</code>。它只做全 1 连通上的求和。</p>
+<p>对照：<a href="../0.5从矩阵挪到输入.html">0.5 从矩阵挪到输入</a></p>
+
+<h2 id="s5">5. 差分把宽度翻倍，所以 A2 拆成两块</h2>
+<pre class="eq">A2 逻辑列 0..63   → [0, 0, 3, 128]    64 对
+A2 逻辑列 64..94  → [3, 0, 3,  62]    31 对
+A5 逻辑列 0..37   → [6, 0, 4,  76]    38 对</pre>
+<p>128 列是阵列宽度上限，64×2 刚好一块。剩下 31 对放到下一行窗。A5 高度 4、宽 76，一行窗放得下。<code>_validate_addr</code> 只保证矩形在 576×128 里。</p>
+<p><code>prepare_layout</code> 检查编码后的形状等于地址的高和宽。对不上就不写 <code>layout.json</code>。这一步仍不碰硬件。</p>
+<p>说明：<a href="03_validate_addr.md">_validate_addr</a> · <a href="04_prepare_layout.md">prepare_layout</a></p>
+
+<h2 id="s6">6. 写阵列只发生在 --execute</h2>
+<p><code>program_layout</code> 对三块：读 before → <code>set_weight_int4</code>（默认脉宽循环 480）→ 读若干次 → 中位数再打分。结果目录留下脚本、layout、target、读回和 report。</p>
+<p>写脉宽、读回次数、芯片号是实验旋钮，和译码迭代次数 6 不是同一个数。读回看的是列差还像不像 ±15 或 0，也就是边还在不在。</p>
+<p><code>load_sdk_array</code> 只为板端 Python 3.6 改掉一行 f-string。dry-run 不会调用它。</p>
+<p>说明：<a href="05_load_sdk_array.md">load_sdk_array</a> · <a href="08_program_layout.md">program_layout</a> · <a href="10_main.md">main</a></p>
+
+<h2 id="s7">7. 阵列 MVM 仍是变量节点那一次加法</h2>
+<p><code>EndpointRRAMBackend</code> 不在 <code>main</code> 里。它是 <code>decode</code> 的 <code>array_mvm</code>。</p>
+<p>每一逻辑列：用 <code>rows_pad</code> 从 133 维 <code>x</code> 里取出该加的分量，送到这一对物理列。正输入、负输入各做一次，列差相减再除 2，用来消偏置。重复两次取平均。<code>it_time</code> 是积分时间，默认 8，不是 6 轮译码。</p>
+<pre class="eq">A2 的一列输出 → 这条边的 alpha（外信息）
+A5 的一列输出 → 这个比特的 posterior（后验）
+然后数字侧继续 Min-Sum、clip、硬判决、伴随式</pre>
+<p>没有校准系数时，返回的是 ADC 域差分，和 CPU 的 <code>x @ A</code> 尺度不一定相同。对原理来说，加的是哪些行必须对；尺度是后面的 slope / intercept。</p>
+<p>说明：<a href="09_EndpointRRAMBackend.md">EndpointRRAMBackend</a></p>
+
+<h2 id="s8">8. 391 行怎样对应原理</h2>
+<table class="plain">
+  <tr><th>行</th><th>函数</th><th>LDPC 上的位置</th><th>说明</th></tr>
+  <tr><td>37–58</td><td>端点与三块地址</td><td>稀疏列深、差分宽度</td><td>常量</td></tr>
+  <tr><td>61–78</td><td>endpoint_encode_ternary</td><td>边的 1 → 列差 +15</td><td><a href="01_endpoint_encode_ternary.md">01</a></td></tr>
+  <tr><td>81–103</td><td>compress_columns</td><td>低密度，抽掉 0 行</td><td><a href="02_compress_columns.md">02</a></td></tr>
+  <tr><td>106–111</td><td>_validate_addr</td><td>物理窗口</td><td><a href="03_validate_addr.md">03</a></td></tr>
+  <tr><td>114–169</td><td>prepare_layout</td><td>全 1 图落成三块，0.5 另存</td><td><a href="04_prepare_layout.md">04</a></td></tr>
+  <tr><td>172–181</td><td>load_sdk_array</td><td>与原理无关，板端补丁</td><td><a href="05_load_sdk_array.md">05</a></td></tr>
+  <tr><td>184–191</td><td>classify_difference</td><td>读回后边还在不在</td><td><a href="06_classify_difference.md">06</a></td></tr>
+  <tr><td>194–234</td><td>readback_metrics</td><td>只统计真 pair</td><td><a href="07_readback_metrics.md">07</a></td></tr>
+  <tr><td>237–305</td><td>program_layout</td><td>把连通烧进去</td><td><a href="08_program_layout.md">08</a></td></tr>
+  <tr><td>308–360</td><td>EndpointRRAMBackend</td><td>A2/A5 求和的硬件版</td><td><a href="09_EndpointRRAMBackend.md">09</a></td></tr>
+  <tr><td>363–389</td><td>main</td><td>默认只准备，不写</td><td><a href="10_main.md">10</a></td></tr>
+</table>
+<pre class="eq">原理留在 reference：LLR、外信息、Min-Sum、后验、Hc=0
+本文件只搬运算：稀疏的 1 → 短列 → 端点列差 → 差分乘加</pre>
+<p>先读 <a href="../ldpc_reference讲解.html">reference 原理</a>，再按 <a href="00_阅读顺序与依赖.md">本目录顺序</a> 看每个函数。</p>
+</main>
+</div>
+<script>
+function showEnc(v) {
+  const left = v === 1 ? 7 : -8;
+  const right = v === -1 ? 7 : -8;
+  const diff = left - right;
+  document.getElementById("enc").innerHTML =
+    `<div class="row">
+       <div class="pair">
+         <div class="cell ${left===7?"hi":"lo"}">${left}</div>
+         <div class="cell ${right===7?"hi":"lo"}">${right}</div>
+       </div>
+       <div>列差 ${left} − (${right}) = <b>${diff}</b>　应等于 ${v}×15</div>
+     </div>`;
+  ["b1","b0","bm"].forEach((id,i)=>{
+    const on = (i===0&&v===1)||(i===1&&v===0)||(i===2&&v===-1);
+    document.getElementById(id).className = "btn"+(on?" on":"");
+  });
+}
+document.getElementById("b1").onclick=()=>showEnc(1);
+document.getElementById("b0").onclick=()=>showEnc(0);
+document.getElementById("bm").onclick=()=>showEnc(-1);
+showEnc(1);
+
+function cls(d){
+  if (d>=13) return "+1  当作有边";
+  if (d<=-13) return "−1  本图不用";
+  if (Math.abs(d)<=2) return "0  当作没边";
+  return "99  不确定，不当成边也不当成无边";
+}
+const slider=document.getElementById("diff");
+function paint(){
+  const d=+slider.value;
+  document.getElementById("diffLab").textContent="列差 "+d+" → "+cls(d);
+}
+slider.oninput=paint;
+paint();
+</script>
+</body>
+</html>

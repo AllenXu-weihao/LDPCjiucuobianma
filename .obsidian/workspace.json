@@ -1,0 +1,239 @@
+{
+  "main": {
+    "id": "da85c34c7a752179",
+    "type": "split",
+    "children": [
+      {
+        "id": "5af8e096107f757d",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "34152b5039b2cb7c",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "LDPC_digital/LDPC能耗与吞吐率相关文献_20260924/00_阅读说明.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "00_阅读说明"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "7ea16e954969fa6c",
+    "type": "split",
+    "children": [
+      {
+        "id": "e6bc053b37025d57",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "b46db4b28a06eec2",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "文件列表"
+            }
+          },
+          {
+            "id": "dcc5f09fe0dd4032",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "搜索"
+            }
+          },
+          {
+            "id": "b78c0d9c66dc8c41",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "书签"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "9ddb4e195cf96468",
+    "type": "split",
+    "children": [
+      {
+        "id": "62fe5459b8b16a2e",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "f2bc3c9f32bc4f41",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "LDPC_digital/LDPC能耗与吞吐率相关文献_20260924/00_阅读说明.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "反向链接"
+            }
+          },
+          {
+            "id": "d9a90a7eb1afc40f",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "LDPC_digital/LDPC能耗与吞吐率相关文献_20260924/00_阅读说明.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "出链"
+            }
+          },
+          {
+            "id": "c386a23d897ee523",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "标签"
+            }
+          },
+          {
+            "id": "02fd698a9e8ac853",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "添加笔记属性"
+            }
+          },
+          {
+            "id": "8b7928b62b2d91ee",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "LDPC_digital/LDPC能耗与吞吐率相关文献_20260924/00_阅读说明.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "大纲"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:打开快速切换": false,
+      "graph:查看关系图谱": false,
+      "canvas:新建白板": false,
+      "daily-notes:打开/创建今天的日记": false,
+      "templates:插入模板": false,
+      "command-palette:打开命令面板": false,
+      "bases:新建数据库": false
+    }
+  },
+  "active": "b46db4b28a06eec2",
+  "lastOpenFiles": [
+    "LDPC_digital/vivado_xc7a35t/ldpc_a35t.sim/sim_1/behav/xsim/xsim.dir/xil_defaultlib/ldpc_fpga_top.sdb",
+    "LDPC_digital/vivado_xc7a35t/ldpc_a35t.sim/sim_1/behav/xsim/xsim.dir/xil_defaultlib/ldpc_minsum.sdb",
+    "LDPC_digital/vivado_xc7a35t/ldpc_a35t.sim/sim_1/behav/xsim/xsim.dir/xil_defaultlib/ldpc_mvm.sdb",
+    "LDPC_digital/vivado_xc7a35t/ldpc_a35t.sim/sim_1/behav/xsim/xsim.dir/xil_defaultlib/ldpc_syndrome.sdb",
+    "LDPC_digital/vivado_xc7a35t/ldpc_a35t.sim/sim_1/behav/xsim/xsim.dir/xil_defaultlib/tb_ldpc_decoder.sdb",
+    "LDPC_digital/vivado_xc7a35t_v3/ldpc_a35t_v3.runs/impl_1/usage_statistics_webtalk.html",
+    "LDPC_digital/vivado_xc7a35t_v3/ldpc_a35t_v3.runs/impl_1/usage_statistics_webtalk.xml",
+    "LDPC_digital/vivado_xc7a35t_v3/ldpc_a35t_v3.runs/impl_1/ldpc_board_top.bit",
+    "LDPC_digital/vivado_xc7a35t_v3/ldpc_a35t_v3.runs/impl_1/write_bitstream.pb",
+    "LDPC_digital/vivado_xc7a35t_v3/ldpc_a35t_v3.runs/impl_1/ldpc_board_top_bus_skew_routed.rpx",
+    "LDPC_digital/vivado_xc7a35t_v3/ldpc_a35t_v3.runs/impl_1/ldpc_board_top_bus_skew_routed.rpt",
+    "LDPC_digital/results_v3/bitwidth_verification_report.md",
+    "LDPC_digital/LDPC能耗与吞吐率相关文献_20260924/01_文献一全文翻译与知识图谱_20260924.md",
+    "LDPC_digital/版本3设计_20260924.md",
+    "LDPC_digital/位宽版本2_20260924.md",
+    "LDPC_digital/FPGA优化与吞吐率_20260924.md",
+    "LDPC_digital/去掉MVM的能耗分析_20260924.md",
+    "LDPC_digital/H矩阵95.svg",
+    "LDPC_digital/LDPC能耗与吞吐率相关文献_20260924/08_未附全文_官方链接.md",
+    "LDPC_digital/LDPC能耗与吞吐率相关文献_20260924/00_阅读说明.md",
+    "LDPC_digital/LDPC_FPGA实现.md",
+    "LDPC_matlab/LDPC_MATLAB母源导读.md",
+    "LDPC_matlab/LDPC_RRAM流程图.md",
+    "LDPC_matlab/LDPC/README.md",
+    "LDPC_digital/LDPC的数学原理.md",
+    "LDPC_digital/FPGA综合实现报告.md",
+    "LDPC_digital/LDPC数学到FPGA.md",
+    "Pasted image 20260923112036.png",
+    "Pasted image 20260923111959.png",
+    "Pasted image 20260922190215.png",
+    "Pasted image 20260922190151.png",
+    "Pasted image 20260922190103.png",
+    "Pasted image 20260922190049.png",
+    "Pasted image 20260922190034.png",
+    "Pasted image 20260922184846.png",
+    "LDPC_digital/README.md",
+    "LDPC_python/docs/05_rram端点/01_endpoint_encode_ternary.md",
+    "LDPC_python/docs/05_rram端点/00_阅读顺序与依赖.md",
+    "LDPC_python/docs/00_阅读顺序与依赖.md",
+    "LDPC_python/docs/05_rram端点/10_main.md",
+    "LDPC_python/docs/05_rram端点/09_EndpointRRAMBackend.md",
+    "LDPC_python/docs/05_rram端点/08_program_layout.md",
+    "LDPC_python/docs/05_rram端点/07_readback_metrics.md",
+    "LDPC_python/docs/05_rram端点/06_classify_difference.md",
+    "LDPC_python/docs/05_rram端点/05_load_sdk_array.md"
+  ]
+}

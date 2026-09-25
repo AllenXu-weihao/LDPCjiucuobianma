@@ -1,0 +1,106 @@
+function info = export_ldpc_matrices(outputDir,deploymentFile)
+%EXPORT_LDPC_MATRICES 导出LDPC两套同尺寸忆阻器矩阵。
+% 全1版：A2=133x95，A5=133x38，所有有效连接均为1。
+% 多值版：尺寸完全不变，把95个校验边权吸收到A2/A5前95个消息输入行；
+%         后38个本地信道LLR输入行仍为1。
+
+here = fileparts(mfilename('fullpath'));
+projectRoot = fileparts(fileparts(here));
+if nargin<1 || isempty(outputDir), outputDir=fullfile(here,'matrices'); end
+if nargin<2 || isempty(deploymentFile)
+    deploymentFile=fullfile(projectRoot,'model','deployment', ...
+        'five_task_deployment.mat');
+end
+assert(isfile(deploymentFile),'Deployment file not found: %s',deploymentFile);
+if ~isfolder(outputDir), mkdir(outputDir); end
+
+s=load(deploymentFile,'deployment'); d=s.deployment;
+base=d.base{3}; deployed=d.trained{3};
+A2_all_one=operand(base.matrix,'A2','G2');
+A5_all_one=operand(base.matrix,'A5','G5');
+assert(all(nonzeros(A2_all_one)==1)&&all(nonzeros(A5_all_one)==1), ...
+    'LDPC baseline graph operands must be one on every active edge.');
+
+edgeCount=base.matrix.meta.messageStateCount;
+checkScale=full(double(deployed.cfg.ldpcCheckScale(:).'));
+if isscalar(checkScale), checkScale=repmat(checkScale,1,edgeCount); end
+assert(numel(checkScale)==edgeCount&&all(isfinite(checkScale)), ...
+    'Expected one finite check scale per LDPC edge.');
+edgeScaleMatrix=spdiags(checkScale(:),0,edgeCount,edgeCount);
+
+% 原算法先得到 betaEffective=edgeScale*betaRaw，再送入下一轮A2和本轮A5。
+% 根据结合律，把edgeScale左乘到A2/A5的前edgeCount行：
+% betaRaw*(edgeScale*A_message) == betaEffective*A_message。
+% 因而多值矩阵仍保持与全1矩阵完全相同的物理规模和端口地址。
+A2_multivalue=[edgeScaleMatrix*A2_all_one(1:edgeCount,:); ...
+    A2_all_one(edgeCount+1:end,:)];
+A5_multivalue=[edgeScaleMatrix*A5_all_one(1:edgeCount,:); ...
+    A5_all_one(edgeCount+1:end,:)];
+assert(isequal(size(A2_multivalue),size(A2_all_one))&& ...
+    isequal(size(A5_multivalue),size(A5_all_one)), ...
+    'Absorbing edge weights must not change A2/A5 dimensions.');
+
+ldpcPackage=struct();
+ldpcPackage.equation='row output = row input * matrix';
+ldpcPackage.allOne=struct('A2',A2_all_one,'A5',A5_all_one);
+deployedLevels=unique(nonzeros([A2_multivalue(:);A5_multivalue(:)])).';
+ldpcPackage.multivalue=struct('A2',A2_multivalue, ...
+    'A5',A5_multivalue,'edgeWeights',checkScale, ...
+    'levels',deployedLevels);
+ldpcPackage.graph=struct('H',base.matrix.H,'byCheck',{base.matrix.byCheck}, ...
+    'N',size(base.matrix.H,2),'M',size(base.matrix.H,1), ...
+    'K',size(base.matrix.H,2)-size(base.matrix.H,1), ...
+    'edgeCount',edgeCount);
+ldpcPackage.control=struct( ...
+    'channelScale',deployed.cfg.ldpcChannelScale, ...
+    'alphaBetaScale',deployed.cfg.ldpcBetaToAlphaScale, ...
+    'checkOffset',deployed.cfg.ldpcCheckOffset, ...
+    'posteriorBetaScale',deployed.cfg.ldpcPosteriorBetaScale, ...
+    'posteriorChannelScale',deployed.cfg.ldpcPosteriorChannelScale, ...
+    'damping',deployed.cfg.ldpcDamp, ...
+    'llrClip',deployed.cfg.ldpcLlrClip);
+ldpcPackage.metadata=struct('schemaVersion','standalone-ldpc-fpga-v1', ...
+    'created',char(datetime('now')),'source',deploymentFile, ...
+    'note',['Both branches retain A2=133x95 and A5=133x38. In the ' ...
+    'multivalue branch, check-edge weights are absorbed into the first 95 rows.']);
+
+packageFile=fullfile(outputDir,'ldpc_fpga_package.mat');
+save(packageFile,'ldpcPackage','-v7.3');
+save(fullfile(outputDir,'ldpc_A2_all_one.mat'),'A2_all_one','-v7.3');
+save(fullfile(outputDir,'ldpc_A5_all_one.mat'),'A5_all_one','-v7.3');
+save(fullfile(outputDir,'ldpc_A2_multivalue.mat'), ...
+    'A2_multivalue','checkScale','-v7.3');
+save(fullfile(outputDir,'ldpc_A5_multivalue.mat'), ...
+    'A5_multivalue','checkScale','-v7.3');
+writematrix(full(A2_all_one),fullfile(outputDir,'ldpc_A2_all_one.csv'));
+writematrix(full(A5_all_one),fullfile(outputDir,'ldpc_A5_all_one.csv'));
+writematrix(full(A2_multivalue), ...
+    fullfile(outputDir,'ldpc_A2_multivalue.csv'));
+writematrix(full(A5_multivalue), ...
+    fullfile(outputDir,'ldpc_A5_multivalue.csv'));
+
+name={'A2_all_one';'A5_all_one';'A2_multivalue';'A5_multivalue'};
+rows=[size(A2_all_one,1);size(A5_all_one,1); ...
+    size(A2_multivalue,1);size(A5_multivalue,1)];
+columns=[size(A2_all_one,2);size(A5_all_one,2); ...
+    size(A2_multivalue,2);size(A5_multivalue,2)];
+nonzeroCount=[nnz(A2_all_one);nnz(A5_all_one); ...
+    nnz(A2_multivalue);nnz(A5_multivalue)];
+activeLevels={unique(nonzeros(A2_all_one)).';unique(nonzeros(A5_all_one)).'; ...
+    unique(nonzeros(A2_multivalue)).';unique(nonzeros(A5_multivalue)).'};
+location=repmat({'memristor'},4,1);
+manifest=table(name,rows,columns,nonzeroCount,activeLevels,location);
+writetable(manifest,fullfile(outputDir,'ldpc_matrix_manifest.csv'));
+
+info=struct('packageFile',packageFile,'outputDir',outputDir, ...
+    'manifest',manifest,'checkEdgeLevels',unique(checkScale));
+fprintf('[LDPC-FPGA] Exported matrices to %s\n',outputDir);
+disp(manifest);
+fprintf('[LDPC-FPGA] Multi-value A2/A5 active levels: %s\n', ...
+    mat2str(deployedLevels));
+end
+
+function A=operand(matrix,publicName,legacyName)
+if isfield(matrix,publicName), A=matrix.(publicName); else, A=matrix.(legacyName); end
+A=sparse(double(A));
+end

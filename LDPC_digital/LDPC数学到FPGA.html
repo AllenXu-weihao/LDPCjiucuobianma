@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>本 LDPC 如何在 FPGA 上实现</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"/>
+<style>
+:root { --bg:#f6f4ef; --ink:#1c1917; --muted:#57534e; --acc:#9a3412; --line:#d6d3d1; }
+body { margin:0; font:17px/1.7 "Segoe UI","Source Han Sans SC","Noto Sans SC",sans-serif; background:var(--bg); color:var(--ink); }
+header { background:#1c1917; color:#fafaf9; padding:28px 10vw 18px; }
+header p { color:#d6d3d1; max-width:42rem; }
+a { color:var(--acc); }
+main { max-width:46rem; margin:0 auto; padding:28px 20px 80px; }
+h2 { color:var(--acc); margin:2rem 0 .6rem; }
+.eq { background:#fff; border:1px solid var(--line); padding:12px 16px; margin:12px 0; overflow-x:auto; }
+pre { background:#1e293b; color:#e2e8f0; padding:12px 14px; overflow:auto; font:14px/1.5 Consolas,ui-monospace,monospace; }
+table { border-collapse:collapse; width:100%; background:#fff; font-size:15px; }
+th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; }
+th { background:#fff7ed; }
+code { font-family:Consolas,ui-monospace,monospace; font-size:.92em; background:#efeae4; padding:.05em .3em; }
+</style>
+</head>
+<body>
+<header>
+  <h1 style="margin:0;font-size:1.6rem;">本 LDPC 如何在 FPGA 上实现</h1>
+  <p>译码核在 Artix-7 上用 LUT 和进位链完成，不接忆阻器。文字稿 <a href="LDPC数学到FPGA.md" style="color:#fdba74;">LDPC数学到FPGA.md</a>，实现数字见 <a href="LDPC_FPGA实现.md" style="color:#fdba74;">LDPC_FPGA实现.md</a>。</p>
+</header>
+<main>
+<p>芯片实现的函数是：收进 38 个信道 LLR，送出 38 个硬判决，并给出这 38 位是否满足 13 个奇偶方程。电路里不保存整张矩阵，只保存图上的消息，再用导线把该加的数加在一起。</p>
+
+<h2>数学对象</h2>
+<p>码字 \(c\in\{0,1\}^{38}\) 满足</p>
+<div class="eq">\[ Hc \equiv 0 \pmod{2} \]</div>
+<p>\(H\) 是 \(13\times 38\) 的稀疏矩阵，里面有 95 个 1。每个 1 是 Tanner 图上的一条边：一边 38 个变量节点（比特），一边 13 个校验节点（方程）。</p>
+<p>译码不求 \(H\) 的逆。它在边上反复传递两种数：</p>
+<ul>
+  <li>变量节点送给校验节点的 \(\alpha\)，长度 95</li>
+  <li>校验节点送回变量节点的 \(\beta\)，长度 95</li>
+  <li>信道只提供 \(L\in\mathbb{R}^{38}\)，每个比特一个 LLR。正的 LLR 表示这个比特更像 0</li>
+</ul>
+<p>一轮是三个映射。</p>
+<p><b>变量节点，外信息。</b> 边 \(e\) 连着比特 \(v\)。这条边上的 \(\alpha\) 用该比特的信道值，加上连在同一比特上、除了 \(e\) 自己以外的 \(\beta\)：</p>
+<div class="eq">\[ \alpha_e = L_v + \sum_{e'\ni v,\, e'\neq e} \beta_{e'} \]</div>
+<p><b>校验节点，Min-Sum。</b> 对方程 \(c\) 上的每一条边，符号取其余各边符号的乘积，幅度取其余各边幅度的最小值：</p>
+<div class="eq">\[ \beta_e = \Biggl(\prod_{e'\ni c,\, e'\neq e}\operatorname{sign}\alpha_{e'}\Biggr)\cdot \min_{e'\ni c,\, e'\neq e}\lvert\alpha_{e'}\rvert \]</div>
+<p>符号为 0 时按正号处理。这一步是非线性的，写不成矩阵乘法。</p>
+<p><b>变量节点，后验。</b> 这次把该比特上的边全部加回信道：</p>
+<div class="eq">\[ \Lambda_v = L_v + \sum_{e\ni v}\beta_e \]</div>
+<p>硬判决：\(\Lambda_v&lt;0\) 则为比特 1。再用 \(Hc \bmod 2\) 数有几个方程不成立。\(\beta\) 的初值是全 0，固定做 6 轮。边权 0.5 是每次 Min-Sum 之后把幅度减半；按结合律，也可以先把 \(\beta\) 右移，矩阵里只留 0 和 1。</p>
+
+<h2>数据结构</h2>
+<table>
+  <tr><th>数学对象</th><th>长度或形状</th><th>放什么</th></tr>
+  <tr><td>\(L\)</td><td>38</td><td>信道 LLR</td></tr>
+  <tr><td>\(\alpha,\beta\)</td><td>95</td><td>边上的消息，下标就是边号</td></tr>
+  <tr><td>\(H\) 的 1</td><td>95 条边</td><td>谁和谁相连</td></tr>
+  <tr><td>变量节点的邻居</td><td>每个比特几条边</td><td>决定 A2、A5 加哪些项</td></tr>
+  <tr><td>校验节点的邻居</td><td>13 行，度是 7 或 8</td><td>决定 Min-Sum 在哪些 \(\alpha\) 里取最小</td></tr>
+</table>
+<p>\(133=95+38\)。把 \((\beta,L)\) 排成一个长向量 \(x\) 之后，外信息和后验都是</p>
+<div class="eq">\[ y = xA \]</div>
+<p>\(A\) 的每一列只有两三个 1，所以这里的矩阵乘法就是按列把指定的几项相加。Python 用 <code>by_bit</code>、<code>by_check</code> 两张边表保存图。MATLAB 把同一张图写成 \(A_2\)（\(133\times 95\)）和 \(A_5\)（\(133\times 38\)）。两边算的是同一个和。</p>
+
+<h2>硬件描述语言如何组织</h2>
+<p>Verilog 不循环扫矩阵。图摊成电路，消息放进寄存器。</p>
+<p><b>图变成常数。</b> <code>rtl/ldpc_graph.vh</code> 里三个函数综合后是导线和查找：<code>ldpc_chk_deg</code> 给出度 7 或 8，<code>ldpc_chk_edge</code> 把槽位映射成边号 0…94，<code>ldpc_h_row</code> 给出一行 \(H\) 用来做模 2。</p>
+<p><b>线性的和变成加法器。</b> <code>rtl/ldpc_mvm.v</code> 没有 function。比特 0 的三条边是 \(x_0,x_1,x_2\)，信道是 \(x_{95}\)：</p>
+<pre>A2  边0 = x[1]+x[2]+x[95]     不加自己
+    边1 = x[0]+x[2]+x[95]
+    边2 = x[0]+x[1]+x[95]
+A5  比特0 = x[0]+x[1]+x[2]+x[95]</pre>
+<p>95 列这样的小和并行存在，综合出来是一片 LUT 和 CARRY4。<code>u_mvm</code> 的 0.016 W 就是这片加法，留在 FPGA 上，不计入忆阻器。</p>
+<p><b>非线性留在组合逻辑里。</b> <code>ldpc_minsum</code> 对 13 个校验节点取幅度的最小和次小，写出 95 个 \(\beta\)。它和加法器在同一拍的组合路径上，从 <code>x_reg</code> 到 <code>beta_reg</code> 的数据延迟是 46.868 ns。</p>
+<p><b>迭代变成寄存器和状态机。</b> 状态是 95 个 \(\beta\) 和轮计数。一轮四拍：发 A2、等加法与 Min-Sum、发 A5、等后验。六轮再加一拍拉高 <code>result_valid</code>，共 37 拍。核时钟 80 ns，硬件时间是 2.960 µs。</p>
+<p>数是 Q8.8。<code>ldpc_clip16</code> 把值夹到 \(\pm 50\)（\(\pm 12800\)）。<code>ldpc_sat_mul2</code> 把右移后的 \(\beta\) 乘回 2。</p>
+
+<h2>三种语言是同一种组织</h2>
+<div class="eq">\[ L \xrightarrow{\mathrm{A2}} \alpha \xrightarrow{\mathrm{Min\text{-}Sum}} \beta \xrightarrow{\mathrm{A5}} \Lambda \xrightarrow{\operatorname{sign},\,H} \text{比特与伴随式} \]</div>
+<pre>Python    数组和边表，for 循环加邻居
+MATLAB    同一张边表写成 A2、A5，y = x*A，状态机按拍推进
+Verilog   边表变成 case 常数，邻居和变成加法器，β 放在寄存器里，拍由 FSM 计数</pre>
+<p>功能就是这个映射的 6 次复合。全 +2 的信道 LLR 对应全 0 码字，所以仿真里硬判决为 0、伴随式为 0，37 拍后 <code>result_valid</code> 拉高。图没有放进 BRAM，DSP 也没有用。电路的形状就是 \(H\) 里那 95 个 1。</p>
+</main>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "\\[", right: "\\]", display: true},
+      {left: "\\(", right: "\\)", display: false}
+    ],
+    throwOnError: false
+  });
+});
+</script>
+</body>
+</html>

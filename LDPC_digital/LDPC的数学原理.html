@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>LDPC 的数学原理</title>
+<style>
+:root { --bg:#f6f4ef; --ink:#1c1917; --muted:#57534e; --acc:#9a3412; --line:#d6d3d1; --card:#fff; }
+* { box-sizing:border-box; }
+body { margin:0; font:17px/1.7 "Segoe UI","Source Han Sans SC","Noto Sans SC",sans-serif; background:var(--bg); color:var(--ink); }
+header { background:#1c1917; color:#fafaf9; padding:28px 8vw 18px; }
+header a { color:#fdba74; }
+header p { color:#d6d3d1; max-width:40rem; }
+main { max-width:46rem; margin:0 auto; padding:28px 20px 72px; }
+h2 { color:var(--acc); margin:2rem 0 .5rem; }
+table { border-collapse:collapse; width:100%; background:#fff; font-size:15px; margin:10px 0; }
+th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; }
+th { background:#fff7ed; }
+pre { background:#1e293b; color:#e2e8f0; padding:12px 14px; font:14px/1.55 Consolas,ui-monospace,monospace; overflow:auto; }
+.card { background:var(--card); border:1px solid var(--line); padding:12px 14px; margin:12px 0; }
+.row { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
+.sw { width:72px; text-align:center; }
+.sw b { display:block; font-size:13px; color:var(--muted); font-weight:600; }
+.lamp { height:48px; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-weight:700; background:#fff; }
+.lamp.on { background:#9a3412; color:#fff7ed; }
+.person { margin-top:14px; padding:10px 12px; background:#fff7ed; border:1px solid var(--line); }
+.hwrap { overflow-x:auto; background:#fff; border:1px solid var(--line); padding:8px; }
+.hgrid { border-collapse:separate; border-spacing:1px; }
+.hgrid td, .hgrid th { width:20px; height:20px; padding:0; text-align:center; font:10px/20px Consolas,ui-monospace,monospace; }
+.hgrid th { color:#78716c; font-weight:500; background:transparent; border:0; }
+.hgrid td { background:#f5f5f4; color:transparent; cursor:pointer; }
+.hgrid td.on { background:#9a3412; color:#fff; }
+.hgrid td.par { background:#1d4ed8; color:#fff; }
+.hgrid td.dim { opacity:.18; }
+.hgrid td.hot { outline:2px solid #0f172a; }
+#hedge { min-height:3.2em; }
+button { font:inherit; border:1px solid var(--line); background:#fff; padding:4px 8px; cursor:pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1 style="margin:0;font-size:1.55rem;">LDPC 的数学原理</h1>
+  <p>38 个开关，13 个检查员，95 根来回传信的线。文字稿 <a href="LDPC的数学原理.md">LDPC的数学原理.md</a>。</p>
+</header>
+<main>
+<h2>值班</h2>
+<p>开关拨上是 1，拨下是 0。每个检查员盯住 7 个或 8 个开关，只问：拨上的个数是不是偶数。偶数就放下手，奇数就举手。13 个人都放下手，这组开关才合法。</p>
+<p>点下面三个开关。规则是「拨上的个数为偶数」。举手表示这个方程不成立。</p>
+<div class="card">
+  <div class="row" id="switches"></div>
+  <div class="person" id="judge"></div>
+</div>
+<p>矩阵 H 是值班表：13 行、38 列，格子为 1 表示这个检查员盯这个开关。Hc 的每一行是把盯住的开关加起来，再只留奇偶。举手人数就是 13 个余数里 1 的个数。</p>
+
+<h2>检查员怎么回信</h2>
+<p>信道不说死 0 或 1，只给一个把握。正得越多越像 0，负得越多越像 1。三个开关收到 +3、-0.4、+1.2。</p>
+<table>
+  <tr><th>回给谁</th><th>看哪两个</th><th>符号</th><th>幅度</th><th>信</th></tr>
+  <tr><td>第一个</td><td>-0.4 与 +1.2</td><td>负</td><td>0.4</td><td>-0.4</td></tr>
+  <tr><td>第二个</td><td>+3 与 +1.2</td><td>正</td><td>1.2</td><td>+1.2</td></tr>
+  <tr><td>第三个</td><td>+3 与 -0.4</td><td>负</td><td>0.4</td><td>-0.4</td></tr>
+</table>
+<p>每封信都不看收信人自己。幅度取别人里面比较小的那个，所以含糊的 -0.4 会拖住邻居，很坚决的 +3 不会把自己的把握抄进回信。这就是 Min-Sum。</p>
+
+<h2>校正就在这一加</h2>
+<table>
+  <tr><th>开关</th><th>信道</th><th>收到的 β</th><th>加起来</th><th>这一轮</th></tr>
+  <tr><td>a</td><td>+3</td><td>−0.4</td><td>+2.6</td><td>仍是正，判 0</td></tr>
+  <tr><td>b</td><td>−0.4</td><td>+1.2</td><td>+0.8</td><td>被拉过 0，判 0</td></tr>
+  <tr><td>c</td><td>+1.2</td><td>−0.4</td><td>+0.8</td><td>仍是正，判 0</td></tr>
+</table>
+<p>校正落在 b 上。信道只觉得它有一点像 1。另外两个都很像 0，偶数规则要求 b 也放下，检查员寄来的 +1.2 把 −0.4 拉成 +0.8。三个都放下，这一组通过。</p>
+<p>这一轮加出来的判断，变成下一轮寄出去的 α，检查员再回一封新的 β。含糊的开关一轮轮被邻居拉向能让全体检查员放下手的那一侧。本码固定做 6 轮。回信时把收信人自己的分数也加进去，信里就没有新信息，所以每封信都不看收信人自己。</p>
+
+<h2>比特 0 的三根线</h2>
+<pre>线0 的 α = 线1的β + 线2的β + 信道     不加自己
+线1 的 α = 线0的β + 线2的β + 信道
+线2 的 α = 线0的β + 线1的β + 信道
+最后判断 = 三根线的β + 信道</pre>
+<p>上一节只有一个检查员。这里一个开关连着三根线，同一件相加分成两步：前三行是 A2，寄信时少加自己这根线带回的 β；最后一行是 A5，判决时把三封 β 和信道全部加在一起。连上的线权重是 1，没连上的是 0。判断为负就把开关拨上。</p>
+
+<h2>95 个 1</h2>
+<p>行是检查员 0–12，列是开关 0–37。涂色格子是 1，里面的数字是线号。空格是 0。点一个格子，或点行号、列号。</p>
+<div class="hwrap"><table class="hgrid" id="hgrid"></table></div>
+<p id="hedge">点一个涂色格子。</p>
+<p>褐红是信息位 0–24，蓝色是校验位 25–37。右边那条阶梯就是补上的 13 个开关：多数连两个检查员，最后一个开关 37 只连检查员 12，线号 94。</p>
+
+<h2>两份名单</h2>
+<p>95 个 1 就是 95 根线。程序保存两份邻接表：每个开关连着哪几根线，每个检查员连着哪几根线。检查员的名单一行 7 根或 8 根。边的编号就是两封信 α、β 的下标。线只连在开关和检查员之间。</p>
+<table>
+  <tr><th>实物</th><th>个数</th></tr>
+  <tr><td>开关</td><td>38，其中 25 个是要传的信息</td></tr>
+  <tr><td>检查员</td><td>13</td></tr>
+  <tr><td>线</td><td>95</td></tr>
+  <tr><td>来回</td><td>6 次</td></tr>
+</table>
+<p>38 个信道分数若都是 +2，每个开关都很像 0。全拨下时，每个检查员看到的 1 的个数是 0，是偶数。走完 6 次后开关仍全拨下，举手人数是 0。</p>
+</main>
+<script>
+const bits = [0, 0, 0];
+const box = document.getElementById("switches");
+const judge = document.getElementById("judge");
+function draw() {
+  box.innerHTML = "";
+  bits.forEach((b, i) => {
+    const d = document.createElement("div");
+    d.className = "sw";
+    d.innerHTML = "<b>开关 " + i + "</b>";
+    const lamp = document.createElement("div");
+    lamp.className = "lamp" + (b ? " on" : "");
+    lamp.textContent = b ? "1" : "0";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "拨一下";
+    btn.onclick = () => { bits[i] = 1 - bits[i]; draw(); };
+    d.appendChild(lamp);
+    d.appendChild(btn);
+    box.appendChild(d);
+  });
+  const sum = bits[0] + bits[1] + bits[2];
+  const odd = sum % 2;
+  judge.textContent = "三个开关加起来是 " + sum + "，除以 2 余 " + odd + "。"
+    + (odd ? " 检查员举手：这个方程不成立。" : " 检查员放下手：这个方程成立。");
+}
+draw();
+
+const edges = [[0,1],[0,7],[0,12],[1,2],[1,6],[1,10],[2,0],[2,8],[2,11],[3,3],[3,5],[3,11],[4,4],[4,6],[4,9],[5,3],[5,8],[5,12],[6,1],[6,5],[6,9],[7,2],[7,4],[7,12],[8,0],[8,4],[8,7],[9,5],[9,7],[9,10],[10,1],[10,3],[10,10],[11,0],[11,3],[11,6],[12,0],[12,2],[12,9],[13,1],[13,6],[13,8],[14,3],[14,7],[14,9],[15,0],[15,10],[15,12],[16,4],[16,8],[16,10],[17,2],[17,5],[17,8],[18,2],[18,7],[18,11],[19,1],[19,4],[19,11],[20,6],[20,12],[21,9],[21,11],[22,0],[22,5],[23,6],[23,11],[24,5],[24,12],[25,0],[25,1],[26,1],[26,2],[27,2],[27,3],[28,3],[28,4],[29,4],[29,5],[30,5],[30,6],[31,6],[31,7],[32,7],[32,8],[33,8],[33,9],[34,9],[34,10],[35,10],[35,11],[36,11],[36,12],[37,12]];
+const at = {};
+edges.forEach((pair, e) => { at[pair[0] + "," + pair[1]] = e; });
+const grid = document.getElementById("hgrid");
+const hedge = document.getElementById("hedge");
+let head = "<tr><th></th>";
+for (let b = 0; b < 38; b++) head += '<th data-b="' + b + '">' + b + "</th>";
+let body = head + "</tr>";
+for (let c = 0; c < 13; c++) {
+  body += '<tr><th data-c="' + c + '">' + c + "</th>";
+  for (let b = 0; b < 38; b++) {
+    const e = at[b + "," + c];
+    if (e === undefined) body += "<td></td>";
+    else body += '<td class="' + (b < 25 ? "on" : "par") + '" data-e="' + e + '">' + e + "</td>";
+  }
+  body += "</tr>";
+}
+grid.innerHTML = body;
+function say(text) { hedge.textContent = text; }
+function fade(pred) {
+  grid.querySelectorAll("td[data-e]").forEach((td) => {
+    td.classList.toggle("dim", !pred(td));
+    td.classList.remove("hot");
+  });
+}
+grid.onclick = (ev) => {
+  const td = ev.target.closest("td[data-e]");
+  const th = ev.target.closest("th");
+  if (td) {
+    const e = +td.dataset.e;
+    const b = edges[e][0], c = edges[e][1];
+    fade((cell) => cell === td);
+    td.classList.add("hot");
+    say("线 " + e + "：开关 " + b + " 连检查员 " + c + "。这是 H 第 " + c + " 行、第 " + b + " 列的那个 1。");
+  } else if (th && th.dataset.b !== undefined) {
+    const b = +th.dataset.b;
+    const list = edges.map((p, e) => p[0] === b ? e : -1).filter((e) => e >= 0);
+    fade((cell) => edges[+cell.dataset.e][0] === b);
+    say("开关 " + b + " 的名单：线 " + list.join("、") + "。A2、A5 就按这几根线加 β。");
+  } else if (th && th.dataset.c !== undefined) {
+    const c = +th.dataset.c;
+    const list = edges.map((p, e) => p[1] === c ? e : -1).filter((e) => e >= 0);
+    fade((cell) => edges[+cell.dataset.e][1] === c);
+    say("检查员 " + c + " 的名单：线 " + list.join("、") + "，共 " + list.length + " 根。Min-Sum 按这几根线比 α。");
+  }
+};
+</script>
+</body>
+</html>

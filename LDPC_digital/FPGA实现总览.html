@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>LDPC FPGA 实现总览</title>
+<style>
+  :root { --ink:#1c1917; --muted:#57534e; --line:#d6d3d1; --acc:#9a3412; --bg:#f4f1ec; --card:#fff; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:#d6d3d1; color:var(--ink);
+    font:13px/1.4 "Segoe UI","Source Han Sans SC","Noto Sans SC",sans-serif; }
+  .screen { width:1280px; margin:0 auto; background:var(--bg); }
+  header { background:#1c1917; color:#fafaf9; padding:12px 16px 10px; }
+  header h1 { margin:0; font-size:18px; font-weight:650; }
+  header p { margin:4px 0 0; color:#d6d3d1; font-size:12px; }
+  .pills { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  .pill { background:#292524; color:#fafaf9; border:1px solid #44403c; padding:3px 8px; font-size:12px; }
+  .pill b { color:#fdba74; font-weight:650; }
+  main { padding:10px; display:grid; grid-template-columns:1.15fr 1fr 0.95fr; gap:10px; }
+  section { background:var(--card); border:1px solid var(--line); padding:10px 12px; }
+  h2 { margin:0 0 8px; font-size:13px; color:var(--acc); letter-spacing:.02em; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { text-align:left; padding:3px 4px; border-bottom:1px solid #eee; }
+  th { color:var(--muted); font-weight:600; }
+  .bar { height:8px; background:#e7e5e4; margin:2px 0 6px; }
+  .bar > i { display:block; height:100%; background:var(--acc); }
+  .bar.alt > i { background:#44403c; }
+  .num { font-variant-numeric:tabular-nums; font-family:Consolas,ui-monospace,monospace; }
+  .ok { color:#166534; font-weight:650; }
+  .bad { color:#9a3412; font-weight:650; }
+  .note { color:var(--muted); font-size:11px; margin:6px 0 0; }
+  .wave, .span { grid-column:1 / -1; }
+  .big { font-size:28px; font-weight:700; letter-spacing:-0.02em; margin:0; }
+  .big span { font-size:14px; font-weight:600; color:var(--muted); margin-left:8px; }
+  svg { width:100%; height:auto; display:block; background:#fff; }
+  .legend { display:flex; gap:10px; flex-wrap:wrap; font-size:11px; margin-top:6px; }
+  .sw { display:inline-block; width:10px; height:10px; margin-right:4px; vertical-align:-1px; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header>
+  <h1>LDPC 纯数字 FPGA · 综合 / 布局布线 / 时序 / 功耗 / 能耗 / 波形</h1>
+  <p>器件 xc7a35tfgg484-1 · Vivado 2018.3 · 布线后报表 2026-09-20 23:48 · 行为仿真 xsim 2026-09-22 · 不接忆阻器</p>
+  <div class="pills">
+    <span class="pill">综合 <b>完成</b> LUT 85.33%</span>
+    <span class="pill">布局布线 <b>22012/22012</b> 错误 0</span>
+    <span class="pill">时序 <b>全部满足</b> WNS +18.429 ns</span>
+    <span class="pill">功耗 <b>0.090 W</b> SAIF 100%</span>
+    <span class="pill">译码窗能耗 <b>281 nJ</b></span>
+    <span class="pill">算完 <b>2.960 µs</b> · 37 拍 × 80 ns</span>
+  </div>
+</header>
+<main>
+  <section class="span">
+    <h2>硬件算完要多久 · 核时钟 12.5 MHz，一拍 80 ns</h2>
+    <p class="big">2.960 µs <span>从 start 被采到，到 result_valid 拉高</span></p>
+    <table>
+      <tr><th>阶段</th><th>拍数</th><th>时间</th><th>这一拍在做什么</th></tr>
+      <tr><td>发 A2</td><td class="num">1</td><td class="num">80 ns</td><td>把 133 维输入交给片上加法器</td></tr>
+      <tr><td>等 A2</td><td class="num">2</td><td class="num">160 ns</td><td>寄存输入，下一拍做稀疏加并穿过 Min-Sum，写入 beta</td></tr>
+      <tr><td>发 A5</td><td class="num">1</td><td class="num">80 ns</td><td>同一套加法器改做后验</td></tr>
+      <tr><td>等 A5</td><td class="num">2</td><td class="num">160 ns</td><td>写出 38 个后验、硬判决、伴随式</td></tr>
+      <tr><td>一轮</td><td class="num">6</td><td class="num">480 ns</td><td>A2 → Min-Sum → A5 → 校验</td></tr>
+      <tr><td>六轮</td><td class="num">36</td><td class="num">2.880 µs</td><td>固定 6 次，没有提前停止</td></tr>
+      <tr><td>DONE</td><td class="num">1</td><td class="num">80 ns</td><td>result_valid 在进入 DONE 的下一拍拉高</td></tr>
+      <tr><td>合计</td><td class="num">37</td><td class="num">2.960 µs</td><td>xsim 打印 cycles=37，乘核周期 80 ns</td></tr>
+    </table>
+    <p class="note">这是译码核自己的时间。串口 115200、每比特 108 个核时钟：送进 76 字节 LLR 要 6.566 ms，译码仍是这 2.960 µs，再吐 8 字节结果要 691 µs。按键 KEY1 有 80 ms 去抖，去抖结束才发 start。</p>
+  </section>
+  <section>
+    <h2>综合 → 布局后资源</h2>
+    <table>
+      <tr><th>资源</th><th>综合</th><th>布局后</th><th>可用</th></tr>
+      <tr><td>Slice LUT</td><td class="num">17749</td><td class="num">16512</td><td class="num">20800</td></tr>
+      <tr><td>Slice Register</td><td class="num">4909</td><td class="num">4909</td><td class="num">41600</td></tr>
+      <tr><td>CARRY4</td><td class="num">2134</td><td class="num">2134</td><td class="num">8150</td></tr>
+      <tr><td>Slice</td><td class="num">—</td><td class="num">4471</td><td class="num">8150</td></tr>
+      <tr><td>BRAM / DSP</td><td class="num">0 / 0</td><td class="num">0 / 0</td><td class="num">50 / 90</td></tr>
+      <tr><td>Bonded IOB</td><td class="num">9</td><td class="num">9</td><td class="num">250</td></tr>
+    </table>
+    <div style="margin-top:8px">LUT 综合 85.33%</div>
+    <div class="bar alt"><i style="width:85.33%"></i></div>
+    <div>LUT 布局后 79.38%（优化后少 1237）</div>
+    <div class="bar"><i style="width:79.38%"></i></div>
+    <div>Register 11.80%</div>
+    <div class="bar"><i style="width:11.8%"></i></div>
+    <p class="note">逻辑网 33575。其中 22012 条需要布线，全部布通，路由错误 0。比特流 ldpc_board_top.bit 已写出。LUT 高是因为组合 Min-Sum 加稀疏加法树，BRAM 和 DSP 没有用。</p>
+  </section>
+
+  <section>
+    <h2>时序（布线后）</h2>
+    <table>
+      <tr><th>时钟</th><th>周期</th><th>频率</th><th>WNS</th><th>WHS</th></tr>
+      <tr><td>sys_clk</td><td class="num">20 ns</td><td class="num">50 MHz</td><td class="num ok">+18.429</td><td class="num">+0.417</td></tr>
+      <tr><td>clk_12m5 核</td><td class="num">80 ns</td><td class="num">12.5 MHz</td><td class="num ok">+33.194</td><td class="num">+0.022</td></tr>
+    </table>
+    <p style="margin:8px 0 4px">设计总体 WNS <b>+18.429 ns</b>，TNS 0，失败端点 0。<span class="ok">All user specified timing constraints are met.</span></p>
+    <table>
+      <tr><th>核时钟关键路径</th><th></th></tr>
+      <tr><td>起点</td><td class="num">u_mvm/x_reg[31][3]/C</td></tr>
+      <tr><td>终点</td><td class="num">u_dec/beta_reg[52][4]/D</td></tr>
+      <tr><td>要求 / 数据延迟</td><td class="num">80.000 / 46.868 ns</td></tr>
+      <tr><td>逻辑 / 布线</td><td class="num">13.039 ns · 33.829 ns</td></tr>
+      <tr><td>逻辑级数</td><td class="num">46（CARRY4=19，其余 LUT）</td></tr>
+      <tr><td>建立裕量</td><td class="num ok">33.194 ns</td></tr>
+    </table>
+    <p class="note">同一拍里 A2 组合加完还要穿过整个 Min-Sum 才写入 beta。50 MHz（20 ns）盖不住约 47 ns 的组合云，那一版时序不闭合，当前比特流用 50 MHz 四分频到 12.5 MHz。</p>
+  </section>
+
+  <section>
+    <h2>功耗 · SAIF 已回注</h2>
+    <table>
+      <tr><th>项</th><th>向量无关</th><th>SAIF 回注</th></tr>
+      <tr><td>片上总功耗</td><td class="num">0.074 W</td><td class="num">0.090 W</td></tr>
+      <tr><td>动态</td><td class="num">0.002 W</td><td class="num">0.019 W</td></tr>
+      <tr><td>静态</td><td class="num">0.072 W</td><td class="num">0.072 W</td></tr>
+      <tr><td>LUT / 信号</td><td class="num">&lt;0.001</td><td class="num">0.008 / 0.008 W</td></tr>
+      <tr><td>时钟</td><td class="num">0.002 W</td><td class="num">0.002 W</td></tr>
+      <tr><td>Vccint</td><td class="num">0.011 A</td><td class="num">0.028 A</td></tr>
+      <tr><td>结温</td><td class="num">25.2 °C</td><td class="num">25.3 °C</td></tr>
+      <tr><td>网表匹配</td><td class="num">无</td><td class="num">33573/33573</td></tr>
+      <tr><td>置信度</td><td>Medium</td><td class="ok">High</td></tr>
+    </table>
+    <p style="margin:8px 0 4px">活动文件 <span class="num">sim/ldpc_decode.saif</span>，窗口 3.120 µs（start 到 result 后再一拍）。能耗 = 回注功耗 × 这个窗口。</p>
+    <table>
+      <tr><th></th><th>译码窗</th></tr>
+      <tr><td>总能量</td><td class="num">281 nJ</td></tr>
+      <tr><td>动态</td><td class="num">59.3 nJ</td></tr>
+      <tr><td>静态</td><td class="num">225 nJ</td></tr>
+    </table>
+    <p class="note">门级仿真 LED=1000：result_valid 亮、伴随式为 0。动态从 0.002 W 升到 0.019 W，因为向量无关的默认翻转率远低于 Min-Sum 那团组合逻辑。静态仍是 0.072 W。不是电流计读数。</p>
+  </section>
+
+  <section class="wave">
+    <h2>波形仿真 · xsim 2018.3 · tb_ldpc_decoder · Lch = +2.0（Q8.8 = 512）· 6 轮 · DEPLOYED=1</h2>
+    <svg id="wave" viewBox="0 0 1240 250" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="legend" id="legend"></div>
+    <p class="note">横轴是芯片时间：仿真里每一拍 10 ns，换到 clk_12m5 就是 80 ns。0 µs 是 start 被采到，2.960 µs 是 result_valid。控制台：<span class="ok">cycles=37 hard=0 syn=0 PASS</span>。</p>
+  </section>
+</main>
+</div>
+<script>
+const phases = [
+  [0,55,0],[55,65,1],[65,85,2],[85,95,3],[95,115,4],
+  [115,125,1],[125,145,2],[145,155,3],[155,175,4],
+  [175,185,1],[185,205,2],[205,215,3],[215,235,4],
+  [235,245,1],[245,265,2],[265,275,3],[275,295,4],
+  [295,305,1],[305,325,2],[325,335,3],[335,355,4],
+  [355,365,1],[365,385,2],[385,395,3],[395,415,4],
+  [415,450,5]
+];
+const names = ["IDLE","A2","等A2","A5","等A5","DONE"];
+const colors = ["#a8a29e","#9a3412","#c2410c","#1e3a8a","#0369a1","#166534"];
+const iv = [115,175,235,295,355,415];
+const T0 = 40, T1 = 450;
+const X0 = 92, X1 = 1230;
+function x(t){ return X0 + (t-T0)/(T1-T0)*(X1-X0); }
+const svg = document.getElementById("wave");
+const NS = "http://www.w3.org/2000/svg";
+function el(n,a){ const e=document.createElementNS(NS,n); for (const k in a) e.setAttribute(k,a[k]); return e; }
+function text(x,y,s,extra){ const e=el("text",Object.assign({x:x,y:y,"font-size":11,"font-family":"Segoe UI,sans-serif",fill:"#1c1917"},extra||{})); e.textContent=s; return e; }
+
+const rows = [
+  {y:28, h:22, name:"rst_n"},
+  {y:58, h:22, name:"start"},
+  {y:88, h:36, name:"phase"},
+  {y:132, h:22, name:"iter_valid"},
+  {y:162, h:22, name:"result"},
+  {y:192, h:22, name:"syndrome"}
+];
+rows.forEach(r => svg.appendChild(text(4, r.y+14, r.name)));
+
+function pulse(y, segments){
+  segments.forEach(s => {
+    const x1=x(s[0]), x2=x(s[1]);
+    svg.appendChild(el("rect",{x:x1,y:y,width:Math.max(1,x2-x1),height:16,fill:s[2]}));
+  });
+}
+pulse(30, [[40,35,"#e7e5e4"],[35,450,"#166534"]]);
+pulse(60, [[40,55,"#e7e5e4"],[55,65,"#9a3412"],[65,450,"#e7e5e4"]]);
+
+phases.forEach(p => {
+  if (p[1] < T0 || p[0] > T1) return;
+  const a=Math.max(p[0],T0), b=Math.min(p[1],T1);
+  svg.appendChild(el("rect",{x:x(a),y:90,width:Math.max(1,x(b)-x(a)),height:28,fill:colors[p[2]]}));
+});
+iv.forEach((t,i) => {
+  svg.appendChild(el("rect",{x:x(t),y:134,width:Math.max(2,x(t+10)-x(t)),height:16,fill:"#9a3412"}));
+  svg.appendChild(text(x(t)+1, 128, String(i+1), {"font-size":10, fill:"#9a3412"}));
+});
+pulse(164, [[40,425,"#e7e5e4"],[425,450,"#166534"]]);
+pulse(194, [[40,450,"#166534"]]);
+svg.appendChild(text(x(80), 208, "0", {"font-size":10, fill:"#166534"}));
+
+for (let t=55; t<=425; t+=60) {
+  const us = ((t-55)*0.008).toFixed(2);
+  svg.appendChild(el("line",{x1:x(t),y1:18,x2:x(t),y2:220,stroke:"#e7e5e4","stroke-width":1}));
+  svg.appendChild(text(x(t)-12, 242, us, {"font-size":10, fill:"#57534e"}));
+}
+svg.appendChild(text(4, 242, "µs", {"font-size":10, fill:"#57534e"}));
+
+const legend = document.getElementById("legend");
+names.forEach((n,i) => {
+  const s=document.createElement("span");
+  s.innerHTML = `<i class="sw" style="background:${colors[i]}"></i>${n}`;
+  legend.appendChild(s);
+});
+</script>
+</body>
+</html>

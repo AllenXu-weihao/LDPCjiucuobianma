@@ -1,0 +1,14 @@
+0.6
+2018.3
+Dec  7 2018
+00:33:28
+C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl/ldpc_clip.vh,1789913614,verilog,,,,,,,,,,,,
+C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl/ldpc_decoder.v,1789918022,verilog,,C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl/ldpc_fpga_top.v,C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl/ldpc_params.vh;C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl/ldpc_clip.vh,ldpc_decoder,,,../../../../../rtl,,,,,
+C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl/ldpc_fpga_top.v,1789918014,verilog,,C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl/ldpc_minsum.v,,ldpc_fpga_top,,,../../../../../rtl,,,,,
+C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl/ldpc_graph.vh,1789918797,verilog,,,,,,,,,,,,
+C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl/ldpc_minsum.v,1789913462,verilog,,C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl/ldpc_mvm.v,C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl/ldpc_params.vh;C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl/ldpc_graph.vh,ldpc_minsum,,,../../../../../rtl,,,,,
+C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl/ldpc_mvm.v,1789918082,verilog,,C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl/ldpc_syndrome.v,,ldpc_mvm,,,../../../../../rtl,,,,,
+C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl/ldpc_params.vh,1789913460,verilog,,,,,,,,,,,,
+C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl/ldpc_syndrome.v,1789913463,verilog,,C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/sim/tb_ldpc_decoder.v,C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl/ldpc_graph.vh,ldpc_syndrome,,,../../../../../rtl,,,,,
+C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/sim/tb_ldpc_decoder.v,1789918045,verilog,,,,tb_ldpc_decoder,,,../../../../../rtl,,,,,
+C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/vivado_xc7a35t/ldpc_a35t.sim/sim_1/behav/xsim/glbl.v,1544155481,verilog,,,,glbl,,,,,,,,

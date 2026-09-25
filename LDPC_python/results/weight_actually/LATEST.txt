@@ -1,0 +1,1 @@
+/root/He-100_Demo/Simple_MVM/LDPC_FPGA_RRAM_20260920/LDPC_python/results/weight_actually/20260917_202937

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>0.5 从矩阵挪到输入</title>
+<style>
+:root {
+  --bg: #f6f4ef;
+  --ink: #1c1917;
+  --muted: #57534e;
+  --acc: #9a3412;
+  --acc-ink: #fff7ed;
+  --one: #fff7ed;
+  --zero: #e7e5e4;
+  --card: #fff;
+  --line: #d6d3d1;
+  --code: #1e293b;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 16px/1.6 "Source Han Sans SC", "Noto Sans SC", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+a { color: var(--acc); }
+header {
+  background: #1c1917;
+  color: #fafaf9;
+  padding: 28px 8vw 22px;
+}
+header p { color: #d6d3d1; max-width: 48rem; margin: 8px 0 0; }
+.badge {
+  display: inline-block;
+  background: #ea580c;
+  color: #fff;
+  font-size: 12px;
+  letter-spacing: .06em;
+  padding: 3px 8px;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 14px;
+  font-size: 14px;
+}
+nav a { color: #fdba74; }
+main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 80px; }
+h2 { margin: 2rem 0 .6rem; color: var(--acc); }
+h3 { margin: 1.2rem 0 .4rem; font-size: 1.05rem; }
+p, li { color: #292524; }
+code {
+  font-family: Consolas, "Sarasa Mono SC", ui-monospace, monospace;
+  font-size: .9em;
+  background: #efeae4;
+  padding: .1em .35em;
+}
+.eq {
+  background: var(--code);
+  color: #e2e8f0;
+  padding: 14px 16px;
+  overflow: auto;
+  font: 13px/1.5 Consolas, ui-monospace, monospace;
+}
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  padding: 6px 12px;
+  cursor: pointer;
+  font: inherit;
+}
+.btn.on { background: var(--acc); color: #fff; border-color: var(--acc); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin: 12px 0;
+}
+.card h3 { margin-top: 0; }
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: var(--acc);
+  padding: 1px 8px;
+  margin-left: 8px;
+}
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+.stage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 12px 0 8px;
+}
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: Consolas, ui-monospace, monospace;
+  text-align: center;
+  min-width: 88px;
+}
+.block b { font-size: 14px; }
+.block span { font-size: 11px; opacity: .85; }
+.beta { background: var(--acc); color: var(--acc-ink); height: 46px; width: 170px; }
+.lch { background: #e7e5e4; color: var(--ink); height: 36px; width: 170px; }
+.mat-top { background: #ffedd5; color: var(--acc); height: 70px; }
+.mat-bot { background: #e7e5e4; color: var(--ink); height: 36px; }
+.out { background: var(--acc); color: var(--acc-ink); height: 56px; width: 140px; }
+.op { color: var(--muted); font-family: Consolas, ui-monospace, monospace; }
+.viz {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-start;
+}
+.vec, .mat, .yout { font-family: Consolas, ui-monospace, monospace; }
+.lab {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.cell {
+  width: 52px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.cell.half { background: var(--acc); color: #fff7ed; }
+.cell.one { background: var(--one); color: var(--ink); border-color: #fdba74; }
+.cell.zero { background: var(--zero); color: #a8a29e; font-weight: 400; }
+.cell.dim { opacity: .28; }
+.cell.hit { outline: 2px solid var(--acc); outline-offset: -2px; }
+.in {
+  width: 52px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.in.scaled { color: var(--acc); background: #fff7ed; }
+.in.off { opacity: .35; }
+.rlabel {
+  width: 28px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.hline { display: flex; gap: 4px; align-items: center; margin: 4px 0; }
+.clab { width: 52px; text-align: center; font-size: 12px; color: var(--muted); }
+.clab.on { color: var(--acc); font-weight: 700; }
+.terms { font-family: Consolas, ui-monospace, monospace; font-size: 14px; }
+.terms .sum { color: var(--acc); font-weight: 700; margin-top: 8px; }
+.tiny { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">TOY 5×3 · REAL 133×95 / 133×38</span>
+  <h1 style="margin:10px 0 0;font-size:1.7rem;">0.5 从矩阵挪到输入</h1>
+  <p>不是换了一套译码。折扣写在矩阵格子里，和先把 beta 打五折再乘全 1 矩阵，乘加结果一样。</p>
+  <nav>
+    <a href="0.5从矩阵挪到输入.md">说明 Markdown</a>
+    <a href="MATLAB代码流程与HE100端点差分映射.md">MATLAB 流程文档</a>
+    <a href="../../LDPC_matlab/LDPC/export_ldpc_matrices.m">导出脚本 export_ldpc_matrices.m</a>
+    <a href="../ldpc_reference.py">Python 参考 ldpc_reference.py</a>
+    <a href="../matrices/ldpc_A2_multivalue.csv">A2_multivalue.csv</a>
+  </nav>
+</header>
+<main>
+  <h2>先看一个数</h2>
+  <p>矩阵乘法每一格都是「输入 × 权重」。0.5 可以写在权重上，也可以提前乘到输入上：</p>
+  <pre class="eq">4 × 0.5 = 2
+(4 先变成 2) × 1 = 2</pre>
+  <p>左边是 <code>multivalue_cpu</code>：矩阵里存 0.5。右边是 <code>endpoint_equivalent_cpu</code>：输入先 ×0.5，矩阵只存 1。下面用玩具矩阵把每一格对上。</p>
+
+  <h2>真实尺寸（点一下切换 A2 / A5）</h2>
+  <p class="tiny">Python 用行向量 <code>x @ A</code>。输入永远是 95 个边消息 beta 拼 38 个信道 LLR，长度 133。矩阵有两张，输入相同，输出长度不同。</p>
+  <div class="row">
+    <button class="btn on" id="btnA2" type="button">A2　133 × 95</button>
+    <button class="btn" id="btnA5" type="button">A5　133 × 38</button>
+  </div>
+  <div class="stage" id="stage"></div>
+  <p class="tiny" id="stageNote"></p>
+
+  <h2>玩具矩阵：点一列看乘加</h2>
+  <p>格子画不开 133×95，这里用 <strong>3 条边 + 2 个信道</strong>。数字固定 <code>β=[4, 6, 8]</code>、<code>L=[10, 2]</code>。高亮列参与求和；暗格是没边（乘 0）。</p>
+  <div class="row">
+    <span class="tiny">看哪一列</span>
+    <button class="btn" id="cy0" type="button">y1</button>
+    <button class="btn" id="cy1" type="button">y2</button>
+    <button class="btn on" id="cy2" type="button">y3</button>
+  </div>
+
+  <div class="card" id="pathMulti"></div>
+  <div class="card" id="pathEnd"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>左边这一列的乘加</h3>
+      <div class="terms" id="termsL"></div>
+    </div>
+    <div class="card">
+      <h3>右边这一列的乘加</h3>
+      <div class="terms" id="termsR"></div>
+    </div>
+  </div>
+
+  <h2>为什么板上走右边</h2>
+  <p>RRAM 端点对只想稳定写 0/1 连通性，不想在阵列里再做一个中间阻态 0.5。FPGA 对前 95 个 beta 做一次 ×0.5（定点可以右移），阵列存 <code>A_all_one</code>。后 38 个 Lch 两侧都是 ×1，所以 0.5 只出现在边上。</p>
+  <p class="tiny">导出这两套矩阵的程序是
+    <a href="../../LDPC_matlab/LDPC/export_ldpc_matrices.m">export_ldpc_matrices.m</a>。
+    Python 对照在
+    <a href="../ldpc_reference.py">ldpc_reference.py</a>
+    的 <code>multivalue_cpu</code> / <code>endpoint_equivalent_cpu</code>。
+    文字版说明：<a href="0.5从矩阵挪到输入.md">0.5从矩阵挪到输入.md</a>。
+  </p>
+</main>
+<script>
+const A_ALL = [
+  [1, 0, 1],
+  [1, 1, 0],
+  [0, 1, 1],
+  [1, 0, 1],
+  [0, 1, 0],
+];
+const A_MULTI = A_ALL.map((row, r) => row.map((v) => (r < 3 && v === 1 ? 0.5 : v)));
+const BETA = [4, 6, 8];
+const LCH = [10, 2];
+const RL = ["β1", "β2", "β3", "L1", "L2"];
+const CL = ["y1", "y2", "y3"];
+
+const xMulti = BETA.concat(LCH);
+const xEnd = BETA.map((b) => 0.5 * b).concat(LCH);
+
+function matVec(x, A) {
+  const y = [0, 0, 0];
+  for (let c = 0; c < 3; c++) {
+    for (let r = 0; r < 5; r++) y[c] += x[r] * A[r][c];
+  }
+  return y;
+}
+const yMulti = matVec(xMulti, A_MULTI);
+const yEnd = matVec(xEnd, A_ALL);
+
+let col = 2;
+let stage = "A2";
+
+function cellClass(v, c) {
+  const kind = v === 0.5 ? "half" : v === 1 ? "one" : "zero";
+  const dim = c !== col ? " dim" : "";
+  const hit = c === col && v !== 0 ? " hit" : "";
+  return "cell " + kind + dim + hit;
+}
+
+function renderVec(x, A, scaled) {
+  return x.map((v, i) => {
+    const on = A[i][col] !== 0;
+    const sc = scaled && i < 3 ? " scaled" : "";
+    return `<div class="hline">
+      <div class="rlabel">${RL[i]}</div>
+      <div class="in${sc}${on ? "" : " off"}">${v}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderMat(A) {
+  const head = `<div class="hline">${CL.map((n, c) =>
+    `<div class="clab${c === col ? " on" : ""}">${n}</div>`).join("")}</div>`;
+  const body = A.map((row) =>
+    `<div class="hline">${row.map((v, c) =>
+      `<div class="${cellClass(v, c)}">${v === 0.5 ? "0.5" : v}</div>`
+    ).join("")}</div>`
+  ).join("");
+  return head + body;
+}
+
+function renderY(y) {
+  const head = `<div class="hline">${CL.map((n, c) =>
+    `<div class="clab${c === col ? " on" : ""}">${n}</div>`).join("")}</div>`;
+  const body = `<div class="hline">${y.map((v, c) =>
+    `<div class="cell one${c !== col ? " dim" : ""}${c === col ? " hit" : ""}">${v}</div>`
+  ).join("")}</div>`;
+  return head + body;
+}
+
+function pathCard(el, title, pill, xlab, x, A, y, scaled) {
+  el.innerHTML = `
+    <h3>${title}<span class="pill">${pill}</span></h3>
+    <p class="tiny">${scaled
+      ? "矩阵只留连通性（有边=1）；前三个输入已经是 0.5×β。"
+      : "输入保持原 β；矩阵前三行把 1 写成 0.5。"}</p>
+    <div class="viz">
+      <div class="vec">
+        <div class="lab">${xlab}</div>
+        ${renderVec(x, A, scaled)}
+      </div>
+      <div class="op" style="padding-top:86px">×</div>
+      <div class="mat">
+        <div class="lab">${scaled ? "A_all_one（有边=1）" : "A_multivalue（边=0.5）"}</div>
+        ${renderMat(A)}
+      </div>
+      <div class="op" style="padding-top:86px">=</div>
+      <div class="yout">
+        <div class="lab">输出 y</div>
+        ${renderY(y)}
+      </div>
+    </div>`;
+}
+
+function terms(x, A) {
+  const parts = [];
+  for (let r = 0; r < 5; r++) {
+    const w = A[r][col];
+    if (w === 0) continue;
+    const prod = x[r] * w;
+    parts.push({ lab: RL[r], x: x[r], w, prod });
+  }
+  const sum = parts.reduce((s, t) => s + t.prod, 0);
+  return parts.map((t) =>
+    `<div>${t.lab}　${t.x} × ${t.w} = ${t.prod}</div>`
+  ).join("") + `<div class="sum">${CL[col]} = ${parts.map((t) => t.prod).join(" + ")} = ${sum}</div>`;
+}
+
+function renderStage() {
+  const a2 = stage === "A2";
+  const mw = a2 ? 220 : 150;
+  document.getElementById("stage").innerHTML = `
+    <div>
+      <div class="block beta"><b>beta</b><span>95　边消息</span></div>
+      <div class="block lch"><b>Lch</b><span>38　信道 LLR</span></div>
+    </div>
+    <div class="op">(133,)</div>
+    <div class="op">×</div>
+    <div>
+      <div class="block mat-top" style="width:${mw}px"><b>前 95 行</b><span>对边：0.5 或 1</span></div>
+      <div class="block mat-bot" style="width:${mw}px"><b>后 38 行</b><span>对 Lch：全是 1</span></div>
+    </div>
+    <div class="op">${a2 ? "A2　133 × 95" : "A5　133 × 38"}</div>
+    <div class="op">=</div>
+    <div class="block out"><b>${a2 ? "alpha" : "posterior"}</b>
+      <span>${a2 ? "95　每条边一个" : "38　每个比特一个"}</span></div>`;
+  document.getElementById("stageNote").textContent = a2
+    ? "A2 把变量节点上的邻居边消息和信道 LLR 加起来，得到 95 个 alpha。"
+    : "A5 把边上的 beta 和信道 LLR 收回每个比特，得到 38 个后验。";
+  document.getElementById("btnA2").className = "btn" + (a2 ? " on" : "");
+  document.getElementById("btnA5").className = "btn" + (a2 ? "" : " on");
+}
+
+function render() {
+  for (let i = 0; i < 3; i++) {
+    document.getElementById("cy" + i).className = "btn" + (col === i ? " on" : "");
+  }
+  pathCard(
+    document.getElementById("pathMulti"),
+    "multivalue_cpu",
+    "0.5 在矩阵",
+    "x = [β, L]",
+    xMulti, A_MULTI, yMulti, false
+  );
+  pathCard(
+    document.getElementById("pathEnd"),
+    "endpoint_equivalent_cpu",
+    "0.5 在输入",
+    "x = [0.5·β, L]",
+    xEnd, A_ALL, yEnd, true
+  );
+  document.getElementById("termsL").innerHTML = terms(xMulti, A_MULTI);
+  document.getElementById("termsR").innerHTML = terms(xEnd, A_ALL);
+}
+
+document.getElementById("btnA2").onclick = () => { stage = "A2"; renderStage(); };
+document.getElementById("btnA5").onclick = () => { stage = "A5"; renderStage(); };
+for (let i = 0; i < 3; i++) {
+  document.getElementById("cy" + i).onclick = () => { col = i; render(); };
+}
+renderStage();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# compile verilog/system verilog design source files
+verilog xil_defaultlib  -i "../../../../../rtl" --include "../../../../../rtl" \
+"../../../../../rtl/ldpc_decoder.v" \
+"../../../../../rtl/ldpc_fpga_top.v" \
+"../../../../../rtl/ldpc_minsum.v" \
+"../../../../../rtl/ldpc_mvm.v" \
+"../../../../../rtl/ldpc_syndrome.v" \
+"../../../../../sim/tb_ldpc_decoder.v" \
+
+# compile glbl module
+verilog xil_defaultlib "glbl.v"
+
+# Do not sort compile order
+nosort

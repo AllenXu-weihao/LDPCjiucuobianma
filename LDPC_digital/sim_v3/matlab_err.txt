@@ -1,0 +1,9 @@
+edgeWeights: min=0.5 max=0.5 (expect 0.5)
+索引超过数组元素的数量。索引不能超过 95。
+
+出错 ldpc_check_node_minsum_fpga (第 7 行)
+    edge=byCheck{check}; value=alpha(edge);
+                               ^^^^^^^^^^^
+出错 matlab_gold_batch (第 50 行)
+        betaRaw = ldpc_check_node_minsum_fpga(alpha, byCheck);
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

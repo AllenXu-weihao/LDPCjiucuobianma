@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ldpc_reference.py · 低密度奇偶校验原理</title>
+<style>
+:root {
+  --bg:#f6f4ef; --ink:#1c1917; --muted:#57534e; --acc:#9a3412;
+  --acc-ink:#fff7ed; --card:#fff; --line:#d6d3d1; --code:#1e293b;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font:16px/1.65 "Source Han Sans SC","Noto Sans SC","Segoe UI",sans-serif;
+       background:var(--bg); color:var(--ink); }
+a { color:var(--acc); }
+header { background:#1c1917; color:#fafaf9; padding:28px 8vw 20px; }
+header p { color:#d6d3d1; max-width:46rem; margin:8px 0 0; }
+.badge { display:inline-block; background:#ea580c; color:#fff; font-size:12px;
+         letter-spacing:.06em; padding:3px 8px; }
+nav.top { display:flex; flex-wrap:wrap; gap:14px; margin-top:12px; font-size:14px; }
+nav.top a { color:#fdba74; }
+.wrap { display:grid; grid-template-columns: 200px 1fr; gap:24px;
+        max-width:1180px; margin:0 auto; padding:24px 20px 80px; }
+@media (max-width:860px) { .wrap { grid-template-columns:1fr; } .toc { display:none; } }
+.toc { position:sticky; top:16px; align-self:start; font-size:13px; line-height:1.7; }
+.toc a { color:var(--muted); text-decoration:none; display:block; }
+.toc a:hover { color:var(--acc); }
+main h2 { color:var(--acc); margin:2.2rem 0 .6rem; padding-top:.4rem;
+          border-top:1px solid var(--line); }
+main h2:first-child { border-top:0; margin-top:0; }
+h3 { margin:1.2rem 0 .4rem; font-size:1.08rem; }
+p, li { color:#292524; }
+code { font-family:Consolas,"Sarasa Mono SC",ui-monospace,monospace; font-size:.9em;
+       background:#efeae4; padding:.1em .35em; }
+pre.eq, pre.code { background:var(--code); color:#e2e8f0; padding:12px 14px;
+        overflow:auto; font:13px/1.5 Consolas,ui-monospace,monospace; }
+pre.code .ln { color:#64748b; user-select:none; margin-right:10px; }
+.card { background:var(--card); border:1px solid var(--line); padding:14px 16px; margin:12px 0; }
+.row { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; }
+.btn { border:1px solid var(--line); background:#fff; padding:5px 10px; cursor:pointer; font:inherit; }
+.btn.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+.tiny { font-size:13px; color:var(--muted); }
+table.plain { border-collapse:collapse; width:100%; background:#fff; font-size:14px; margin:10px 0; }
+table.plain th, table.plain td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+table.plain th { background:#fff7ed; }
+.flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+.flow .box { background:#fff; border:1px solid var(--line); padding:8px 12px; font-size:13px; text-align:center; min-width:88px; }
+.flow .box.acc { background:var(--acc); color:#fff7ed; border-color:var(--acc); }
+.flow .arr { color:var(--muted); }
+.wrap-h { overflow:auto; border:1px solid var(--line); background:#fff; }
+table.h { border-collapse:collapse; font:11px/1 Consolas,ui-monospace,monospace; }
+table.h th, table.h td { width:22px; height:22px; text-align:center; border:1px solid #e7e5e4; padding:0; }
+table.h th { background:#fff7ed; color:var(--muted); }
+table.h td.one { background:#9a3412; color:#fff7ed; cursor:pointer; }
+table.h td.one.sel { outline:2px solid #1c1917; outline-offset:-2px; }
+table.h td.one.peer { background:#c2410c; }
+table.h td.zero { color:#d6d3d1; }
+.kv { font-family:Consolas,ui-monospace,monospace; font-size:13px; }
+.kv div { margin:3px 0; }
+svg.tanner { background:#fff; border:1px solid var(--line); width:100%; max-width:520px; }
+.call { background:#fff7ed; border-left:3px solid var(--acc); padding:8px 12px; margin:12px 0; }
+ol.steps { padding-left:1.3rem; }
+ol.steps li { margin:.35rem 0; }
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">LDPC · 306 行 · Tanner · Min-Sum</span>
+  <h1 style="margin:10px 0 0;font-size:1.75rem;">ldpc_reference.py 在算什么</h1>
+  <p>用这份 Python 参考实现把低密度奇偶校验讲清楚：校验矩阵、二分图、对数似然比、变量节点求和、校验节点 Min-Sum、迭代译码。不写硬件。</p>
+  <nav class="top">
+    <a href="00_阅读顺序与依赖.md">文档阅读顺序</a>
+    <a href="../ldpc_reference.py">源码 ldpc_reference.py</a>
+    <a href="LDPC图的存储与构造.html">点 H 的格子</a>
+    <a href="0.5从矩阵挪到输入.html">0.5 挪到输入</a>
+    <a href="decode构造.md">decode 总装题解</a>
+  </nav>
+</header>
+<div class="wrap">
+<nav class="toc">
+  <b>目录</b>
+  <a href="#p1">1. 奇偶校验</a>
+  <a href="#p2">2. 为什么低密度</a>
+  <a href="#p3">3. Tanner 图</a>
+  <a href="#p4">4. LLR</a>
+  <a href="#p5">5. 消息传递</a>
+  <a href="#p6">6. 变量节点 = A2</a>
+  <a href="#p7">7. 校验节点 Min-Sum</a>
+  <a href="#p8">8. 后验 = A5</a>
+  <a href="#p9">9. 硬判决与伴随式</a>
+  <a href="#p10">10. 迭代</a>
+  <a href="#p11">11. 边权 0.5</a>
+  <a href="#p12">12. 300 行地图</a>
+</nav>
+<main>
+
+<h2 id="p1">1. 奇偶校验：合法码字必须让 Hx=0</h2>
+<p>发 25 个信息比特不够抗噪声。LDPC 再加 13 个校验比特，凑成 38 位码字 <code>c</code>。接收端用一张校验矩阵 <code>H</code>（13 行 × 38 列）检查：</p>
+<pre class="eq">H c  ≡  0   (mod 2)</pre>
+<p>每一行是一条方程：「这几个比特模 2 加起来必须为 0」。三个 1 的异或是 1，偶数个 1 才过关。这就是 <strong>奇偶校验</strong>。</p>
+<p>本文件开头四个常数就是这套短码的尺寸：</p>
+<pre class="code"><span class="ln">29</span>N = 38          # 码字长度 = 变量节点数 = H 的列
+<span class="ln">30</span>K = 25          # 信息位
+<span class="ln">31</span>M = 13          # 校验方程数 = 校验节点数 = H 的行
+<span class="ln">32</span>EDGE_COUNT = 95 # H 里 1 的个数 = 边数</pre>
+<p>码率 <code>K/N = 25/38 ≈ 0.66</code>。译码输出取硬判决的前 25 位：<code>information_bits = hard_bits[:K]</code>。</p>
+<div class="call">本模块只做<strong>译码</strong>。编码（用生成矩阵 G 从 25 位得到 38 位）不在这 306 行里。</div>
+
+<h2 id="p2">2. 低密度：H 很稀，所以能在图上迭代</h2>
+<p>13×38=494 个格子，只有 <strong>95 个 1</strong>。平均每列大约 2.5 条边，每行大约 7 条边。这就是 Low-Density：一条校验只盯少数比特，不是 38 个全加一遍。</p>
+<p>稀的好处是可以画成二分图，沿边传「软信息」，而不是对稠密矩阵求逆。Gallager 的 LDPC、Tanner 的图、后来的置信传播，都建立在这张稀疏图上。</p>
+<p><code>parity_check_matrix()</code>（45–59 行）分两段填这 95 个 1：</p>
+<ul>
+  <li>前 25 列（信息位）：列表 <code>column_rows</code> 给出每列连哪些校验。数字是 MATLAB 从 1 数的，写入时 <code>- 1</code>。</li>
+  <li>后 13 列（校验位）：单位阵再错一行，拼成楼梯双对角。编码时可以从前到后解出校验位。</li>
+</ul>
+<p>信息位 70 条边 + 楼梯 25 条边 = 95。对不上，图就建错了。</p>
+
+<h2 id="p3">3. Tanner 图：两类点，边只连在两类之间</h2>
+<p>H 的一个 1 = 图上一条边。左边 38 个<strong>变量节点</strong>（比特），右边 13 个<strong>校验节点</strong>（方程）。同类点不相连。这叫 Tanner 图。</p>
+<svg class="tanner" viewBox="0 0 520 200" aria-label="Tanner 示意图">
+  <text x="40" y="22" fill="#57534e" font-size="12">变量节点（比特）</text>
+  <text x="340" y="22" fill="#57534e" font-size="12">校验节点（方程）</text>
+  <circle cx="70" cy="70" r="16" fill="#9a3412"/><text x="70" y="74" fill="#fff7ed" font-size="12" text-anchor="middle">b0</text>
+  <circle cx="70" cy="120" r="16" fill="#9a3412"/><text x="70" y="124" fill="#fff7ed" font-size="12" text-anchor="middle">b1</text>
+  <circle cx="70" cy="170" r="16" fill="#9a3412"/><text x="70" y="174" fill="#fff7ed" font-size="12" text-anchor="middle">b2</text>
+  <circle cx="400" cy="90" r="18" fill="#1c1917"/><text x="400" y="95" fill="#fafaf9" font-size="12" text-anchor="middle">c0</text>
+  <circle cx="400" cy="150" r="18" fill="#1c1917"/><text x="400" y="155" fill="#fafaf9" font-size="12" text-anchor="middle">c1</text>
+  <line x1="86" y1="70" x2="382" y2="90" stroke="#a8a29e"/>
+  <line x1="86" y1="70" x2="382" y2="150" stroke="#a8a29e"/>
+  <line x1="86" y1="120" x2="382" y2="90" stroke="#a8a29e"/>
+  <line x1="86" y1="170" x2="382" y2="150" stroke="#a8a29e"/>
+  <text x="200" y="188" fill="#57534e" font-size="11">H 的 1：b0—c0, b0—c1, b1—c0, b2—c1</text>
+</svg>
+<p><code>graph_metadata()</code>（62–77 行）把 H 换成三种存储，和算法课里的邻接矩阵 / 边表 / 邻接表是同一件事：</p>
+<table class="plain">
+  <tr><th>存法</th><th>代码</th><th>LDPC 里干什么</th></tr>
+  <tr><td>邻接矩阵</td><td><code>H</code> 13×38</td><td>合法码字、伴随式</td></tr>
+  <tr><td>朴素边表</td><td><code>bit_index</code> / <code>check_index</code> 长度 95</td><td>每条边一个编号 = <code>beta[e]</code> 的下标</td></tr>
+  <tr><td>邻接表</td><td><code>by_check</code>、<code>by_bit</code></td><td>校验节点聚边；变量节点聚边</td></tr>
+</table>
+<p><code>np.nonzero(h.T)</code> 按「先比特、再校验」编号。这个顺序必须和 MATLAB 导出的 A2 列一致，否则 <code>beta[0]</code> 就不是同一条边。</p>
+<p>点下面 H 里的深色 1，看这条边的编号和邻接表（真码 13×38）：</p>
+<div class="wrap-h" id="grid"></div>
+<div class="card kv" id="edgeBox"></div>
+
+<h2 id="p4">4. 信道只给软信息：LLR</h2>
+<p>译码入口不是 0/1，是 38 个对数似然比：</p>
+<pre class="eq">Lch(i) = ln  P(收到 y | 发了 0) / P(收到 y | 发了 1)</pre>
+<p>本代码约定：<strong>Lch &gt; 0 更像 0，Lch &lt; 0 更像 1</strong>。最后硬判决也是 <code>posterior &lt; 0 → 比特 1</code>。符号不要反。</p>
+<p><code>decode(lch, ...)</code> 要求 <code>lch</code> 长度 38。噪声大时 |LLR| 小，译码器靠图上邻居把信息补回来。</p>
+
+<h2 id="p5">5. 消息传递：沿边来回走，而且要排除自己</h2>
+<p>精确算法是置信传播（BP）：变量节点把「我看起来像 0 还是 1」告诉校验；校验节点根据奇偶方程把外信息送回去。有环的图上 BP 是近似，但稀疏短码上足够好。</p>
+<p>关键句：发给一条边的消息，<strong>不能包含这条边刚刚送来的内容</strong>（外信息 / extrinsic）。否则自己回声自己。代码里出现两次：</p>
+<ul>
+  <li>变量节点 A2：peers = 同一比特上的<strong>其它</strong>边</li>
+  <li>校验节点 Min-Sum：幅度用最小 / 次小，相当于排除当前边</li>
+</ul>
+<p>本实现固定 6 轮，<strong>不按伴随式早停</strong>，和板上状态机一致。</p>
+<div class="flow">
+  <div class="box">Lch 38</div><div class="arr">→</div>
+  <div class="box acc">A2 变量节点</div><div class="arr">→</div>
+  <div class="box">α 95</div><div class="arr">→</div>
+  <div class="box acc">Min-Sum 校验节点</div><div class="arr">→</div>
+  <div class="box">β 95</div><div class="arr">→</div>
+  <div class="box acc">A5 后验</div><div class="arr">→</div>
+  <div class="box">判决</div>
+</div>
+<p>RRAM 只适合线性求和，所以 A2、A5 进阵列；Min-Sum 的符号和比较留在数字逻辑。<code>ldpc_reference.py</code> 两处都用 numpy，不碰 SDK。</p>
+
+<h2 id="p6">6. 变量节点：独立观测的 LLR 可以相加 = A2</h2>
+<p>同一个比特连着若干条边，再加上信道 Lch。在 LLR 域，独立证据直接<strong>相加</strong>。发给边 e 的外信息是：</p>
+<pre class="eq">alpha[e] = Lch[bit] + Σ(同一比特上 e'≠e 的 beta[e'])</pre>
+<p><code>construct_all_one_matrices</code> 的 A2（80–97 行）把这个求和写成矩阵：输入前 95 维是各边 beta，后 38 维是 Lch，高度 133。第 e 列只在「peers 的行」和「行 95+bit」打 1。</p>
+<pre class="code"><span class="ln">87</span>for target in range(EDGE_COUNT):
+<span class="ln">88</span>    bit = int(bit_index[target])
+<span class="ln">89</span>    peers = by_bit[bit][by_bit[bit] != target]  # 排除自己
+<span class="ln">90</span>    a2[EDGE_COUNT + bit, target] = 1.0          # Lch
+<span class="ln">91</span>    a2[peers, target] = 1.0                     # 邻居边</pre>
+<p>第一轮 <code>beta_input</code> 全 0，A2 几乎只靠 Lch。这是冷启动，不是 bug。</p>
+
+<h2 id="p7">7. 校验节点：奇偶约束的廉价近似 = Min-Sum</h2>
+<p>校验节点要求相连比特异或为 0。精确 BP 对其它边做 tanh 连乘。Min-Sum 把它拆成：</p>
+<pre class="eq">beta[e] = (其它边符号的乘积)  ×  (其它边幅度的最小值)</pre>
+<p>符号积：其它边里负数有奇数个 → 输出负（奇偶）。幅度取最小：最没把握的那条邻居决定输出有多「硬」。</p>
+<p>实现上只扫这个校验一次：全体符号积、最小、次小。目标边的符号用 <code>全体积 × 自己的符号</code>（±1 乘自己等于除掉自己）；自己是最小就改用次小。</p>
+<pre class="code"><span class="ln">167</span>def check_node_min_sum(alpha, by_check):
+<span class="ln">173</span>    for edges in by_check:          # 一个校验上的边
+<span class="ln">186</span>        beta[edge] = total_sign * signs[i] * selected</pre>
+<p>手推三条边 <code>α = [+3, −0.4, +1.2]</code>：全体符号 −，最小 0.4 在第二条 → <code>β = [−0.4, +1.2, −0.4]</code>。点按钮看逐步：</p>
+<div class="row">
+  <button class="btn on" id="ms0" type="button">目标 e0</button>
+  <button class="btn" id="ms1" type="button">目标 e1</button>
+  <button class="btn" id="ms2" type="button">目标 e2</button>
+</div>
+<div class="card kv" id="msBox"></div>
+<p class="tiny">返回的是原始 beta，还没乘 0.5。符号和比较都不是乘加，所以不进阵列。</p>
+
+<h2 id="p8">8. 后验：这次不排除自己 = A5</h2>
+<p>每轮结束要给每个比特一个总账，用来判决。后验把该比特上<strong>所有</strong>边消息和信道都加上：</p>
+<pre class="eq">posterior[v] = Lch[v] + Σ(比特 v 上全部 beta)</pre>
+<p>A5 是 133×38，列是比特不是边。没有 <code>!= target</code>。</p>
+<pre class="code"><span class="ln">94</span>for bit in range(N):
+<span class="ln">95</span>    a5[EDGE_COUNT + bit, bit] = 1.0
+<span class="ln">96</span>    a5[by_bit[bit], bit] = 1.0      # 全部边</pre>
+<p>A2 排除自己、A5 不排除：一个是外信息（继续传），一个是后验（当场判）。两段 for 看起来像复制粘贴，差就差在这里。</p>
+
+<h2 id="p9">9. 硬判决和伴随式：图有没有对上方程</h2>
+<pre class="code"><span class="ln">280</span>hard_bits = posterior &lt; 0
+<span class="ln">194</span>syndrome_weight = nnz( (H @ hard_bits) % 2 )</pre>
+<p>13 个校验结果里有几个 1 = 还有几条方程没过。0 表示像合法码字。它<strong>不是误比特数</strong>：一个错比特会弄脏它连过的那些校验；两条错还可能抵消。</p>
+<p>译码器用伴随式看迭代有没有往 0 掉，不拿它当 BER。</p>
+
+<h2 id="p10">10. 迭代：把邻居的意见再喂回去</h2>
+<p>有环就不能一次算完。实践上固定跑几轮。本代码默认 6 轮（239 行起）：</p>
+<ol class="steps">
+  <li>拼 133 维 <code>[beta, Lch]</code> → A2 → <code>alpha</code></li>
+  <li>Min-Sum → <code>beta_raw</code></li>
+  <li>乘边权、可选 offset、clip、damping，写回 <code>beta_input</code></li>
+  <li>再拼 133 → A5 → <code>posterior</code> → clip → 硬判决 → 伴随式</li>
+</ol>
+<p>damping=1、offset=0 时，数字侧几乎就是 Min-Sum + 饱和（clip 50）。饱和对应定点饱和器，发生在有效加权域（<code>0.5×beta</code>），不是随手砍原始 beta。</p>
+
+<h2 id="p11">11. 边权 0.5：还是同一套图，只是打折写在哪</h2>
+<p>Min-Sum 比精确 BP 幅度偏大，部署里给每条边一个 0.5。MATLAB 把 0.5 乘进 A2/A5 的<strong>前 95 行</strong>（消息行）；信道行仍是 1。</p>
+<p>乘法结合律：</p>
+<pre class="eq">[beta, Lch] @ A_multivalue  ==  [0.5×beta, Lch] @ A_all_one</pre>
+<p><code>multivalue_cpu</code> 走左边，对照 MATLAB。<code>endpoint_equivalent_cpu</code>（默认）走右边：阵列只存 0/1 连通，FPGA 对 beta 右移一位。RRAM 端点对不喜欢中间阻态 0.5。</p>
+<p><code>recover_edge_scale</code> 从两张 A5 的消息行相除，把 95 个系数抠回来。当前全是 0.5，但不写死，才能发现导出文件和 Python 图不是一套边。</p>
+<p>对照格子：[0.5从矩阵挪到输入.html](0.5从矩阵挪到输入.html)</p>
+
+<h2 id="p12">12. 这 306 行怎样对应原理</h2>
+<table class="plain">
+  <tr><th>行</th><th>函数</th><th>LDPC 原理</th></tr>
+  <tr><td>29–32</td><td>N,K,M,E</td><td>码长、信息位、校验数、边数</td></tr>
+  <tr><td>45–59</td><td>parity_check_matrix</td><td>稀疏 H，奇偶校验定义</td></tr>
+  <tr><td>62–77</td><td>graph_metadata</td><td>Tanner 图的边表 / 邻接表</td></tr>
+  <tr><td>80–97</td><td>construct_all_one_matrices</td><td>变量节点求和（外信息 vs 后验）</td></tr>
+  <tr><td>100–164</td><td>load / validate / recover</td><td>金标 CSV、边权 0.5，不是译码核</td></tr>
+  <tr><td>167–187</td><td>check_node_min_sum</td><td>校验节点 BP 的 Min-Sum 近似</td></tr>
+  <tr><td>190–191</td><td>_clip</td><td>LLR 饱和，定点保护</td></tr>
+  <tr><td>194–195</td><td>syndrome_weight</td><td>Hx=0 还剩几条没过</td></tr>
+  <tr><td>198–301</td><td>decode</td><td>迭代消息传递状态机</td></tr>
+  <tr><td>304–305</td><td>default_matrix_dir</td><td>CSV 路径，与原理无关</td></tr>
+</table>
+<pre class="eq">原理：  信道 LLR → 变量节点求和 → 校验节点 Min-Sum → 再求和 → 判决
+代码：  lch      → A2 (80, 241)   → check_node (255) → A5 (267) → posterior&lt;0
+图：    38 个点     沿 by_bit 加      沿 by_check 算       沿 by_bit 加     H 检查</pre>
+<p>读完想对着函数拆：从 [00_阅读顺序与依赖.md](00_阅读顺序与依赖.md) 按四层往下。想看真 H 的每条边：[LDPC图的存储与构造.html](LDPC图的存储与构造.html)。</p>
+</main>
+</div>
+<script>
+const N=38,K=25,M=13,E=95;
+const columnRows=[
+  [2,8,13],[3,7,11],[1,9,12],[4,6,12],[5,7,10],
+  [4,9,13],[2,6,10],[3,5,13],[1,5,8],[6,8,11],
+  [2,4,11],[1,4,7],[1,3,10],[2,7,9],[4,8,10],
+  [1,11,13],[5,9,11],[3,6,9],[3,8,12],[2,5,12],
+  [7,13],[10,12],[1,6],[7,12],[6,13],
+];
+function makeH(){
+  const h=Array.from({length:M},()=>Array(N).fill(0));
+  columnRows.forEach((rows,bit)=>rows.forEach(r=>{h[r-1][bit]=1;}));
+  for(let i=0;i<M;i++) h[i][K+i]=1;
+  for(let i=0;i<M-1;i++) h[i+1][K+i]+=1;
+  return h;
+}
+const H=makeH();
+const bitIndex=[], checkIndex=[];
+for(let v=0;v<N;v++) for(let c=0;c<M;c++) if(H[c][v]){ bitIndex.push(v); checkIndex.push(c); }
+const edgeOf=Array.from({length:M},()=>Array(N).fill(-1));
+for(let e=0;e<bitIndex.length;e++) edgeOf[checkIndex[e]][bitIndex[e]]=e;
+const byBit=Array.from({length:N},(_,v)=>bitIndex.map((x,e)=>x===v?e:-1).filter(e=>e>=0));
+const byCheck=Array.from({length:M},(_,c)=>checkIndex.map((x,e)=>x===c?e:-1).filter(e=>e>=0));
+let sel={c:1,v:0};
+function renderGrid(){
+  const e=edgeOf[sel.c][sel.v];
+  const bit=e>=0?bitIndex[e]:-1;
+  const peers=new Set(bit>=0?byBit[bit]:[]);
+  let html="<table class='h'><tr><th></th>";
+  for(let v=0;v<N;v++) html+="<th>"+v+"</th>";
+  html+="</tr>";
+  for(let c=0;c<M;c++){
+    html+="<tr><th>c"+c+"</th>";
+    for(let v=0;v<N;v++){
+      const ee=edgeOf[c][v];
+      let cls=H[c][v]?"one":"zero";
+      if(ee===e&&ee>=0) cls+=" sel";
+      else if(ee>=0&&peers.has(ee)) cls+=" peer";
+      const click=H[c][v]?`onclick="pick(${c},${v})"`:"";
+      html+=`<td class="${cls}" ${click}>${H[c][v]?"1":"0"}</td>`;
+    }
+    html+="</tr>";
+  }
+  document.getElementById("grid").innerHTML=html;
+  if(e<0){ document.getElementById("edgeBox").textContent="点一个 1"; return; }
+  document.getElementById("edgeBox").innerHTML=
+    `<div>边 e=${e}　bit=${bit}　check=${checkIndex[e]}　H 里第 ${e+1} 个 1</div>
+     <div>by_bit[${bit}]=[${byBit[bit].join(", ")}]　← 变量节点邻居</div>
+     <div>by_check[${checkIndex[e]}]=[${byCheck[checkIndex[e]].join(", ")}]　← 校验节点邻居</div>
+     <div>A2 列 ${e}：加 Lch[${bit}] 和 peers {${byBit[bit].filter(x=>x!==e).join(",")}}，排除自己</div>`;
+}
+function pick(c,v){ sel={c,v}; renderGrid(); }
+window.pick=pick;
+renderGrid();
+
+const A=[3,-0.4,1.2];
+function minsum(t){
+  const signs=A.map(x=>x<0?-1:1);
+  const tot=signs.reduce((p,s)=>p*s,1);
+  const mag=A.map(Math.abs);
+  const minPos=mag[0]<=mag[1]&&mag[0]<=mag[2]?0:(mag[1]<=mag[2]?1:2);
+  const minV=mag[minPos];
+  const second=Math.min(...mag.filter((_,i)=>i!==minPos));
+  const beta=A.map((_,i)=>{
+    const sel=i===minPos?second:minV;
+    return tot*signs[i]*sel;
+  });
+  const others=[0,1,2].filter(i=>i!==t);
+  document.getElementById("msBox").innerHTML=
+    `<div>α = [+3, −0.4, +1.2]　全体符号积 = ${tot}</div>
+     <div>目标边 e${t}：其它边 e${others.join("、e")}</div>
+     <div>符号 = 全体积 × 自己 = ${tot}×${signs[t]}=${tot*signs[t]}</div>
+     <div>幅度 = ${t===minPos?"自己是最小，用次小 "+second:"用全体最小 "+minV}</div>
+     <div>β[${t}] = ${beta[t]}　整向量 β = [${beta.join(", ")}]</div>`;
+  for(let i=0;i<3;i++) document.getElementById("ms"+i).className="btn"+(i===t?" on":"");
+}
+for(let i=0;i<3;i++) document.getElementById("ms"+i).onclick=()=>minsum(i);
+minsum(0);
+</script>
+</body>
+</html>

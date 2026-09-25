@@ -1,0 +1,1 @@
+-L "unisims_ver" -L "unimacro_ver" -L "secureip" -debug "typical" "work.tb_saif_board" "work.glbl" -s "saif_snap" 

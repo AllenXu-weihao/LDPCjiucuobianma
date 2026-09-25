@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ldpc_mvm · 片上加法，不是忆阻器</title>
+<style>
+:root { --bg:#f6f4ef; --ink:#1c1917; --muted:#57534e; --acc:#9a3412; --line:#d6d3d1; --card:#fff; }
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.65 "Segoe UI","Source Han Sans SC","Noto Sans SC",sans-serif; background:var(--bg); color:var(--ink); }
+a { color:var(--acc); }
+header { background:#1c1917; color:#fafaf9; padding:28px 8vw 20px; }
+header p { color:#d6d3d1; max-width:46rem; }
+.wrap { display:grid; grid-template-columns:210px 1fr; gap:24px; max-width:1100px; margin:0 auto; padding:24px 20px 80px; }
+@media (max-width:860px) { .wrap { grid-template-columns:1fr; } .toc { display:none; } }
+.toc { position:sticky; top:16px; align-self:start; font-size:13px; line-height:1.75; }
+.toc a { color:var(--muted); text-decoration:none; display:block; }
+h2 { color:var(--acc); margin:2rem 0 .5rem; border-top:1px solid var(--line); padding-top:.8rem; }
+h2:first-child { border-top:0; margin-top:0; }
+code { font-family:Consolas,ui-monospace,monospace; font-size:.9em; background:#efeae4; padding:.05em .3em; }
+pre { background:#1e293b; color:#e2e8f0; padding:12px 14px; overflow:auto; font:13px/1.5 Consolas,ui-monospace,monospace; }
+table { border-collapse:collapse; width:100%; background:#fff; font-size:14px; margin:10px 0; }
+th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+th { background:#fff7ed; }
+.call { background:#fff7ed; border-left:3px solid var(--acc); padding:8px 12px; margin:12px 0; }
+.row { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
+button { font:inherit; border:1px solid var(--line); background:#fff; padding:5px 10px; cursor:pointer; }
+button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+.card { background:var(--card); border:1px solid var(--line); padding:12px 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 style="margin:0;font-size:1.6rem;">ldpc_mvm 复检</h1>
+  <p>这个模块在 FPGA 上用 LUT 和进位链做稀疏加法。它占用了 MATLAB 里“阵列乘加”的位置，但没有 DAC、ADC，也没有忆阻器。SAIF 里 <code>u_mvm</code> 的 0.016 W 是这片 Artix-7 的动态功耗，不能算进忆阻器运算。</p>
+</header>
+<div class="wrap">
+<nav class="toc">
+  <b>函数</b>
+  <a href="#pwr">功耗怎么算</a>
+  <a href="#mvm">ldpc_mvm 本体</a>
+  <a href="#clip">ldpc_clip16</a>
+  <a href="#mul2">ldpc_sat_mul2</a>
+  <a href="#abs">sat_abs</a>
+  <a href="#deg">ldpc_chk_deg</a>
+  <a href="#edge">ldpc_chk_edge</a>
+  <a href="#h">ldpc_h_row</a>
+</nav>
+<main>
+
+<h2 id="pwr">功耗怎么算</h2>
+<p>回注后的整片功耗是 0.090 W，其中静态 0.072 W，动态 0.019 W。动态按层次拆开：</p>
+<table>
+  <tr><th>层次</th><th>动态</th><th>是什么</th></tr>
+  <tr><td>u_mvm</td><td>0.016 W</td><td>片上 A2/A5 加法。不算忆阻器</td></tr>
+  <tr><td>u_dec</td><td>0.002 W</td><td>Min-Sum、状态机、截断。仍在 FPGA 上</td></tr>
+  <tr><td>u_core 合计</td><td>0.018 W</td><td>上面两项</td></tr>
+</table>
+<div class="call">和 HE-100 对照时，这份数全部留在 FPGA 侧。阵列电流、DAC、ADC 不在 <code>ldpc_board_top</code> 的功耗报告里。</div>
+
+<h2 id="mvm">ldpc_mvm 本体</h2>
+<p>文件 <code>rtl/ldpc_mvm.v</code> 里没有 <code>function</code>。它是一个模块、两段过程：时钟沿把 133 个数寄下来，组合逻辑按图把该加的几路加起来。</p>
+<pre>request_valid 拉高的那一拍：stage_q &lt;= stage_a5，x[0..132] &lt;= 输入
+下一拍 req_q = 1，mvm_valid = 1
+stage_q = 0 → A2，写出 95 个外信息
+stage_q = 1 → A5，写出 38 个后验（放在 95 路总线的前 38 路）</pre>
+<p>累加器 <code>acc</code> 宽 21 位。写回总线时只取低 16 位 <code>acc[15:0]</code>，这里不做饱和。<code>ldpc_clip16</code> 在译码器里，加在 Min-Sum 之后和 A5 读出之后。全 +2 的演示（每路 512）四路相加仍在 16 位里。若四路都顶到 clip 的 ±12800，和会超过有符号 16 位，低 16 位不再等于数学上的和。</p>
+<p>点一下阶段。比特 0 的三条边是 <code>x[0]、x[1]、x[2]</code>，信道是 <code>x[95]</code>。</p>
+<div class="row">
+  <button class="on" id="b2" type="button">A2 外信息</button>
+  <button id="b5" type="button">A5 后验</button>
+</div>
+<div class="card" id="toy"></div>
+<p>A2 的每一列故意少加“自己那条边”，这是外信息。A5 把该比特上的边全部加回信道，这是后验。两边都是整数加法，权重是 0 或 1，0.5 已经在进入本模块之前用右移做完。</p>
+
+<h2 id="clip">ldpc_clip16</h2>
+<p><code>rtl/ldpc_clip.vh</code>。把有符号 16 位数夹到 Q8.8 的 ±50，也就是 ±12800。</p>
+<pre>若 v &gt;  12800，返回  12800
+若 v &lt; -12800，返回 -12800
+否则原样返回</pre>
+<p>A2 路径上，它夹的是 Min-Sum 之后、再右移一位的 beta，不是 <code>ldpc_mvm</code> 的原始和。A5 路径上，译码器从 <code>mvm_data</code> 取出 16 位后再调用它，然后做硬判决（小于 0 为比特 1）。</p>
+
+<h2 id="mul2">ldpc_sat_mul2</h2>
+<p>同一文件。把右移得到的 beta 乘回 2，恢复 MATLAB 里 <code>betaInput = effective / 0.5</code> 的存储形式。先判断再左移，避免 16 位左移把符号顶掉。</p>
+<pre>v &gt;  16383  →  16'h7fff
+v &lt; -16384  →  16'h8000
+否则        →  v &lt;&lt; 1</pre>
+<p>只在 <code>DEPLOYED != 0</code> 时使用。调用点在 <code>ldpc_decoder</code> 的 <code>S_WAIT_A2</code>：</p>
+<pre>beta[i] &lt;= ldpc_sat_mul2(ldpc_clip16(beta_raw[i] &gt;&gt;&gt; 1));</pre>
+<p><code>beta_raw</code> 来自 <code>ldpc_minsum</code>，而 Min-Sum 的输入 alpha 才是 <code>ldpc_mvm</code> 的 A2 输出。乘 2 发生在数字校验节点之后，不再经过加法器模块。</p>
+
+<h2 id="abs">sat_abs</h2>
+<p><code>rtl/ldpc_minsum.v</code> 内部函数。取 LLR 的幅度，供最小值和次小值比较。全 0 的符号位按正数处理，与 MATLAB 里把 <code>sign(0)</code> 当成 +1 一致。</p>
+<pre>若 v 是 16 位最小负数 16'h8000，幅度饱和为 16'h7fff
+若符号位为 1，返回 -v
+否则返回 v</pre>
+<p>它不读阵列，只读 A2 加法器送出的 95 个 alpha。</p>
+
+<h2 id="deg">ldpc_chk_deg</h2>
+<p><code>rtl/ldpc_graph.vh</code>。给定校验节点编号 0…12，返回这个方程连着几条边。前五个和中间几个是 7，第 5、6、11、12 号是 8。度最大为 8，所以 Min-Sum 的内层循环固定扫 8 次，用这个函数把多出来的槽丢掉。</p>
+<pre>chk 0..4, 7..10 → 7
+chk 5, 6, 11, 12 → 8
+其它 → 0</pre>
+<p>边的条数来自校验矩阵 H 的行重，和忆阻器的列深不是一回事。FPGA 上 A2 加法器是按变量节点把邻居加起来；这个函数是按校验节点把边收集起来做 Min-Sum。</p>
+
+<h2 id="edge">ldpc_chk_edge</h2>
+<p>同一文件。把“第 <code>chk</code> 个校验节点的第 <code>slot</code> 个槽”映射成全局边号 0…94。例如校验 0 的七个槽是边 6、24、33、36、45、64、70。</p>
+<pre>ldpc_chk_edge(chk, slot) → 边号
+Min-Sum：alpha[边号] 取幅度和符号
+写出的 beta 写回同一个边号</pre>
+<p>表是从 Python <code>graph_metadata()</code> 生成的。边号必须和 <code>ldpc_mvm</code> 里 <code>x[0..94]</code> 的下标一致，否则外信息加的是一条边，Min-Sum 更新的是另一条。</p>
+
+<h2 id="h">ldpc_h_row</h2>
+<p>同一文件。返回校验节点那一行 H，38 位，最低位是变量 0。 <code>ldpc_syndrome</code> 用它和硬判决按位与，再做奇偶，统计不满足的方程个数。</p>
+<pre>masked = hard_bits &amp; ldpc_h_row(c)
+parity = ^masked
+syndrome_weight = 13 行里 parity 为 1 的个数</pre>
+<p>硬判决来自 A5 加法结果的符号。伴随式本身是模 2 的整数运算，不再经过 <code>ldpc_mvm</code>。全 +2 的仿真里这个重量全程为 0。</p>
+
+</main>
+</div>
+<script>
+const toy = document.getElementById("toy");
+function show(a5) {
+  document.getElementById("b2").className = a5 ? "" : "on";
+  document.getElementById("b5").className = a5 ? "on" : "";
+  toy.innerHTML = a5
+    ? "<p>A5，比特 0 的后验：<code>x[0] + x[1] + x[2] + x[95]</code></p><p>三条边的 beta 全部加回该比特的信道 LLR。译码器只取前 38 路，再交给 <code>ldpc_clip16</code>。</p>"
+    : "<p>A2，比特 0 的三条外信息：</p><ul><li>边 0：<code>x[1] + x[2] + x[95]</code>，不加自己</li><li>边 1：<code>x[0] + x[2] + x[95]</code></li><li>边 2：<code>x[0] + x[1] + x[95]</code></li></ul><p>这 95 个和送给 Min-Sum，不送回忆阻器。</p>";
+}
+document.getElementById("b2").onclick = function () { show(false); };
+document.getElementById("b5").onclick = function () { show(true); };
+show(false);
+</script>
+</body>
+</html>

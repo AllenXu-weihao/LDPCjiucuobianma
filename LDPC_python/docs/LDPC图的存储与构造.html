@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>LDPC 图的存储与构造</title>
+<style>
+:root { --bg:#f6f4ef; --ink:#1c1917; --acc:#9a3412; --muted:#57534e; --line:#d6d3d1; }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.6 "Source Han Sans SC","Noto Sans SC","Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+a { color:var(--acc); }
+header { background:#1c1917; color:#fafaf9; padding:28px 8vw 20px; }
+header p { color:#d6d3d1; max-width:52rem; margin:8px 0 0; }
+.badge { display:inline-block; background:#ea580c; color:#fff; font-size:12px; letter-spacing:.06em; padding:3px 8px; }
+nav { display:flex; flex-wrap:wrap; gap:14px; margin-top:12px; font-size:14px; }
+nav a { color:#fdba74; }
+main { max-width:1120px; margin:0 auto; padding:24px 20px 80px; }
+h2 { color:var(--acc); margin:2rem 0 .5rem; }
+h3 { margin:1.1rem 0 .4rem; font-size:1.05rem; }
+p, li { color:#292524; }
+code { font-family:Consolas,"Sarasa Mono SC",ui-monospace,monospace; font-size:.9em; background:#efeae4; padding:.1em .35em; }
+.eq { background:#1e293b; color:#e2e8f0; padding:12px 14px; overflow:auto; font:13px/1.5 Consolas,ui-monospace,monospace; }
+.card { background:#fff; border:1px solid var(--line); padding:14px 16px; margin:12px 0; }
+.row { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; }
+.btn { border:1px solid var(--line); background:#fff; padding:5px 10px; cursor:pointer; font:inherit; }
+.btn.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+.tiny { font-size:13px; color:var(--muted); }
+.wrap { overflow:auto; border:1px solid var(--line); background:#fff; }
+table.h { border-collapse:collapse; font:11px/1 Consolas,ui-monospace,monospace; }
+table.h th, table.h td { width:22px; height:22px; text-align:center; border:1px solid #e7e5e4; padding:0; }
+table.h th { background:#fff7ed; color:var(--muted); font-weight:600; }
+table.h td.one { background:#9a3412; color:#fff7ed; cursor:pointer; }
+table.h td.one.peer { background:#c2410c; }
+table.h td.one.sel { outline:2px solid #1c1917; outline-offset:-2px; }
+table.h td.zero { color:#d6d3d1; }
+table.h td.lch { background:#ffedd5; }
+.legend span { display:inline-block; width:12px; height:12px; margin-right:4px; vertical-align:middle; }
+.box { min-width:240px; flex:1; }
+.kv { font-family:Consolas,ui-monospace,monospace; font-size:13px; }
+.kv div { margin:3px 0; }
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">TANNER · 邻接矩阵 · 边表 · 邻接表</span>
+  <h1 style="margin:10px 0 0;font-size:1.7rem;">LDPC 图的存储与构造</h1>
+  <p>H 是 13×38 邻接矩阵。每个 1 是一条边。点一个 1，看边编号、邻接表，以及 A2 这一列打在哪些行上。</p>
+  <nav>
+    <a href="00_阅读顺序与依赖.md">阅读顺序与依赖</a>
+    <a href="ldpc_reference讲解.html">原理总讲（306行）</a>
+    <a href="LDPC图的存储与构造.md">说明 Markdown</a>
+    <a href="parity_check_matrix构造.md">只讲 parity_check_matrix</a>
+    <a href="graph_metadata构造.md">只讲 graph_metadata</a>
+    <a href="construct_all_one_matrices构造.md">只讲 A2/A5</a>
+    <a href="_load_csv构造.md">只讲 _load_csv</a>
+    <a href="load_matrices构造.md">只讲 load_matrices</a>
+    <a href="recover_edge_scale构造.md">只讲 recover_edge_scale</a>
+    <a href="validate_matrices构造.md">只讲 validate_matrices</a>
+    <a href="check_node_min_sum构造.md">只讲 Min-Sum</a>
+    <a href="_clip构造.md">只讲 _clip</a>
+    <a href="syndrome_weight构造.md">只讲 syndrome</a>
+    <a href="decode构造.md">总装 decode</a>
+    <a href="default_matrix_dir构造.md">只讲 default_matrix_dir</a>
+    <a href="0.5从矩阵挪到输入.html">0.5 挪到输入</a>
+    <a href="../ldpc_reference.py">ldpc_reference.py</a>
+    <a href="../../LDPC_matlab/LDPC/export_ldpc_matrices.m">export_ldpc_matrices.m</a>
+  </nav>
+</header>
+<main>
+  <h2>四个数</h2>
+  <pre class="eq">N=38 变量节点（比特，H 的列）
+M=13 校验节点（方程，H 的行）
+K=25 信息位（前 25 列）
+E=95 边（H 里 1 的个数）</pre>
+  <p>这是二分图：边只连「比特 — 校验」。合法码字满足 <code>H @ c % 2 == 0</code>。</p>
+
+  <h2>点 H 里的 1</h2>
+  <p class="tiny"><a href="parity_check_matrix构造.md">parity_check_matrix 题解</a>
+    按 leetcode-master 体例拆了这一个函数。下面可以逐步显示：空矩阵 → 信息位 70 条边 → 主对角 I_13 → 楼梯补上 I_12。</p>
+  <div class="row" style="margin:8px 0">
+    <button class="btn" id="ph0" type="button">1. 全 0</button>
+    <button class="btn" id="ph1" type="button">2. 前25列列表</button>
+    <button class="btn" id="ph2" type="button">3. I_13 主对角</button>
+    <button class="btn on" id="ph3" type="button">4. 楼梯完成</button>
+  </div>
+  <p class="tiny" id="phNote"></p>
+  <div class="legend tiny">
+    <span style="background:#9a3412"></span>选中边
+    <span style="background:#c2410c;margin-left:12px"></span>同一比特的其它边（A2 的 peers）
+    <span style="background:#ffedd5;margin-left:12px"></span>该比特的 Lch 列（概念上对应 A2 的第 95+bit 行）
+  </div>
+  <div class="wrap" id="grid"></div>
+
+  <div class="row">
+    <div class="card box">
+      <h3>朴素存储：这条边</h3>
+      <div class="kv" id="edgeBox"></div>
+    </div>
+    <div class="card box">
+      <h3>邻接表</h3>
+      <div class="kv" id="adjBox"></div>
+    </div>
+    <div class="card box">
+      <h3>A2 第 e 列打哪些 1</h3>
+      <p class="tiny">A2 是 133×95，画不下。只列出非零行：peers 的 beta 行 + 该比特 Lch 行。排除自己。</p>
+      <div class="kv" id="a2Box"></div>
+    </div>
+  </div>
+
+  <h2>三种存储对照</h2>
+  <pre class="eq">邻接矩阵  H[c][v]           13×38     校验 c 是否检查比特 v
+边表      bit_index[e]      长度95    边 e 连哪个比特
+          check_index[e]             边 e 连哪条校验
+邻接表    by_bit[v]         38 份     比特 v 上有哪些边
+          by_check[c]       13 份     校验 c 上有哪些边
+
+A2 列 e:  alpha[e] = Lch[bit] + sum(同一比特其它边的 beta)
+A5 列 v:  posterior[v] = Lch[v] + sum(比特 v 全部 beta)</pre>
+
+  <p class="tiny">文字版逐步模拟见 <a href="LDPC图的存储与构造.md">LDPC图的存储与构造.md</a>。矩阵乘法里 β 和 L 是输入不是格子，见 <a href="0.5从矩阵挪到输入.html">0.5从矩阵挪到输入.html</a>。</p>
+</main>
+<script>
+const N = 38, K = 25, M = 13, E = 95;
+const columnRows = [
+  [2, 8, 13], [3, 7, 11], [1, 9, 12], [4, 6, 12], [5, 7, 10],
+  [4, 9, 13], [2, 6, 10], [3, 5, 13], [1, 5, 8], [6, 8, 11],
+  [2, 4, 11], [1, 4, 7], [1, 3, 10], [2, 7, 9], [4, 8, 10],
+  [1, 11, 13], [5, 9, 11], [3, 6, 9], [3, 8, 12], [2, 5, 12],
+  [7, 13], [10, 12], [1, 6], [7, 12], [6, 13],
+];
+
+function parityCheckMatrix(phase) {
+  const h = Array.from({ length: M }, () => Array(N).fill(0));
+  if (phase >= 1) {
+    columnRows.forEach((rows, bit) => {
+      rows.forEach((r) => { h[r - 1][bit] = 1; });
+    });
+  }
+  if (phase >= 2) {
+    for (let i = 0; i < M; i++) h[i][K + i] = 1;
+  }
+  if (phase >= 3) {
+    for (let i = 0; i < M - 1; i++) h[i + 1][K + i] += 1;
+  }
+  return h;
+}
+
+function graphMetadata(h) {
+  const bitIndex = [], checkIndex = [];
+  for (let v = 0; v < N; v++) {
+    for (let c = 0; c < M; c++) {
+      if (h[c][v]) {
+        bitIndex.push(v);
+        checkIndex.push(c);
+      }
+    }
+  }
+  const byCheck = Array.from({ length: M }, (_, c) =>
+    checkIndex.map((x, e) => (x === c ? e : -1)).filter((e) => e >= 0)
+  );
+  const byBit = Array.from({ length: N }, (_, v) =>
+    bitIndex.map((x, e) => (x === v ? e : -1)).filter((e) => e >= 0)
+  );
+  const edgeOf = Array.from({ length: M }, () => Array(N).fill(-1));
+  for (let e = 0; e < bitIndex.length; e++) edgeOf[checkIndex[e]][bitIndex[e]] = e;
+  return { bitIndex, checkIndex, byCheck, byBit, edgeOf };
+}
+
+const Hfull = parityCheckMatrix(3);
+const Gfull = graphMetadata(Hfull);
+let phase = 3;
+let sel = { c: 1, v: 0 };
+
+function currentH() { return parityCheckMatrix(phase); }
+function currentG() { return graphMetadata(currentH()); }
+
+function renderGrid() {
+  const H = currentH();
+  const G = currentG();
+  const eSel = G.edgeOf[sel.c] ? G.edgeOf[sel.c][sel.v] : -1;
+  const bit = eSel >= 0 ? G.bitIndex[eSel] : -1;
+  const peers = new Set(bit >= 0 ? G.byBit[bit] : []);
+  let html = "<table class='h'><tr><th></th>";
+  for (let v = 0; v < N; v++) html += "<th>" + v + "</th>";
+  html += "</tr>";
+  for (let c = 0; c < M; c++) {
+    html += "<tr><th>c" + c + "</th>";
+    for (let v = 0; v < N; v++) {
+      const e = G.edgeOf[c][v];
+      let cls = H[c][v] ? "one" : "zero";
+      if (v === bit && !H[c][v]) cls += " lch";
+      if (e === eSel && e >= 0) cls += " sel";
+      else if (e >= 0 && peers.has(e)) cls += " peer";
+      const click = H[c][v] ? `onclick="pick(${c},${v})"` : "";
+      html += `<td class="${cls}" ${click}>${H[c][v] ? "1" : "0"}</td>`;
+    }
+    html += "</tr>";
+  }
+  html += "</table>";
+  document.getElementById("grid").innerHTML = html;
+}
+
+function pick(c, v) {
+  sel = { c, v };
+  render();
+}
+window.pick = pick;
+
+const PH_NOTE = [
+  "全 0 的 13×38，一条边都没有。",
+  "前 25 列按 column_rows 给边（校验号要 -1）。现在 70 个 1。",
+  "后 13 列放上 I_13 主对角。再加 13 个 1，一共 83。",
+  "再错一行加上 I_12，楼梯完成。70+13+12=95。可以点一个 1 看边编号。",
+];
+
+function setPhase(p) {
+  phase = p;
+  for (let i = 0; i < 4; i++) {
+    document.getElementById("ph" + i).className = "btn" + (phase === i ? " on" : "");
+  }
+  document.getElementById("phNote").textContent = PH_NOTE[phase];
+  const H = currentH();
+  if (!H[sel.c][sel.v]) {
+    for (let v = 0; v < N && !H[sel.c][sel.v]; v++) {
+      for (let c = 0; c < M; c++) {
+        if (H[c][v]) { sel = { c, v }; break; }
+      }
+    }
+  }
+  render();
+}
+
+function renderInfo() {
+  const G = currentG();
+  const nnz = G.bitIndex.length;
+  const e = G.edgeOf[sel.c][sel.v];
+  if (e < 0) {
+    document.getElementById("edgeBox").innerHTML = "<div>当前步骤还没有 1，点上面按钮往后走。</div>";
+    document.getElementById("adjBox").innerHTML = "<div>1 的个数 = " + nnz + "</div>";
+    document.getElementById("a2Box").innerHTML = "<div>图还没建完，先不要看 A2。</div>";
+    return;
+  }
+  const bit = G.bitIndex[e];
+  const chk = G.checkIndex[e];
+  const peers = G.byBit[bit].filter((x) => x !== e);
+  document.getElementById("edgeBox").innerHTML = `
+    <div>当前 H 里 1 的个数 = <b>${nnz}</b>${nnz === E ? "（=95 对上了）" : ""}</div>
+    <div>边编号 e = <b>${e}</b></div>
+    <div>bit_index[e] = ${bit}　${bit < K ? "信息位" : "校验位"}</div>
+    <div>check_index[e] = ${chk}</div>
+    <div>H[${chk}][${bit}] = 1</div>`;
+  document.getElementById("adjBox").innerHTML = `
+    <div>by_bit[${bit}] = [${G.byBit[bit].join(", ")}]</div>
+    <div>度数（列和）= ${G.byBit[bit].length}</div>
+    <div>by_check[${chk}] = [${G.byCheck[chk].join(", ")}]</div>`;
+  const rows = peers.map((p) => "行 " + p + "  ← beta 边" + p)
+    .concat(["行 " + (E + bit) + "  ← Lch 比特" + bit]);
+  document.getElementById("a2Box").innerHTML = `
+    <div>A2 形状 133 × 95，看第 <b>${e}</b> 列</div>
+    <div>排除自己 e=${e}</div>
+    ${rows.map((r) => "<div>" + r + " = 1</div>").join("")}
+    <div>A5 列 ${bit}: 行 [${G.byBit[bit].join(", ")}] 和行 ${E + bit}</div>`;
+}
+
+function render() {
+  renderGrid();
+  renderInfo();
+}
+
+for (let i = 0; i < 4; i++) {
+  document.getElementById("ph" + i).onclick = (() => {
+    const p = i;
+    return () => setPhase(p);
+  })();
+}
+setPhase(3);
+</script>
+</body>
+</html>

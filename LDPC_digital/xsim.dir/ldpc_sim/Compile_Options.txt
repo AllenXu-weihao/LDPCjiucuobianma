@@ -1,0 +1,1 @@
+-debug "typical" "tb_ldpc_decoder" -s "ldpc_sim" 

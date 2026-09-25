@@ -1,0 +1,36 @@
+---
+description: 与 WorkBuddy 的分工规则（Cursor=写手，WorkBuddy=审查+验证）
+alwaysApply: true
+---
+
+# 分工：Cursor = 写手，WorkBuddy = 审查员
+
+## 现状（2026-09-25，勿重复劳动）
+
+- rtl_version3（Q4.1 六位宽 + 饱和 MVM + MMCM 12.5MHz）已由 WorkBuddy 完成
+  设计、实现、综合、验证全流程：四级证据链
+  MATLAB ≡ Python浮点 ≡ Q4.1定点 ≡ RTL（XSim 逐位等价 PASS），比特流已出。
+- 验证资产在 `sim_v3/`（v3_verify_bitwidth.py、tb_prep_xsim.py、
+  tb_check_xsim.py、tb_vectors_v3.csv），结论报告在
+  `results_v3/bitwidth_verification_report.md`——改代码前先读它。
+
+## 分工规则
+
+1. **Cursor 职责**：写/改代码，小步提交（一个逻辑改动一次 commit，
+   中文 commit message 写清改了什么）。
+2. **不要重做** v3 已完成的验证，不要重写 `sim_v3/` 里的金标脚本。
+3. 每次改完代码，提醒用户：「把这次 commit 发给 WorkBuddy 审查」。
+   收到审查意见前不要继续扩大改动面。
+4. WorkBuddy 的审查结论通常写成 md 放在 `results_v3/` 或仓库根目录；
+   修复时先读最新报告，按报告中的行号/结论改。
+
+## 项目硬约束（生成任何 RTL/脚本前必查）
+
+- 位宽管理只允许**饱和（clip）**，禁止截断/回卷；
+  消息 Q4.1（存储值 = 实际值×2），W_ACC=8，出口 clip ±31/−32。
+- AA 协议：帧头 AA + 模式字节（高4位=芯片模式，低4位=DAC高4位，
+  低4位=0 表示沿用上次矩阵）+ 12 组双字节 12bit DAC 值。
+- `ldpc_graph.vh` 是图结构唯一来源，RTL 必须与其一致。
+- 代码注释用中文。
+- Vivado / MATLAB 命令一律不要自动执行，整理好完整命令行交给用户手动跑
+  （Vivado 在 E:\Vivado_2018.3\Vivado\2018.3\bin\vivado.bat，不在 PATH）。

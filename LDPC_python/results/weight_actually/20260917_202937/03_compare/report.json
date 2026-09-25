@@ -1,0 +1,278 @@
+{
+  "status": "complete",
+  "kind": "weight_actually_readback",
+  "write": false,
+  "chip_id": 0,
+  "reads": 3,
+  "started_at": "2026-09-17T20:29:38.666880",
+  "regions": {
+    "A2_0_63": {
+      "addr": [
+        0,
+        0,
+        3,
+        128
+      ],
+      "reads": [
+        {
+          "cell_exact_rate": 0.8723958333333334,
+          "cell_mae": 0.18489583333333334,
+          "used_pairs": 188,
+          "used_pair_strict_exact_rate": 0.7553191489361702,
+          "used_pair_functional_error_rate": 0.031914893617021274,
+          "used_pair_uncertain_rate": 0.031914893617021274,
+          "used_pair_analog_within_2_rate": 0.9680851063829787,
+          "used_pair_analog_diff_mae": 0.3776595744680851,
+          "used_pair_effective_weight_mae": 0.025177304964539002,
+          "actual_difference_min": 0,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 13,
+            "zero_absolute_at_most": 2,
+            "negative_at_most": -13,
+            "analog_difference_abs_at_most": 2
+          },
+          "read_index": 1
+        },
+        {
+          "cell_exact_rate": 0.8854166666666666,
+          "cell_mae": 0.16666666666666666,
+          "used_pairs": 188,
+          "used_pair_strict_exact_rate": 0.7819148936170213,
+          "used_pair_functional_error_rate": 0.02127659574468085,
+          "used_pair_uncertain_rate": 0.02127659574468085,
+          "used_pair_analog_within_2_rate": 0.9787234042553191,
+          "used_pair_analog_diff_mae": 0.3404255319148936,
+          "used_pair_effective_weight_mae": 0.022695035460992902,
+          "actual_difference_min": 0,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 13,
+            "zero_absolute_at_most": 2,
+            "negative_at_most": -13,
+            "analog_difference_abs_at_most": 2
+          },
+          "read_index": 2
+        },
+        {
+          "cell_exact_rate": 0.8723958333333334,
+          "cell_mae": 0.17447916666666666,
+          "used_pairs": 188,
+          "used_pair_strict_exact_rate": 0.75,
+          "used_pair_functional_error_rate": 0.015957446808510637,
+          "used_pair_uncertain_rate": 0.015957446808510637,
+          "used_pair_analog_within_2_rate": 0.9840425531914894,
+          "used_pair_analog_diff_mae": 0.35638297872340424,
+          "used_pair_effective_weight_mae": 0.023758865248226946,
+          "actual_difference_min": 0,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 13,
+            "zero_absolute_at_most": 2,
+            "negative_at_most": -13,
+            "analog_difference_abs_at_most": 2
+          },
+          "read_index": 3
+        }
+      ],
+      "median": {
+        "cell_exact_rate": 0.890625,
+        "cell_mae": 0.15885416666666666,
+        "used_pairs": 188,
+        "used_pair_strict_exact_rate": 0.7872340425531915,
+        "used_pair_functional_error_rate": 0.02127659574468085,
+        "used_pair_uncertain_rate": 0.02127659574468085,
+        "used_pair_analog_within_2_rate": 0.9787234042553191,
+        "used_pair_analog_diff_mae": 0.324468085106383,
+        "used_pair_effective_weight_mae": 0.021631205673758865,
+        "actual_difference_min": 0,
+        "actual_difference_max": 15,
+        "thresholds": {
+          "positive_at_least": 13,
+          "zero_absolute_at_most": 2,
+          "negative_at_most": -13,
+          "analog_difference_abs_at_most": 2
+        }
+      }
+    },
+    "A2_64_94": {
+      "addr": [
+        3,
+        0,
+        3,
+        62
+      ],
+      "reads": [
+        {
+          "cell_exact_rate": 0.9247311827956989,
+          "cell_mae": 0.12365591397849462,
+          "used_pairs": 61,
+          "used_pair_strict_exact_rate": 0.8688524590163934,
+          "used_pair_functional_error_rate": 0.0,
+          "used_pair_uncertain_rate": 0.0,
+          "used_pair_analog_within_2_rate": 1.0,
+          "used_pair_analog_diff_mae": 0.16393442622950818,
+          "used_pair_effective_weight_mae": 0.010928961748633878,
+          "actual_difference_min": -4,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 13,
+            "zero_absolute_at_most": 2,
+            "negative_at_most": -13,
+            "analog_difference_abs_at_most": 2
+          },
+          "read_index": 1
+        },
+        {
+          "cell_exact_rate": 0.9247311827956989,
+          "cell_mae": 0.12365591397849462,
+          "used_pairs": 61,
+          "used_pair_strict_exact_rate": 0.8524590163934426,
+          "used_pair_functional_error_rate": 0.0,
+          "used_pair_uncertain_rate": 0.0,
+          "used_pair_analog_within_2_rate": 1.0,
+          "used_pair_analog_diff_mae": 0.18032786885245902,
+          "used_pair_effective_weight_mae": 0.012021857923497265,
+          "actual_difference_min": -3,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 13,
+            "zero_absolute_at_most": 2,
+            "negative_at_most": -13,
+            "analog_difference_abs_at_most": 2
+          },
+          "read_index": 2
+        },
+        {
+          "cell_exact_rate": 0.9301075268817204,
+          "cell_mae": 0.10752688172043011,
+          "used_pairs": 61,
+          "used_pair_strict_exact_rate": 0.8688524590163934,
+          "used_pair_functional_error_rate": 0.0,
+          "used_pair_uncertain_rate": 0.0,
+          "used_pair_analog_within_2_rate": 1.0,
+          "used_pair_analog_diff_mae": 0.16393442622950818,
+          "used_pair_effective_weight_mae": 0.010928961748633878,
+          "actual_difference_min": -2,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 13,
+            "zero_absolute_at_most": 2,
+            "negative_at_most": -13,
+            "analog_difference_abs_at_most": 2
+          },
+          "read_index": 3
+        }
+      ],
+      "median": {
+        "cell_exact_rate": 0.9301075268817204,
+        "cell_mae": 0.11290322580645161,
+        "used_pairs": 61,
+        "used_pair_strict_exact_rate": 0.8852459016393442,
+        "used_pair_functional_error_rate": 0.0,
+        "used_pair_uncertain_rate": 0.0,
+        "used_pair_analog_within_2_rate": 1.0,
+        "used_pair_analog_diff_mae": 0.14754098360655737,
+        "used_pair_effective_weight_mae": 0.00983606557377049,
+        "actual_difference_min": -3,
+        "actual_difference_max": 15,
+        "thresholds": {
+          "positive_at_least": 13,
+          "zero_absolute_at_most": 2,
+          "negative_at_most": -13,
+          "analog_difference_abs_at_most": 2
+        }
+      }
+    },
+    "A5_0_37": {
+      "addr": [
+        6,
+        0,
+        4,
+        76
+      ],
+      "reads": [
+        {
+          "cell_exact_rate": 0.9111842105263158,
+          "cell_mae": 0.10855263157894737,
+          "used_pairs": 133,
+          "used_pair_strict_exact_rate": 0.8195488721804511,
+          "used_pair_functional_error_rate": 0.007518796992481203,
+          "used_pair_uncertain_rate": 0.007518796992481203,
+          "used_pair_analog_within_2_rate": 0.9924812030075187,
+          "used_pair_analog_diff_mae": 0.24060150375939848,
+          "used_pair_effective_weight_mae": 0.016040100250626563,
+          "actual_difference_min": 0,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 13,
+            "zero_absolute_at_most": 2,
+            "negative_at_most": -13,
+            "analog_difference_abs_at_most": 2
+          },
+          "read_index": 1
+        },
+        {
+          "cell_exact_rate": 0.9046052631578947,
+          "cell_mae": 0.1118421052631579,
+          "used_pairs": 133,
+          "used_pair_strict_exact_rate": 0.7969924812030075,
+          "used_pair_functional_error_rate": 0.007518796992481203,
+          "used_pair_uncertain_rate": 0.007518796992481203,
+          "used_pair_analog_within_2_rate": 0.9924812030075187,
+          "used_pair_analog_diff_mae": 0.24812030075187969,
+          "used_pair_effective_weight_mae": 0.016541353383458645,
+          "actual_difference_min": 0,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 13,
+            "zero_absolute_at_most": 2,
+            "negative_at_most": -13,
+            "analog_difference_abs_at_most": 2
+          },
+          "read_index": 2
+        },
+        {
+          "cell_exact_rate": 0.9144736842105263,
+          "cell_mae": 0.10197368421052631,
+          "used_pairs": 133,
+          "used_pair_strict_exact_rate": 0.8270676691729323,
+          "used_pair_functional_error_rate": 0.007518796992481203,
+          "used_pair_uncertain_rate": 0.007518796992481203,
+          "used_pair_analog_within_2_rate": 0.9924812030075187,
+          "used_pair_analog_diff_mae": 0.22556390977443608,
+          "used_pair_effective_weight_mae": 0.015037593984962403,
+          "actual_difference_min": -1,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 13,
+            "zero_absolute_at_most": 2,
+            "negative_at_most": -13,
+            "analog_difference_abs_at_most": 2
+          },
+          "read_index": 3
+        }
+      ],
+      "median": {
+        "cell_exact_rate": 0.9243421052631579,
+        "cell_mae": 0.09210526315789473,
+        "used_pairs": 133,
+        "used_pair_strict_exact_rate": 0.8421052631578947,
+        "used_pair_functional_error_rate": 0.007518796992481203,
+        "used_pair_uncertain_rate": 0.007518796992481203,
+        "used_pair_analog_within_2_rate": 0.9924812030075187,
+        "used_pair_analog_diff_mae": 0.21052631578947367,
+        "used_pair_effective_weight_mae": 0.014035087719298244,
+        "actual_difference_min": 0,
+        "actual_difference_max": 15,
+        "thresholds": {
+          "positive_at_least": 13,
+          "zero_absolute_at_most": 2,
+          "negative_at_most": -13,
+          "analog_difference_abs_at_most": 2
+        }
+      }
+    }
+  },
+  "completed_at": "2026-09-17T20:29:38.871250"
+}

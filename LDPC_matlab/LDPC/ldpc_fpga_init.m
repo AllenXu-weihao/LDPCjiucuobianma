@@ -1,0 +1,13 @@
+function state = ldpc_fpga_init(packageFile,iterations,mode)
+%LDPC_FPGA_INIT FPGA寄存器/状态初始化。
+% 加载矩阵地址、校验节点连接表和控制参数，并清零95个beta寄存器。
+if nargin<2 || isempty(iterations), iterations=6; end
+if nargin<3 || isempty(mode), mode='deployed'; end
+assert(any(strcmpi(mode,{'deployed','baseline'})), ...
+    'mode must be deployed or baseline.');
+s=load(packageFile,'ldpcPackage'); p=s.ldpcPackage;
+state=struct('package',p,'mode',lower(mode),'phase','IDLE', ...
+    'iterations',iterations,'iteration',0,'Lch',[], ...
+    'betaInput',zeros(1,p.graph.edgeCount),'posterior',[], ...
+    'hardBits',[],'syndromeWeight',[]);
+end

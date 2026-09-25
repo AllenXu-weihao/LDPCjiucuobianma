@@ -1,0 +1,242 @@
+{
+  "status": "complete",
+  "kind": "weight_actually_readback",
+  "write": false,
+  "chip_id": 0,
+  "reads": 3,
+  "started_at": "2026-09-17T20:21:46.621894",
+  "regions": {
+    "A2_0_63": {
+      "addr": [
+        0,
+        0,
+        3,
+        128
+      ],
+      "reads": [
+        {
+          "cell_exact_rate": 0.6614583333333334,
+          "cell_mae": 0.7786458333333334,
+          "used_pairs": 188,
+          "used_pair_strict_exact_rate": 0.4627659574468085,
+          "used_pair_functional_error_rate": 0.0797872340425532,
+          "used_pair_uncertain_rate": 0.07446808510638298,
+          "used_pair_effective_weight_mae": 0.10390070921985814,
+          "actual_difference_min": 0,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 10,
+            "zero_absolute_at_most": 5,
+            "negative_at_most": -10
+          },
+          "read_index": 1
+        },
+        {
+          "cell_exact_rate": 0.6536458333333334,
+          "cell_mae": 0.7708333333333334,
+          "used_pairs": 188,
+          "used_pair_strict_exact_rate": 0.4521276595744681,
+          "used_pair_functional_error_rate": 0.07446808510638298,
+          "used_pair_uncertain_rate": 0.06382978723404255,
+          "used_pair_effective_weight_mae": 0.10283687943262411,
+          "actual_difference_min": 0,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 10,
+            "zero_absolute_at_most": 5,
+            "negative_at_most": -10
+          },
+          "read_index": 2
+        },
+        {
+          "cell_exact_rate": 0.65625,
+          "cell_mae": 0.7682291666666666,
+          "used_pairs": 188,
+          "used_pair_strict_exact_rate": 0.46808510638297873,
+          "used_pair_functional_error_rate": 0.0797872340425532,
+          "used_pair_uncertain_rate": 0.06914893617021277,
+          "used_pair_effective_weight_mae": 0.1024822695035461,
+          "actual_difference_min": 0,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 10,
+            "zero_absolute_at_most": 5,
+            "negative_at_most": -10
+          },
+          "read_index": 3
+        }
+      ],
+      "median": {
+        "cell_exact_rate": 0.6640625,
+        "cell_mae": 0.7734375,
+        "used_pairs": 188,
+        "used_pair_strict_exact_rate": 0.4734042553191489,
+        "used_pair_functional_error_rate": 0.07446808510638298,
+        "used_pair_uncertain_rate": 0.06382978723404255,
+        "used_pair_effective_weight_mae": 0.10319148936170212,
+        "actual_difference_min": 0,
+        "actual_difference_max": 15,
+        "thresholds": {
+          "positive_at_least": 10,
+          "zero_absolute_at_most": 5,
+          "negative_at_most": -10
+        }
+      }
+    },
+    "A2_64_94": {
+      "addr": [
+        3,
+        0,
+        3,
+        62
+      ],
+      "reads": [
+        {
+          "cell_exact_rate": 0.6881720430107527,
+          "cell_mae": 0.6344086021505376,
+          "used_pairs": 61,
+          "used_pair_strict_exact_rate": 0.4918032786885246,
+          "used_pair_functional_error_rate": 0.06557377049180328,
+          "used_pair_uncertain_rate": 0.04918032786885246,
+          "used_pair_effective_weight_mae": 0.07540983606557376,
+          "actual_difference_min": -6,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 10,
+            "zero_absolute_at_most": 5,
+            "negative_at_most": -10
+          },
+          "read_index": 1
+        },
+        {
+          "cell_exact_rate": 0.6989247311827957,
+          "cell_mae": 0.5913978494623656,
+          "used_pairs": 61,
+          "used_pair_strict_exact_rate": 0.4918032786885246,
+          "used_pair_functional_error_rate": 0.06557377049180328,
+          "used_pair_uncertain_rate": 0.06557377049180328,
+          "used_pair_effective_weight_mae": 0.07322404371584697,
+          "actual_difference_min": -7,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 10,
+            "zero_absolute_at_most": 5,
+            "negative_at_most": -10
+          },
+          "read_index": 2
+        },
+        {
+          "cell_exact_rate": 0.7096774193548387,
+          "cell_mae": 0.6075268817204301,
+          "used_pairs": 61,
+          "used_pair_strict_exact_rate": 0.5081967213114754,
+          "used_pair_functional_error_rate": 0.06557377049180328,
+          "used_pair_uncertain_rate": 0.04918032786885246,
+          "used_pair_effective_weight_mae": 0.073224043715847,
+          "actual_difference_min": -6,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 10,
+            "zero_absolute_at_most": 5,
+            "negative_at_most": -10
+          },
+          "read_index": 3
+        }
+      ],
+      "median": {
+        "cell_exact_rate": 0.7043010752688172,
+        "cell_mae": 0.6075268817204301,
+        "used_pairs": 61,
+        "used_pair_strict_exact_rate": 0.5081967213114754,
+        "used_pair_functional_error_rate": 0.06557377049180328,
+        "used_pair_uncertain_rate": 0.04918032786885246,
+        "used_pair_effective_weight_mae": 0.073224043715847,
+        "actual_difference_min": -6,
+        "actual_difference_max": 15,
+        "thresholds": {
+          "positive_at_least": 10,
+          "zero_absolute_at_most": 5,
+          "negative_at_most": -10
+        }
+      }
+    },
+    "A5_0_37": {
+      "addr": [
+        6,
+        0,
+        4,
+        76
+      ],
+      "reads": [
+        {
+          "cell_exact_rate": 0.6677631578947368,
+          "cell_mae": 0.7664473684210527,
+          "used_pairs": 133,
+          "used_pair_strict_exact_rate": 0.46616541353383456,
+          "used_pair_functional_error_rate": 0.03759398496240601,
+          "used_pair_uncertain_rate": 0.03759398496240601,
+          "used_pair_effective_weight_mae": 0.1007518796992481,
+          "actual_difference_min": -6,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 10,
+            "zero_absolute_at_most": 5,
+            "negative_at_most": -10
+          },
+          "read_index": 1
+        },
+        {
+          "cell_exact_rate": 0.680921052631579,
+          "cell_mae": 0.7730263157894737,
+          "used_pairs": 133,
+          "used_pair_strict_exact_rate": 0.48120300751879697,
+          "used_pair_functional_error_rate": 0.05263157894736842,
+          "used_pair_uncertain_rate": 0.05263157894736842,
+          "used_pair_effective_weight_mae": 0.1012531328320802,
+          "actual_difference_min": -7,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 10,
+            "zero_absolute_at_most": 5,
+            "negative_at_most": -10
+          },
+          "read_index": 2
+        },
+        {
+          "cell_exact_rate": 0.6677631578947368,
+          "cell_mae": 0.805921052631579,
+          "used_pairs": 133,
+          "used_pair_strict_exact_rate": 0.45864661654135336,
+          "used_pair_functional_error_rate": 0.06766917293233082,
+          "used_pair_uncertain_rate": 0.06766917293233082,
+          "used_pair_effective_weight_mae": 0.10676691729323308,
+          "actual_difference_min": -7,
+          "actual_difference_max": 15,
+          "thresholds": {
+            "positive_at_least": 10,
+            "zero_absolute_at_most": 5,
+            "negative_at_most": -10
+          },
+          "read_index": 3
+        }
+      ],
+      "median": {
+        "cell_exact_rate": 0.6842105263157895,
+        "cell_mae": 0.7730263157894737,
+        "used_pairs": 133,
+        "used_pair_strict_exact_rate": 0.47368421052631576,
+        "used_pair_functional_error_rate": 0.05263157894736842,
+        "used_pair_uncertain_rate": 0.05263157894736842,
+        "used_pair_effective_weight_mae": 0.1012531328320802,
+        "actual_difference_min": -7,
+        "actual_difference_max": 15,
+        "thresholds": {
+          "positive_at_least": 10,
+          "zero_absolute_at_most": 5,
+          "negative_at_most": -10
+        }
+      }
+    }
+  },
+  "completed_at": "2026-09-17T20:21:46.813032"
+}
