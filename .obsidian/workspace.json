@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "LDPC_digital/四种运算_Flooding_20260927.md",
+                "file": "LDPC_digital/版本4设计_20260927.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "四种运算_Flooding_20260927"
+              "title": "版本4设计_20260927"
             }
           }
         ]
@@ -99,7 +99,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "LDPC_digital/四种运算_Flooding_20260927.md",
+                "file": "LDPC_digital/版本4设计_20260927.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -118,7 +118,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "LDPC_digital/四种运算_Flooding_20260927.md",
+                "file": "LDPC_digital/版本4设计_20260927.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -161,7 +161,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "LDPC_digital/四种运算_Flooding_20260927.md",
+                "file": "LDPC_digital/版本4设计_20260927.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -190,20 +190,22 @@
   },
   "active": "34152b5039b2cb7c",
   "lastOpenFiles": [
+    "LDPC_digital/vivado_xc7a35t_v4_ce2/timing_power_ce2_power.rpt",
+    "LDPC_digital/vivado_xc7a35t_v4_ce2/timing_power_ce2_util.rpt",
+    "LDPC_digital/vivado_xc7a35t_v4_ce2/timing_power_ce2_timing.rpt",
+    "LDPC_digital/vivado_xc7a35t_v4_ce2/ldpc_a35t_v4_ce2.runs/impl_1/usage_statistics_webtalk.html",
+    "LDPC_digital/vivado_xc7a35t_v4_ce2/ldpc_a35t_v4_ce2.runs/impl_1/usage_statistics_webtalk.xml",
+    "LDPC_digital/vivado_xc7a35t_v4_ce2/ldpc_a35t_v4_ce2.runs/impl_1/ldpc_board_top.bit",
+    "LDPC_digital/vivado_xc7a35t_v4_ce2/ldpc_a35t_v4_ce2.runs/impl_1/write_bitstream.pb",
+    "LDPC_digital/vivado_xc7a35t_v4_ce2/ldpc_a35t_v4_ce2.runs/impl_1/ldpc_board_top_bus_skew_routed.rpx",
+    "LDPC_digital/vivado_xc7a35t_v4_ce2/ldpc_a35t_v4_ce2.runs/impl_1/ldpc_board_top_bus_skew_routed.rpt",
+    "LDPC_digital/vivado_xc7a35t_v4_ce2/ldpc_a35t_v4_ce2.runs/impl_1/ldpc_board_top_bus_skew_routed.pb",
+    "LDPC_digital/vivado_xc7a35t_v4_ce2/ldpc_a35t_v4_ce2.runs/impl_1/ldpc_board_top_clock_utilization_routed.rpt",
+    "LDPC_digital/rtl_version3/doc/位宽管理_饱和回卷截断.md",
+    "LDPC_digital/四种运算_Flooding_20260927.md",
     "LDPC_digital/版本4设计_20260927.md",
-    "LDPC_digital/fpga/create_vivado_2018.3_v4.tcl",
-    "LDPC_digital/fpga/ax7035_v4.xdc",
     "LDPC_digital/rtl_version3/ldpc_syndrome说明.md",
     "LDPC_digital/LDPC能耗与吞吐率相关文献_20260924/00_阅读说明.md",
-    "LDPC_digital/rtl_version4/ldpc_board_top.v",
-    "LDPC_digital/rtl_version4/ldpc_mvm.v",
-    "LDPC_digital/rtl_version4/ldpc_decoder.v",
-    "LDPC_digital/rtl_version4/ldpc_fpga_top.v",
-    "LDPC_digital/rtl_version4/ldpc_uart_tx.v",
-    "LDPC_digital/rtl_version4/ldpc_uart_rx.v",
-    "LDPC_digital/rtl_version4/ldpc_syndrome.v",
-    "LDPC_digital/rtl_version4/ldpc_minsum.v",
-    "LDPC_digital/四种运算_Flooding_20260927.md",
     "LDPC_digital/results_v3/bitwidth_verification_report.md",
     "LDPC_digital/LDPC能耗与吞吐率相关文献_20260924/01_文献一全文翻译与知识图谱_20260924.md",
     "LDPC_digital/版本3设计_20260924.md",
@@ -232,8 +234,6 @@
     "LDPC_python/docs/05_rram端点/00_阅读顺序与依赖.md",
     "LDPC_python/docs/00_阅读顺序与依赖.md",
     "LDPC_python/docs/05_rram端点/10_main.md",
-    "LDPC_python/docs/05_rram端点/09_EndpointRRAMBackend.md",
-    "LDPC_python/docs/05_rram端点/08_program_layout.md",
-    "LDPC_python/docs/05_rram端点/07_readback_metrics.md"
+    "LDPC_python/docs/05_rram端点/09_EndpointRRAMBackend.md"
   ]
 }
