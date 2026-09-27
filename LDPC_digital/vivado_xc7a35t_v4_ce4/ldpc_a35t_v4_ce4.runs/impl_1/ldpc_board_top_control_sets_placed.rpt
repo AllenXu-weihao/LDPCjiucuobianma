@@ -1,0 +1,152 @@
+Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2018.3 (win64) Build 2405991 Thu Dec  6 23:38:27 MST 2018
+| Date         : Sun Sep 27 07:56:12 2026
+| Host         : DESKTOP-D2C814G running 64-bit major release  (build 9200)
+| Command      : report_control_sets -verbose -file ldpc_board_top_control_sets_placed.rpt
+| Design       : ldpc_board_top
+| Device       : xc7a35t
+-------------------------------------------------------------------------------------------
+
+Control Set Information
+
+Table of Contents
+-----------------
+1. Summary
+2. Histogram
+3. Flip-Flop Distribution
+4. Detailed Control Set Information
+
+1. Summary
+----------
+
++----------------------------------------------------------+-------+
+|                          Status                          | Count |
++----------------------------------------------------------+-------+
+| Number of unique control sets                            |    75 |
+| Unused register locations in slices containing registers |   265 |
++----------------------------------------------------------+-------+
+
+
+2. Histogram
+------------
+
++--------+--------------+
+| Fanout | Control Sets |
++--------+--------------+
+|      1 |            5 |
+|      2 |            2 |
+|      4 |            3 |
+|      6 |            3 |
+|      7 |            3 |
+|      8 |            6 |
+|      9 |            1 |
+|     10 |            1 |
+|     11 |            2 |
+|     12 |            4 |
+|     13 |            5 |
+|     14 |            4 |
+|     15 |            5 |
+|    16+ |           31 |
++--------+--------------+
+
+
+3. Flip-Flop Distribution
+-------------------------
+
++--------------+-----------------------+------------------------+-----------------+--------------+
+| Clock Enable | Synchronous Set/Reset | Asynchronous Set/Reset | Total Registers | Total Slices |
++--------------+-----------------------+------------------------+-----------------+--------------+
+| No           | No                    | No                     |               0 |            0 |
+| No           | No                    | Yes                    |             267 |          126 |
+| No           | Yes                   | No                     |               0 |            0 |
+| Yes          | No                    | No                     |               0 |            0 |
+| Yes          | No                    | Yes                    |            1564 |          815 |
+| Yes          | Yes                   | No                     |               0 |            0 |
++--------------+-----------------------+------------------------+-----------------+--------------+
+
+
+4. Detailed Control Set Information
+-----------------------------------
+
++--------------------+------------------------------------+---------------------------------+------------------+----------------+
+|    Clock Signal    |            Enable Signal           |         Set/Reset Signal        | Slice Load Count | Bel Load Count |
++--------------------+------------------------------------+---------------------------------+------------------+----------------+
+|  clk_50m_IBUF_BUFG | u_tx/txd_i_1_n_0                   | u_core/u_mvm/por_cnt_reg[7]_10  |                1 |              1 |
+|  clk_50m_IBUF_BUFG | u_tx/busy_reg_0[0]                 | u_core/u_dec/por_cnt_reg[7]     |                1 |              1 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/g_ce.ce_cnt_reg[0][0] | u_core/u_dec/por_cnt_reg[7]     |                1 |              1 |
+|  clk_50m_IBUF_BUFG | u_tx/bit_i                         | u_core/u_dec/por_cnt_reg[7]     |                1 |              1 |
+|  clk_50m_IBUF_BUFG | u_rx/valid_i_1_n_0                 | u_core/u_dec/por_cnt_reg[7]_1   |                1 |              1 |
+|  clk_50m_IBUF_BUFG |                                    | rst_meta_i_1_n_0                |                1 |              2 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/beta[0][5]_i_1_n_0    | u_core/u_mvm/por_cnt_reg[7]_10  |                2 |              2 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/it_q[3]_i_1_n_0       | u_core/u_dec/por_cnt_reg[7]     |                1 |              4 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/g_ce.ce_cnt_reg[0][0] | u_core/u_mvm/por_cnt_reg[7]_10  |                3 |              4 |
+|  clk_50m_IBUF_BUFG | u_tx/bit_i                         | u_core/u_dec/por_cnt_reg[7]_1   |                1 |              4 |
+|  clk_50m_IBUF_BUFG |                                    | u_core/u_mvm/por_cnt_reg[7]_1   |                4 |              6 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/g_ce.ce_cnt_reg[0][0] | u_core/u_dec/por_cnt_reg[7]_2   |                4 |              6 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/lch[0][5]_i_1_n_0     | u_core/u_mvm/por_cnt_reg[7]_1   |                4 |              6 |
+|  clk_50m_IBUF_BUFG | u_rx/valid_i_1_n_0                 | u_core/u_mvm/por_cnt_reg[7]_9   |                1 |              7 |
+|  clk_50m_IBUF_BUFG | u_tx/bit_i                         | u_core/u_dec/por_cnt_reg[7]_2   |                2 |              7 |
+|  clk_50m_IBUF_BUFG | u_rx/lch_flat17_out                | u_core/u_dec/por_cnt_reg[7]     |                3 |              7 |
+|  clk_50m_IBUF_BUFG |                                    | u_core/u_dec/por_cnt_reg[7]_1   |                5 |              8 |
+|  clk_50m_IBUF_BUFG | sel                                | rst_meta_i_1_n_0                |                3 |              8 |
+|  clk_50m_IBUF_BUFG | u_rx/shift                         | u_core/u_mvm/por_cnt_reg[7]_9   |                1 |              8 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/lch[0][5]_i_1_n_0     | u_core/u_mvm/por_cnt_reg[7]_9   |                6 |              8 |
+|  clk_50m_IBUF_BUFG | u_tx/E[0]                          | u_core/u_dec/por_cnt_reg[7]_2   |                6 |              8 |
+|  clk_50m_IBUF_BUFG | u_rx/E[0]                          | u_core/u_dec/por_cnt_reg[7]_1   |                2 |              8 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/lch[0][5]_i_1_n_0     | u_core/u_mvm/por_cnt_reg[7]_7   |                4 |              9 |
+|  clk_50m_IBUF_BUFG |                                    | u_core/u_mvm/por_cnt_reg[7]_7   |                6 |             10 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/lch[0][5]_i_1_n_0     | u_core/u_mvm/por_cnt_reg[7]_5   |                6 |             11 |
+|  clk_50m_IBUF_BUFG |                                    | u_core/u_mvm/por_cnt_reg[7]_6   |                6 |             11 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/lch[0][5]_i_1_n_0     | u_core/u_mvm/por_cnt_reg[7]_4   |                5 |             12 |
+|  clk_50m_IBUF_BUFG |                                    | u_core/u_mvm/por_cnt_reg[7]_4   |                6 |             12 |
+|  clk_50m_IBUF_BUFG |                                    | u_core/u_mvm/por_cnt_reg[7]_5   |                7 |             12 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/lch[0][5]_i_1_n_0     | u_core/u_mvm/por_cnt_reg[7]_6   |                6 |             12 |
+|  clk_50m_IBUF_BUFG |                                    | u_core/u_dec/por_cnt_reg[7]_0   |                7 |             13 |
+|  clk_50m_IBUF_BUFG |                                    | u_core/u_mvm/por_cnt_reg[7]_0   |                7 |             13 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/lch[0][5]_i_1_n_0     | u_core/u_mvm/por_cnt_reg[7]_2   |                9 |             13 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/lch[0][5]_i_1_n_0     | u_core/u_mvm/por_cnt_reg[7]_0   |                8 |             13 |
+|  clk_50m_IBUF_BUFG |                                    | u_core/u_mvm/por_cnt_reg[7]_2   |                9 |             13 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/lch[0][5]_i_1_n_0     | u_core/u_dec/por_cnt_reg[7]_0   |                7 |             14 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/lch[0][5]_i_1_n_0     | u_core/u_mvm/por_cnt_reg[7]_3   |                8 |             14 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/lch[0][5]_i_1_n_0     | u_core/u_mvm/por_cnt_reg_7_sn_1 |                7 |             14 |
+|  clk_50m_IBUF_BUFG |                                    | u_core/u_mvm/por_cnt_reg_7_sn_1 |                5 |             14 |
+|  clk_50m_IBUF_BUFG |                                    | u_core/u_mvm/por_cnt_reg[7]_9   |                9 |             15 |
+|  clk_50m_IBUF_BUFG |                                    | u_core/u_mvm/por_cnt_reg[7]_8   |                8 |             15 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/beta[0][5]_i_1_n_0    | u_core/u_dec/por_cnt_reg[7]_1   |               11 |             15 |
+|  clk_50m_IBUF_BUFG |                                    | u_core/u_mvm/por_cnt_reg[7]_3   |                8 |             15 |
+|  clk_50m_IBUF_BUFG | u_tx/busy_reg_0[0]                 | u_core/u_dec/por_cnt_reg[7]_2   |                4 |             15 |
+|  clk_50m_IBUF_BUFG | u_rx/cnt                           | u_core/u_mvm/por_cnt_reg[7]_9   |                7 |             16 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/lch[0][5]_i_1_n_0     | u_core/u_mvm/por_cnt_reg[7]_8   |                5 |             16 |
+|  clk_50m_IBUF_BUFG | db_cnt[0]_i_1_n_0                  | u_core/u_dec/por_cnt_reg[7]_1   |                6 |             23 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/g_ce.ce_cnt_reg[0][0] | u_core/u_dec/por_cnt_reg[7]_1   |               20 |             25 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/beta[0][5]_i_1_n_0    | u_core/u_mvm/por_cnt_reg[7]_9   |               14 |             27 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/beta[0][5]_i_1_n_0    | u_core/u_mvm/por_cnt_reg_7_sn_1 |               17 |             30 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/beta[0][5]_i_1_n_0    | u_core/u_mvm/por_cnt_reg[7]_8   |               21 |             34 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/beta[0][5]_i_1_n_0    | u_core/u_mvm/por_cnt_reg[7]_3   |               21 |             37 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/hard_bits[0]_i_1_n_0  | u_core/u_dec/por_cnt_reg[7]_1   |               22 |             38 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/beta[0][5]_i_1_n_0    | u_core/u_mvm/por_cnt_reg[7]_2   |               20 |             38 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/beta[0][5]_i_1_n_0    | u_core/u_dec/por_cnt_reg[7]_0   |               23 |             41 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/beta[0][5]_i_1_n_0    | u_core/u_mvm/por_cnt_reg[7]_0   |               24 |             41 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/beta[0][5]_i_1_n_0    | u_core/u_mvm/por_cnt_reg[7]_4   |               29 |             41 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/beta[0][5]_i_1_n_0    | u_core/u_mvm/por_cnt_reg[7]_5   |               26 |             41 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/g_ce.ce_cnt_reg[0][0] | u_core/u_mvm/por_cnt_reg[7]_9   |               21 |             41 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/beta[0][5]_i_1_n_0    | u_core/u_mvm/por_cnt_reg[7]_7   |               21 |             42 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/beta[0][5]_i_1_n_0    | u_core/u_mvm/por_cnt_reg[7]_6   |               23 |             42 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/beta[0][5]_i_1_n_0    | u_core/u_mvm/por_cnt_reg[7]_1   |               26 |             44 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/g_ce.ce_cnt_reg[0][0] | u_core/u_mvm/por_cnt_reg_7_sn_1 |               25 |             48 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/g_ce.ce_cnt_reg[0][0] | u_core/u_dec/por_cnt_reg[7]_0   |               25 |             54 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/g_ce.ce_cnt_reg[0][0] | u_core/u_mvm/por_cnt_reg[7]_0   |               31 |             55 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/g_ce.ce_cnt_reg[0][0] | u_core/u_mvm/por_cnt_reg[7]_3   |               26 |             56 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/g_ce.ce_cnt_reg[0][0] | u_core/u_mvm/por_cnt_reg[7]_4   |               28 |             57 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/g_ce.ce_cnt_reg[0][0] | u_core/u_mvm/por_cnt_reg[7]_8   |               27 |             57 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/g_ce.ce_cnt_reg[0][0] | u_core/u_mvm/por_cnt_reg[7]_6   |               30 |             57 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/g_ce.ce_cnt_reg[0][0] | u_core/u_mvm/por_cnt_reg[7]_2   |               34 |             58 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/g_ce.ce_cnt_reg[0][0] | u_core/u_mvm/por_cnt_reg[7]_5   |               27 |             58 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/g_ce.ce_cnt_reg[0][0] | u_core/u_mvm/por_cnt_reg[7]_7   |               29 |             61 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/g_ce.ce_cnt_reg[0][0] | u_core/u_mvm/por_cnt_reg[7]_1   |               39 |             66 |
+|  clk_50m_IBUF_BUFG | u_core/u_dec/lch[0][5]_i_1_n_0     | u_core/u_dec/por_cnt_reg[7]_2   |               29 |             86 |
+|  clk_50m_IBUF_BUFG |                                    | u_core/u_dec/por_cnt_reg[7]     |               38 |            108 |
++--------------------+------------------------------------+---------------------------------+------------------+----------------+
+
+

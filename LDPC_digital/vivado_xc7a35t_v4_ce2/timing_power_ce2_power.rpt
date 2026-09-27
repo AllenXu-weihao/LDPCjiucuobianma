@@ -1,7 +1,7 @@
 Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2018.3 (win64) Build 2405991 Thu Dec  6 23:38:27 MST 2018
-| Date             : Sun Sep 27 07:43:57 2026
+| Date             : Sun Sep 27 07:52:32 2026
 | Host             : DESKTOP-D2C814G running 64-bit major release  (build 9200)
 | Command          : report_power -file C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/vivado_xc7a35t_v4_ce2/timing_power_ce2_power.rpt
 | Design           : ldpc_board_top
@@ -30,14 +30,14 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 0.079        |
+| Total On-Chip Power (W)  | 0.091        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 0.008        |
+| Dynamic (W)              | 0.019        |
 | Device Static (W)        | 0.072        |
 | Effective TJA (C/W)      | 2.8          |
-| Max Ambient (C)          | 84.8         |
-| Junction Temperature (C) | 25.2         |
+| Max Ambient (C)          | 84.7         |
+| Junction Temperature (C) | 25.3         |
 | Confidence Level         | Medium       |
 | Setting File             | ---          |
 | Simulation Activity File | ---          |
@@ -53,16 +53,16 @@ Table of Contents
 | On-Chip        | Power (W) | Used     | Available | Utilization (%) |
 +----------------+-----------+----------+-----------+-----------------+
 | Clocks         |     0.004 |        3 |       --- |             --- |
-| Slice Logic    |     0.002 |     8948 |       --- |             --- |
-|   LUT as Logic |     0.002 |     5339 |     20800 |           25.67 |
+| Slice Logic    |     0.007 |     8951 |       --- |             --- |
+|   LUT as Logic |     0.007 |     5347 |     20800 |           25.71 |
 |   CARRY4       |    <0.001 |      333 |      8150 |            4.09 |
 |   Register     |    <0.001 |     1830 |     41600 |            4.40 |
-|   F7/F8 Muxes  |    <0.001 |       40 |     32600 |            0.12 |
+|   F7/F8 Muxes  |    <0.001 |       26 |     32600 |            0.08 |
 |   Others       |     0.000 |        9 |       --- |             --- |
-| Signals        |     0.002 |     7947 |       --- |             --- |
+| Signals        |     0.008 |     7957 |       --- |             --- |
 | I/O            |    <0.001 |        9 |       250 |            3.60 |
 | Static Power   |     0.072 |          |           |                 |
-| Total          |     0.079 |          |           |                 |
+| Total          |     0.091 |          |           |                 |
 +----------------+-----------+----------+-----------+-----------------+
 
 
@@ -72,7 +72,7 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) |
 +-----------+-------------+-----------+-------------+------------+
-| Vccint    |       1.000 |     0.017 |       0.008 |      0.010 |
+| Vccint    |       1.000 |     0.028 |       0.019 |      0.010 |
 | Vccaux    |       1.800 |     0.013 |       0.000 |      0.013 |
 | Vcco33    |       3.300 |     0.001 |       0.000 |      0.001 |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |
@@ -141,10 +141,10 @@ Table of Contents
 +----------------+-----------+
 | Name           | Power (W) |
 +----------------+-----------+
-| ldpc_board_top |     0.008 |
-|   u_core       |     0.007 |
+| ldpc_board_top |     0.019 |
+|   u_core       |     0.018 |
 |     u_dec      |     0.002 |
-|     u_mvm      |     0.005 |
+|     u_mvm      |     0.016 |
 +----------------+-----------+
 
 

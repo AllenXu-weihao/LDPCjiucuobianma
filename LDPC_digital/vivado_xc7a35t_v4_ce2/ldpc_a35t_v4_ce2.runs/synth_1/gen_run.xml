@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<GenRun Id="synth_1" LaunchPart="xc7a35tfgg484-1" LaunchTime="1790466049">
+<GenRun Id="synth_1" LaunchPart="xc7a35tfgg484-1" LaunchTime="1790466621">
   <File Type="PA-TCL" Name="ldpc_board_top.tcl"/>
   <File Type="RDS-PROPCONSTRS" Name="ldpc_board_top_drc_synth.rpt"/>
   <File Type="REPORTS-TCL" Name="ldpc_board_top_reports.tcl"/>

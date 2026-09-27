@@ -2,8 +2,8 @@
 # Vivado v2018.3 (64-bit)
 # SW Build 2405991 on Thu Dec  6 23:38:27 MST 2018
 # IP Build 2404404 on Fri Dec  7 01:43:56 MST 2018
-# Start of session at: Sun Sep 27 07:40:50 2026
-# Process ID: 30224
+# Start of session at: Sun Sep 27 07:50:22 2026
+# Process ID: 19036
 # Current directory: C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/vivado_xc7a35t_v4_ce2/ldpc_a35t_v4_ce2.runs/synth_1
 # Command line: vivado.exe -log ldpc_board_top.vds -product Vivado -mode batch -messageDb vivado.pb -notrace -source ldpc_board_top.tcl
 # Log file: C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/vivado_xc7a35t_v4_ce2/ldpc_a35t_v4_ce2.runs/synth_1/ldpc_board_top.vds
@@ -15,9 +15,9 @@ Starting synth_design
 Attempting to get a license for feature 'Synthesis' and/or device 'xc7a35t'
 INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7a35t'
 INFO: Launching helper process for spawning children vivado processes
-INFO: Helper process launched with PID 50576 
+INFO: Helper process launched with PID 44424 
 ---------------------------------------------------------------------------------
-Starting RTL Elaboration : Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 432.168 ; gain = 99.172
+Starting RTL Elaboration : Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.942 . Memory (MB): peak = 431.105 ; gain = 98.199
 ---------------------------------------------------------------------------------
 INFO: [Synth 8-6157] synthesizing module 'ldpc_board_top' [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl_version4/ldpc_board_top.v:23]
 	Parameter CE_DIV bound to: 2 - type: integer 
@@ -112,7 +112,7 @@ INFO: [Synth 8-6155] done synthesizing module 'ldpc_mvm' (6#1) [C:/Users/123/Des
 INFO: [Synth 8-6155] done synthesizing module 'ldpc_fpga_top' (7#1) [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl_version4/ldpc_fpga_top.v:8]
 INFO: [Synth 8-6155] done synthesizing module 'ldpc_board_top' (8#1) [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/rtl_version4/ldpc_board_top.v:23]
 ---------------------------------------------------------------------------------
-Finished RTL Elaboration : Time (s): cpu = 00:00:03 ; elapsed = 00:00:03 . Memory (MB): peak = 557.129 ; gain = 224.133
+Finished RTL Elaboration : Time (s): cpu = 00:00:03 ; elapsed = 00:00:03 . Memory (MB): peak = 556.586 ; gain = 223.680
 ---------------------------------------------------------------------------------
 
 Report Check Netlist: 
@@ -125,10 +125,10 @@ Report Check Netlist:
 Start Handling Custom Attributes
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Handling Custom Attributes : Time (s): cpu = 00:00:03 ; elapsed = 00:00:04 . Memory (MB): peak = 557.129 ; gain = 224.133
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:03 ; elapsed = 00:00:04 . Memory (MB): peak = 556.586 ; gain = 223.680
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:03 ; elapsed = 00:00:04 . Memory (MB): peak = 557.129 ; gain = 224.133
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:03 ; elapsed = 00:00:04 . Memory (MB): peak = 556.586 ; gain = 223.680
 ---------------------------------------------------------------------------------
 INFO: [Device 21-403] Loading part xc7a35tfgg484-1
 INFO: [Project 1-570] Preparing netlist for logic optimization
@@ -140,40 +140,437 @@ Finished Parsing XDC File [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fp
 INFO: [Project 1-236] Implementation specific constraints were found while reading constraint file [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4.xdc]. These constraints will be ignored for synthesis but will be used in implementation. Impacted constraints are listed in the file [.Xil/ldpc_board_top_propImpl.xdc].
 Resolution: To avoid this warning, move constraints listed in [.Xil/ldpc_board_top_propImpl.xdc] to another XDC file and exclude this new file from synthesis with the used_in_synthesis property (File Properties dialog in GUI) and re-run elaboration/synthesis.
 Parsing XDC File [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc]
-WARNING: [Vivado 12-180] No cells matched 'get_cells -hier -filter {NAME =~ */u_core/*}'. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:2]
-CRITICAL WARNING: [Vivado 12-4739] set_multicycle_path:No valid object(s) found for '-from [get_cells -hier -filter {NAME =~ */u_core/*}]'. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
-Resolution: Check if the specified object(s) exists in the current design. If it does, ensure that the correct design hierarchy was specified for the object. If you are working with clocks, make sure create_clock was used to create the clock object before it is referenced.
-CRITICAL WARNING: [Vivado 12-4739] set_multicycle_path:No valid object(s) found for '-to [get_cells -hier -filter {NAME =~ */u_core/*}]'. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
-Resolution: Check if the specified object(s) exists in the current design. If it does, ensure that the correct design hierarchy was specified for the object. If you are working with clocks, make sure create_clock was used to create the clock object before it is referenced.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_mvm' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[0].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[10].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[11].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[12].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[13].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[14].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[15].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[16].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[17].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[18].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[19].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[1].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[20].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[21].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[22].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[23].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[24].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[25].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[26].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[27].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[28].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[29].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[2].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[30].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[31].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[32].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[33].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[34].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[35].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[36].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[37].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[38].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[39].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[3].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[40].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[41].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[42].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[43].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[44].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[45].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[46].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[47].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[48].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[49].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[4].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[50].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[51].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[52].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[53].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[54].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[55].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[56].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[57].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[58].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[59].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[5].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[60].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[61].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[62].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[63].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[64].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[65].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[66].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[67].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[68].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[69].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[6].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[70].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[71].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[72].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[73].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[74].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[75].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[76].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[77].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[78].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[79].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[7].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[80].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[81].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[82].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[83].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[84].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[85].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[86].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[87].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[88].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[89].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[8].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[90].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[91].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[92].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[93].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[94].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/(null)[9].v_i' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/GND' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/RTL_ALSHIFT' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-402] set_multicycle_path: 'u_core/u_dec/RTL_ALSHIFT__0' is not a valid startpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+Resolution: A valid start point is a main or generated clock pin or port, a clock pin of a sequential cell, or a primary input or inout port. Please validate that all the objects returned by your query belong to this list.
+INFO: [Common 17-14] Message 'Constraints 18-402' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:3]
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_mvm' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[0].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[10].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[11].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[12].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[13].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[14].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[15].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[16].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[17].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[18].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[19].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[1].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[20].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[21].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[22].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[23].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[24].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[25].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[26].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[27].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[28].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[29].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[2].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[30].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[31].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[32].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[33].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[34].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[35].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[36].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[37].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[38].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[39].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[3].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[40].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[41].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[42].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[43].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[44].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[45].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[46].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[47].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[48].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[49].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[4].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[50].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[51].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[52].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[53].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[54].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[55].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[56].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[57].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[58].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[59].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[5].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[60].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[61].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[62].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[63].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[64].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[65].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[66].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[67].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[68].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[69].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[6].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[70].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[71].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[72].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[73].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[74].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[75].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[76].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[77].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[78].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[79].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[7].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[80].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[81].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[82].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[83].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[84].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[85].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[86].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[87].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[88].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[89].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[8].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[90].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[91].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[92].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[93].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[94].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/(null)[9].v_i' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/GND' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/RTL_ALSHIFT' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+WARNING: [Constraints 18-401] set_multicycle_path: 'u_core/u_dec/RTL_ALSHIFT__0' is not a valid endpoint. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+INFO: [Common 17-14] Message 'Constraints 18-401' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:4]
 WARNING: [Designutils 20-1567] Use of 'set_multicycle_path' with '-hold' is not supported by synthesis. The constraint will not be passed to synthesis. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:5]
 WARNING: [Designutils 20-1567] Use of 'set_multicycle_path' with '-hold' is not supported by synthesis. The constraint will not be passed to synthesis. [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc:6]
 Finished Parsing XDC File [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc]
 INFO: [Project 1-236] Implementation specific constraints were found while reading constraint file [C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/fpga/ax7035_v4_ce2.xdc]. These constraints will be ignored for synthesis but will be used in implementation. Impacted constraints are listed in the file [.Xil/ldpc_board_top_propImpl.xdc].
 Resolution: To avoid this warning, move constraints listed in [.Xil/ldpc_board_top_propImpl.xdc] to another XDC file and exclude this new file from synthesis with the used_in_synthesis property (File Properties dialog in GUI) and re-run elaboration/synthesis.
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 897.172 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 903.984 ; gain = 0.000
 Completed Processing XDC Constraints
 
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 897.180 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 903.984 ; gain = 0.000
 INFO: [Project 1-111] Unisim Transformation Summary:
 No Unisim elements were transformed.
 
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 897.180 ; gain = 0.000
-Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.005 . Memory (MB): peak = 897.180 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 903.984 ; gain = 0.000
+Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.020 . Memory (MB): peak = 903.984 ; gain = 0.000
 ---------------------------------------------------------------------------------
-Finished Constraint Validation : Time (s): cpu = 00:00:08 ; elapsed = 00:00:10 . Memory (MB): peak = 897.180 ; gain = 564.184
+Finished Constraint Validation : Time (s): cpu = 00:00:07 ; elapsed = 00:00:09 . Memory (MB): peak = 903.984 ; gain = 571.078
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Loading Part and Timing Information
 ---------------------------------------------------------------------------------
 Loading part: xc7a35tfgg484-1
 ---------------------------------------------------------------------------------
-Finished Loading Part and Timing Information : Time (s): cpu = 00:00:08 ; elapsed = 00:00:10 . Memory (MB): peak = 897.180 ; gain = 564.184
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:07 ; elapsed = 00:00:09 . Memory (MB): peak = 903.984 ; gain = 571.078
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Applying 'set_property' XDC Constraints
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:08 ; elapsed = 00:00:10 . Memory (MB): peak = 897.180 ; gain = 564.184
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:08 ; elapsed = 00:00:09 . Memory (MB): peak = 903.984 ; gain = 571.078
 ---------------------------------------------------------------------------------
 INFO: [Synth 8-802] inferred FSM for state register 'state_reg' in module 'ldpc_uart_rx'
 INFO: [Synth 8-5546] ROM "state" won't be mapped to RAM because it is too sparse
@@ -213,7 +610,7 @@ INFO: [Synth 8-3354] encoded FSM with state register 'state_reg' using encoding 
 ---------------------------------------------------------------------------------------------------
 INFO: [Synth 8-3354] encoded FSM with state register 'phase_reg' using encoding 'sequential' in module 'ldpc_decoder'
 ---------------------------------------------------------------------------------
-Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:10 ; elapsed = 00:00:12 . Memory (MB): peak = 897.180 ; gain = 564.184
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:10 ; elapsed = 00:00:12 . Memory (MB): peak = 903.984 ; gain = 571.078
 ---------------------------------------------------------------------------------
 
 Report RTL Partitions: 
@@ -515,7 +912,7 @@ INFO: [Common 17-14] Message 'Synth 8-3886' appears 100 times and further instan
 INFO: [Synth 8-3333] propagating constant 1 across sequential element (u_deci_2/\max_it_reg[2] )
 INFO: [Synth 8-3333] propagating constant 0 across sequential element (u_deci_2/\max_it_reg[3] )
 ---------------------------------------------------------------------------------
-Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:36 ; elapsed = 00:00:38 . Memory (MB): peak = 897.180 ; gain = 564.184
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:32 ; elapsed = 00:00:34 . Memory (MB): peak = 903.984 ; gain = 571.078
 ---------------------------------------------------------------------------------
 
 Report RTL Partitions: 
@@ -531,28 +928,29 @@ Report RTL Partitions:
 Start Applying XDC Timing Constraints
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:40 ; elapsed = 00:00:42 . Memory (MB): peak = 897.180 ; gain = 564.184
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:43 ; elapsed = 00:00:45 . Memory (MB): peak = 903.984 ; gain = 571.078
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Timing Optimization
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Timing Optimization : Time (s): cpu = 00:00:52 ; elapsed = 00:00:55 . Memory (MB): peak = 996.566 ; gain = 663.570
+Finished Timing Optimization : Time (s): cpu = 00:00:44 ; elapsed = 00:00:47 . Memory (MB): peak = 949.984 ; gain = 617.078
 ---------------------------------------------------------------------------------
 
 Report RTL Partitions: 
 +------+--------------------+------------+----------+
 |      |RTL Partition       |Replication |Instances |
 +------+--------------------+------------+----------+
-|1     |ldpc_mvm            |           1|      6703|
-|2     |ldpc_board_top__GC0 |           1|      1826|
-|3     |ldpc_board_top_GT0  |           1|     10826|
+|1     |ldpc_decoder__GB0   |           1|      9082|
+|2     |ldpc_decoder__GB1   |           1|      1536|
+|3     |ldpc_mvm            |           1|      6703|
+|4     |ldpc_board_top__GC0 |           1|      1756|
 +------+--------------------+------------+----------+
 ---------------------------------------------------------------------------------
 Start Technology Mapping
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Technology Mapping : Time (s): cpu = 00:00:56 ; elapsed = 00:00:59 . Memory (MB): peak = 1221.699 ; gain = 888.703
+Finished Technology Mapping : Time (s): cpu = 00:00:47 ; elapsed = 00:00:50 . Memory (MB): peak = 1205.969 ; gain = 873.062
 ---------------------------------------------------------------------------------
 
 Report RTL Partitions: 
@@ -576,7 +974,7 @@ Start Final Netlist Cleanup
 Finished Final Netlist Cleanup
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished IO Insertion : Time (s): cpu = 00:00:57 ; elapsed = 00:01:00 . Memory (MB): peak = 1221.699 ; gain = 888.703
+Finished IO Insertion : Time (s): cpu = 00:00:48 ; elapsed = 00:00:50 . Memory (MB): peak = 1205.969 ; gain = 873.062
 ---------------------------------------------------------------------------------
 
 Report Check Netlist: 
@@ -589,7 +987,7 @@ Report Check Netlist:
 Start Renaming Generated Instances
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Instances : Time (s): cpu = 00:00:57 ; elapsed = 00:01:00 . Memory (MB): peak = 1221.699 ; gain = 888.703
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:48 ; elapsed = 00:00:50 . Memory (MB): peak = 1205.969 ; gain = 873.062
 ---------------------------------------------------------------------------------
 
 Report RTL Partitions: 
@@ -601,25 +999,25 @@ Report RTL Partitions:
 Start Rebuilding User Hierarchy
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:57 ; elapsed = 00:01:00 . Memory (MB): peak = 1221.699 ; gain = 888.703
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:48 ; elapsed = 00:00:51 . Memory (MB): peak = 1205.969 ; gain = 873.062
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Ports
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Ports : Time (s): cpu = 00:00:57 ; elapsed = 00:01:00 . Memory (MB): peak = 1221.699 ; gain = 888.703
+Finished Renaming Generated Ports : Time (s): cpu = 00:00:48 ; elapsed = 00:00:51 . Memory (MB): peak = 1205.969 ; gain = 873.062
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Handling Custom Attributes
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Handling Custom Attributes : Time (s): cpu = 00:00:57 ; elapsed = 00:01:00 . Memory (MB): peak = 1221.699 ; gain = 888.703
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:48 ; elapsed = 00:00:51 . Memory (MB): peak = 1205.969 ; gain = 873.062
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Nets
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Nets : Time (s): cpu = 00:00:57 ; elapsed = 00:01:00 . Memory (MB): peak = 1221.699 ; gain = 888.703
+Finished Renaming Generated Nets : Time (s): cpu = 00:00:48 ; elapsed = 00:00:51 . Memory (MB): peak = 1205.969 ; gain = 873.062
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Writing Synthesis Report
@@ -637,13 +1035,13 @@ Report Cell Usage:
 +------+-------+------+
 |1     |BUFG   |     1|
 |2     |CARRY4 |   333|
-|3     |LUT1   |   118|
-|4     |LUT2   |   972|
-|5     |LUT3   |  1243|
-|6     |LUT4   |   886|
-|7     |LUT5   |  1131|
-|8     |LUT6   |  2422|
-|9     |MUXF7  |    40|
+|3     |LUT1   |    92|
+|4     |LUT2   |   989|
+|5     |LUT3   |  1124|
+|6     |LUT4   |  1022|
+|7     |LUT5   |  1109|
+|8     |LUT6   |  2426|
+|9     |MUXF7  |    26|
 |10    |FDCE   |  1816|
 |11    |FDPE   |    14|
 |12    |IBUF   |     4|
@@ -654,35 +1052,35 @@ Report Instance Areas:
 +------+----------+--------------+------+
 |      |Instance  |Module        |Cells |
 +------+----------+--------------+------+
-|1     |top       |              |  8985|
-|2     |  u_core  |ldpc_fpga_top |  7928|
-|3     |    u_dec |ldpc_decoder  |   921|
-|4     |    u_mvm |ldpc_mvm      |  7007|
-|5     |  u_rx    |ldpc_uart_rx  |   529|
-|6     |  u_tx    |ldpc_uart_tx  |    73|
+|1     |top       |              |  8961|
+|2     |  u_core  |ldpc_fpga_top |  7916|
+|3     |    u_dec |ldpc_decoder  |   904|
+|4     |    u_mvm |ldpc_mvm      |  7012|
+|5     |  u_rx    |ldpc_uart_rx  |   525|
+|6     |  u_tx    |ldpc_uart_tx  |    78|
 +------+----------+--------------+------+
 ---------------------------------------------------------------------------------
-Finished Writing Synthesis Report : Time (s): cpu = 00:00:57 ; elapsed = 00:01:00 . Memory (MB): peak = 1221.699 ; gain = 888.703
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:48 ; elapsed = 00:00:51 . Memory (MB): peak = 1205.969 ; gain = 873.062
 ---------------------------------------------------------------------------------
 Synthesis finished with 0 errors, 0 critical warnings and 0 warnings.
-Synthesis Optimization Runtime : Time (s): cpu = 00:00:51 ; elapsed = 00:00:56 . Memory (MB): peak = 1221.699 ; gain = 548.652
-Synthesis Optimization Complete : Time (s): cpu = 00:00:57 ; elapsed = 00:01:00 . Memory (MB): peak = 1221.699 ; gain = 888.703
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:42 ; elapsed = 00:00:47 . Memory (MB): peak = 1205.969 ; gain = 525.664
+Synthesis Optimization Complete : Time (s): cpu = 00:00:48 ; elapsed = 00:00:51 . Memory (MB): peak = 1205.969 ; gain = 873.062
 INFO: [Project 1-571] Translating synthesized netlist
-INFO: [Netlist 29-17] Analyzing 373 Unisim elements for replacement
-INFO: [Netlist 29-28] Unisim Transformation completed in 1 CPU seconds
+INFO: [Netlist 29-17] Analyzing 359 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
 INFO: [Project 1-570] Preparing netlist for logic optimization
 INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1221.699 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1205.969 ; gain = 0.000
 INFO: [Project 1-111] Unisim Transformation Summary:
 No Unisim elements were transformed.
 
 INFO: [Common 17-83] Releasing license: Synthesis
-156 Infos, 41 Warnings, 2 Critical Warnings and 0 Errors encountered.
+158 Infos, 240 Warnings, 0 Critical Warnings and 0 Errors encountered.
 synth_design completed successfully
-synth_design: Time (s): cpu = 00:00:59 ; elapsed = 00:01:02 . Memory (MB): peak = 1221.699 ; gain = 901.707
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1221.699 ; gain = 0.000
+synth_design: Time (s): cpu = 00:00:50 ; elapsed = 00:00:53 . Memory (MB): peak = 1205.969 ; gain = 886.102
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1205.969 ; gain = 0.000
 WARNING: [Constraints 18-5210] No constraints selected for write.
 Resolution: This message can indicate that there are no constraints for the design, or it can indicate that the used_in flags are set such that the constraints are ignored. This later case is used when running synth_design to not write synthesis constraints to the resulting checkpoint. Instead, project constraints are read when the synthesized design is opened.
 INFO: [Common 17-1381] The checkpoint 'C:/Users/123/Desktop/LDPCjiucuobianma/LDPC_digital/vivado_xc7a35t_v4_ce2/ldpc_a35t_v4_ce2.runs/synth_1/ldpc_board_top.dcp' has been generated.
 INFO: [runtcl-4] Executing : report_utilization -file ldpc_board_top_utilization_synth.rpt -pb ldpc_board_top_utilization_synth.pb
-INFO: [Common 17-206] Exiting Vivado at Sun Sep 27 07:41:55 2026...
+INFO: [Common 17-206] Exiting Vivado at Sun Sep 27 07:51:17 2026...

@@ -1,7 +1,7 @@
 Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
 -----------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2018.3 (win64) Build 2405991 Thu Dec  6 23:38:27 MST 2018
-| Date         : Sun Sep 27 07:41:55 2026
+| Date         : Sun Sep 27 07:51:17 2026
 | Host         : DESKTOP-D2C814G running 64-bit major release  (build 9200)
 | Command      : report_utilization -file ldpc_board_top_utilization_synth.rpt -pb ldpc_board_top_utilization_synth.pb
 | Design       : ldpc_board_top
@@ -36,7 +36,7 @@ Table of Contents
 | Slice Registers         | 1830 |     0 |     41600 |  4.40 |
 |   Register as Flip Flop | 1830 |     0 |     41600 |  4.40 |
 |   Register as Latch     |    0 |     0 |     41600 |  0.00 |
-| F7 Muxes                |   40 |     0 |     16300 |  0.25 |
+| F7 Muxes                |   26 |     0 |     16300 |  0.16 |
 | F8 Muxes                |    0 |     0 |      8150 |  0.00 |
 +-------------------------+------+-------+-----------+-------+
 * Warning! The Final LUT count, after physical optimizations and full implementation, is typically lower. Run opt_design after synthesis, if not already completed, for a more realistic count.
@@ -149,15 +149,15 @@ Table of Contents
 +----------+------+---------------------+
 | Ref Name | Used | Functional Category |
 +----------+------+---------------------+
-| LUT6     | 2422 |                 LUT |
+| LUT6     | 2426 |                 LUT |
 | FDCE     | 1816 |        Flop & Latch |
-| LUT3     | 1243 |                 LUT |
-| LUT5     | 1131 |                 LUT |
-| LUT2     |  972 |                 LUT |
-| LUT4     |  886 |                 LUT |
+| LUT3     | 1124 |                 LUT |
+| LUT5     | 1109 |                 LUT |
+| LUT4     | 1022 |                 LUT |
+| LUT2     |  989 |                 LUT |
 | CARRY4   |  333 |          CarryLogic |
-| LUT1     |  118 |                 LUT |
-| MUXF7    |   40 |               MuxFx |
+| LUT1     |   92 |                 LUT |
+| MUXF7    |   26 |               MuxFx |
 | FDPE     |   14 |        Flop & Latch |
 | OBUF     |    5 |                  IO |
 | IBUF     |    4 |                  IO |
