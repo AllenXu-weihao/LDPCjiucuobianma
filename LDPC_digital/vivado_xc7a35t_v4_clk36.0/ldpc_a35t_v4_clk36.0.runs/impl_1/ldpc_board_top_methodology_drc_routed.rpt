@@ -1,0 +1,156 @@
+Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2018.3 (win64) Build 2405991 Thu Dec  6 23:38:27 MST 2018
+| Date         : Mon Sep 28 09:53:46 2026
+| Host         : DESKTOP-D2C814G running 64-bit major release  (build 9200)
+| Command      : report_methodology -file ldpc_board_top_methodology_drc_routed.rpt -pb ldpc_board_top_methodology_drc_routed.pb -rpx ldpc_board_top_methodology_drc_routed.rpx
+| Design       : ldpc_board_top
+| Device       : xc7a35tfgg484-1
+| Speed File   : -1
+| Design State : Fully Routed
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Report Methodology
+
+Table of Contents
+-----------------
+1. REPORT SUMMARY
+2. REPORT DETAILS
+
+1. REPORT SUMMARY
+-----------------
+            Netlist: netlist
+          Floorplan: design_1
+      Design limits: <entire design considered>
+             Max violations: <unlimited>
+             Violations found: 24
++-----------+----------+-------------------------------+------------+
+| Rule      | Severity | Description                   | Violations |
++-----------+----------+-------------------------------+------------+
+| LUTAR-1   | Warning  | LUT drives async reset alert  | 16         |
+| TIMING-18 | Warning  | Missing input or output delay | 8          |
++-----------+----------+-------------------------------+------------+
+
+2. REPORT DETAILS
+-----------------
+LUTAR-1#1 Warning
+LUT drives async reset alert  
+LUT cell lch_flat[190]_i_2, with 2 or more inputs, drives asynchronous preset/clear pin(s) lch_flat_reg[100]/CLR, lch_flat_reg[101]/CLR, lch_flat_reg[102]/CLR, lch_flat_reg[103]/CLR, lch_flat_reg[104]/CLR, lch_flat_reg[105]/CLR, lch_flat_reg[106]/CLR, lch_flat_reg[107]/CLR, lch_flat_reg[108]/CLR, lch_flat_reg[109]/CLR, lch_flat_reg[110]/CLR, lch_flat_reg[111]/CLR, lch_flat_reg[112]/CLR, lch_flat_reg[113]/CLR, lch_flat_reg[114]/CLR (the first 15 of 121 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+LUTAR-1#2 Warning
+LUT drives async reset alert  
+LUT cell u_core/u_dec/beta[21][2]_i_2, with 2 or more inputs, drives asynchronous preset/clear pin(s) u_core/u_dec/beta_reg[21][1]/CLR, u_core/u_dec/beta_reg[21][2]/CLR, u_core/u_dec/beta_reg[23][1]/CLR, u_core/u_dec/beta_reg[23][2]/CLR, u_core/u_dec/beta_reg[23][3]/CLR, u_core/u_dec/beta_reg[23][4]/CLR, u_core/u_dec/beta_reg[23][5]/CLR, u_core/u_dec/beta_reg[25][1]/CLR, u_core/u_dec/beta_reg[25][2]/CLR, u_core/u_dec/beta_reg[25][3]/CLR, u_core/u_dec/beta_reg[25][4]/CLR, u_core/u_dec/beta_reg[25][5]/CLR, u_core/u_dec/beta_reg[27][1]/CLR, u_core/u_dec/beta_reg[27][2]/CLR, u_core/u_dec/beta_reg[27][3]/CLR (the first 15 of 121 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+LUTAR-1#3 Warning
+LUT drives async reset alert  
+LUT cell u_core/u_dec/lch[0][5]_i_2, with 2 or more inputs, drives asynchronous preset/clear pin(s) u_core/u_dec/lch_reg[0][0]/CLR, u_core/u_dec/lch_reg[0][1]/CLR, u_core/u_dec/lch_reg[0][2]/CLR, u_core/u_dec/lch_reg[0][3]/CLR, u_core/u_dec/lch_reg[0][4]/CLR, u_core/u_dec/lch_reg[0][5]/CLR, u_core/u_dec/lch_reg[10][0]/CLR, u_core/u_dec/lch_reg[10][1]/CLR, u_core/u_dec/lch_reg[10][2]/CLR, u_core/u_dec/lch_reg[10][3]/CLR, u_core/u_dec/lch_reg[10][4]/CLR, u_core/u_dec/lch_reg[10][5]/CLR, u_core/u_dec/lch_reg[11][0]/CLR, u_core/u_dec/lch_reg[11][1]/CLR, u_core/u_dec/lch_reg[11][2]/CLR (the first 15 of 121 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+LUTAR-1#4 Warning
+LUT drives async reset alert  
+LUT cell u_core/u_dec/lch[18][4]_i_1, with 2 or more inputs, drives asynchronous preset/clear pin(s) u_core/u_dec/beta_reg[69][1]/CLR, u_core/u_dec/beta_reg[71][1]/CLR, u_core/u_dec/beta_reg[71][2]/CLR, u_core/u_dec/beta_reg[71][3]/CLR, u_core/u_dec/beta_reg[71][4]/CLR, u_core/u_dec/beta_reg[71][5]/CLR, u_core/u_dec/beta_reg[73][1]/CLR, u_core/u_dec/beta_reg[73][2]/CLR, u_core/u_dec/beta_reg[73][3]/CLR, u_core/u_dec/beta_reg[73][4]/CLR, u_core/u_dec/beta_reg[73][5]/CLR, u_core/u_dec/beta_reg[75][1]/CLR, u_core/u_dec/beta_reg[75][2]/CLR, u_core/u_dec/beta_reg[75][3]/CLR, u_core/u_dec/beta_reg[75][4]/CLR (the first 15 of 121 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+LUTAR-1#5 Warning
+LUT drives async reset alert  
+LUT cell u_core/u_dec/lch[23][5]_i_1, with 2 or more inputs, drives asynchronous preset/clear pin(s) byte_i_reg[0]/CLR, byte_i_reg[1]/CLR, byte_i_reg[2]/CLR, byte_i_reg[3]/CLR, byte_i_reg[4]/CLR, byte_i_reg[5]/CLR, byte_i_reg[6]/CLR, lch_flat_reg[191]/CLR, lch_flat_reg[192]/CLR, lch_flat_reg[193]/CLR, lch_flat_reg[194]/CLR, lch_flat_reg[195]/CLR, lch_flat_reg[196]/CLR, lch_flat_reg[197]/CLR, lch_flat_reg[198]/CLR (the first 15 of 121 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+LUTAR-1#6 Warning
+LUT drives async reset alert  
+LUT cell u_core/u_dec/x[66][2]_i_1, with 2 or more inputs, drives asynchronous preset/clear pin(s) u_core/u_mvm/req_q_reg/CLR, u_core/u_mvm/stage_q_reg/CLR, u_core/u_mvm/x_reg[119][0]/CLR, u_core/u_mvm/x_reg[119][1]/CLR, u_core/u_mvm/x_reg[119][2]/CLR, u_core/u_mvm/x_reg[119][3]/CLR, u_core/u_mvm/x_reg[119][4]/CLR, u_core/u_mvm/x_reg[119][5]/CLR, u_core/u_mvm/x_reg[120][0]/CLR, u_core/u_mvm/x_reg[120][1]/CLR, u_core/u_mvm/x_reg[120][2]/CLR, u_core/u_mvm/x_reg[120][3]/CLR, u_core/u_mvm/x_reg[120][4]/CLR, u_core/u_mvm/x_reg[120][5]/CLR, u_core/u_mvm/x_reg[66][0]/CLR (the first 15 of 121 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+LUTAR-1#7 Warning
+LUT drives async reset alert  
+LUT cell u_core/u_dec/x[73][5]_i_1, with 2 or more inputs, drives asynchronous preset/clear pin(s) busy_dec_reg/CLR, result_q_reg/CLR, rx_lo_reg[0]/CLR, rx_lo_reg[1]/CLR, rx_lo_reg[2]/CLR, rx_lo_reg[3]/CLR, rx_lo_reg[4]/CLR, rx_lo_reg[5]/CLR, rx_lo_reg[6]/CLR, rx_lo_reg[7]/CLR, key_q_reg/PRE, key_qq_reg/PRE, u_rx/data_reg[0]/CLR, u_rx/data_reg[1]/CLR, u_rx/data_reg[2]/CLR (the first 15 of 121 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+LUTAR-1#8 Warning
+LUT drives async reset alert  
+LUT cell u_core/u_mvm/x[113][2]_i_1, with 2 or more inputs, drives asynchronous preset/clear pin(s) u_core/u_dec/beta_reg[54][1]/CLR, u_core/u_dec/beta_reg[54][2]/CLR, u_core/u_dec/beta_reg[54][3]/CLR, u_core/u_dec/beta_reg[54][4]/CLR, u_core/u_dec/beta_reg[54][5]/CLR, u_core/u_dec/beta_reg[58][1]/CLR, u_core/u_dec/beta_reg[58][2]/CLR, u_core/u_dec/beta_reg[58][3]/CLR, u_core/u_dec/beta_reg[58][4]/CLR, u_core/u_dec/beta_reg[58][5]/CLR, u_core/u_dec/beta_reg[60][1]/CLR, u_core/u_dec/beta_reg[60][2]/CLR, u_core/u_dec/beta_reg[60][3]/CLR, u_core/u_dec/beta_reg[60][4]/CLR, u_core/u_dec/beta_reg[60][5]/CLR (the first 15 of 121 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+LUTAR-1#9 Warning
+LUT drives async reset alert  
+LUT cell u_core/u_mvm/x[129][1]_i_1, with 2 or more inputs, drives asynchronous preset/clear pin(s) u_core/u_dec/beta_reg[0][1]/CLR, u_core/u_dec/beta_reg[0][2]/CLR, u_core/u_dec/beta_reg[0][3]/CLR, u_core/u_dec/beta_reg[0][4]/CLR, u_core/u_dec/beta_reg[0][5]/CLR, u_core/u_dec/beta_reg[2][1]/CLR, u_core/u_dec/beta_reg[2][2]/CLR, u_core/u_dec/beta_reg[2][3]/CLR, u_core/u_dec/beta_reg[2][4]/CLR, u_core/u_dec/beta_reg[2][5]/CLR, u_core/u_dec/beta_reg[88][1]/CLR, u_core/u_dec/beta_reg[88][2]/CLR, u_core/u_dec/beta_reg[88][3]/CLR, u_core/u_dec/beta_reg[88][4]/CLR, u_core/u_dec/beta_reg[88][5]/CLR (the first 15 of 121 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+LUTAR-1#10 Warning
+LUT drives async reset alert  
+LUT cell u_core/u_mvm/x[16][0]_i_1, with 2 or more inputs, drives asynchronous preset/clear pin(s) u_core/u_dec/beta_reg[16][1]/CLR, u_core/u_dec/beta_reg[16][2]/CLR, u_core/u_dec/beta_reg[18][1]/CLR, u_core/u_dec/beta_reg[18][2]/CLR, u_core/u_dec/beta_reg[18][3]/CLR, u_core/u_dec/beta_reg[18][4]/CLR, u_core/u_dec/beta_reg[18][5]/CLR, u_core/u_dec/beta_reg[20][1]/CLR, u_core/u_dec/beta_reg[20][2]/CLR, u_core/u_dec/beta_reg[20][3]/CLR, u_core/u_dec/beta_reg[20][4]/CLR, u_core/u_dec/beta_reg[20][5]/CLR, u_core/u_dec/beta_reg[22][1]/CLR, u_core/u_dec/beta_reg[22][2]/CLR, u_core/u_dec/beta_reg[22][3]/CLR (the first 15 of 121 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+LUTAR-1#11 Warning
+LUT drives async reset alert  
+LUT cell u_core/u_mvm/x[27][0]_i_1, with 2 or more inputs, drives asynchronous preset/clear pin(s) u_core/u_dec/beta_reg[30][1]/CLR, u_core/u_dec/beta_reg[30][2]/CLR, u_core/u_dec/beta_reg[30][3]/CLR, u_core/u_dec/beta_reg[30][4]/CLR, u_core/u_dec/beta_reg[30][5]/CLR, u_core/u_dec/beta_reg[32][1]/CLR, u_core/u_dec/beta_reg[32][2]/CLR, u_core/u_dec/beta_reg[32][3]/CLR, u_core/u_dec/beta_reg[32][4]/CLR, u_core/u_dec/beta_reg[32][5]/CLR, u_core/u_dec/beta_reg[34][1]/CLR, u_core/u_dec/beta_reg[34][2]/CLR, u_core/u_dec/beta_reg[34][3]/CLR, u_core/u_dec/beta_reg[34][4]/CLR, u_core/u_dec/beta_reg[34][5]/CLR (the first 15 of 121 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+LUTAR-1#12 Warning
+LUT drives async reset alert  
+LUT cell u_core/u_mvm/x[44][1]_i_1, with 2 or more inputs, drives asynchronous preset/clear pin(s) u_core/u_dec/beta_reg[42][1]/CLR, u_core/u_dec/beta_reg[42][2]/CLR, u_core/u_dec/beta_reg[42][3]/CLR, u_core/u_dec/beta_reg[42][4]/CLR, u_core/u_dec/beta_reg[42][5]/CLR, u_core/u_dec/beta_reg[44][1]/CLR, u_core/u_dec/beta_reg[44][2]/CLR, u_core/u_dec/beta_reg[46][1]/CLR, u_core/u_dec/beta_reg[46][2]/CLR, u_core/u_dec/beta_reg[46][3]/CLR, u_core/u_dec/beta_reg[46][4]/CLR, u_core/u_dec/beta_reg[46][5]/CLR, u_core/u_dec/beta_reg[48][1]/CLR, u_core/u_dec/beta_reg[48][2]/CLR, u_core/u_dec/beta_reg[48][3]/CLR (the first 15 of 121 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+LUTAR-1#13 Warning
+LUT drives async reset alert  
+LUT cell u_core/u_mvm/x[4][5]_i_1, with 2 or more inputs, drives asynchronous preset/clear pin(s) u_core/u_dec/beta_reg[10][1]/CLR, u_core/u_dec/beta_reg[10][2]/CLR, u_core/u_dec/beta_reg[10][3]/CLR, u_core/u_dec/beta_reg[10][4]/CLR, u_core/u_dec/beta_reg[10][5]/CLR, u_core/u_dec/beta_reg[12][1]/CLR, u_core/u_dec/beta_reg[12][2]/CLR, u_core/u_dec/beta_reg[12][3]/CLR, u_core/u_dec/beta_reg[12][4]/CLR, u_core/u_dec/beta_reg[12][5]/CLR, u_core/u_dec/beta_reg[14][1]/CLR, u_core/u_dec/beta_reg[14][2]/CLR, u_core/u_dec/beta_reg[14][3]/CLR, u_core/u_dec/beta_reg[14][4]/CLR, u_core/u_dec/beta_reg[14][5]/CLR (the first 15 of 121 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+LUTAR-1#14 Warning
+LUT drives async reset alert  
+LUT cell u_core/u_mvm/x[76][1]_i_1, with 2 or more inputs, drives asynchronous preset/clear pin(s) u_core/u_dec/beta_reg[76][1]/CLR, u_core/u_dec/beta_reg[76][2]/CLR, u_core/u_dec/beta_reg[78][1]/CLR, u_core/u_dec/beta_reg[78][2]/CLR, u_core/u_dec/beta_reg[78][3]/CLR, u_core/u_dec/beta_reg[78][4]/CLR, u_core/u_dec/beta_reg[78][5]/CLR, u_core/u_dec/beta_reg[80][1]/CLR, u_core/u_dec/beta_reg[80][2]/CLR, u_core/u_dec/beta_reg[80][3]/CLR, u_core/u_dec/beta_reg[80][4]/CLR, u_core/u_dec/beta_reg[80][5]/CLR, u_core/u_dec/beta_reg[82][1]/CLR, u_core/u_dec/beta_reg[82][2]/CLR, u_core/u_dec/beta_reg[82][3]/CLR (the first 15 of 121 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+LUTAR-1#15 Warning
+LUT drives async reset alert  
+LUT cell u_rx/FSM_sequential_state[1]_i_2, with 2 or more inputs, drives asynchronous preset/clear pin(s) db_cnt_reg[0]/CLR, db_cnt_reg[10]/CLR, db_cnt_reg[11]/CLR, db_cnt_reg[12]/CLR, db_cnt_reg[13]/CLR, db_cnt_reg[14]/CLR, db_cnt_reg[15]/CLR, db_cnt_reg[16]/CLR, db_cnt_reg[17]/CLR, db_cnt_reg[18]/CLR, db_cnt_reg[19]/CLR, db_cnt_reg[1]/CLR, db_cnt_reg[20]/CLR, db_cnt_reg[21]/CLR, db_cnt_reg[22]/CLR (the first 15 of 121 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+LUTAR-1#16 Warning
+LUT drives async reset alert  
+LUT cell u_rx/shift[5]_i_1, with 2 or more inputs, drives asynchronous preset/clear pin(s) u_tx/txd_reg/PRE, u_rx/shift_reg[1]/CLR, u_rx/shift_reg[3]/CLR, u_rx/shift_reg[5]/CLR. The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+TIMING-18#1 Warning
+Missing input or output delay  
+An input delay is missing on key1_n relative to clock(s) sys_clk
+Related violations: <none>
+
+TIMING-18#2 Warning
+Missing input or output delay  
+An input delay is missing on rst_n relative to clock(s) sys_clk
+Related violations: <none>
+
+TIMING-18#3 Warning
+Missing input or output delay  
+An input delay is missing on uart_rxd relative to clock(s) sys_clk
+Related violations: <none>
+
+TIMING-18#4 Warning
+Missing input or output delay  
+An output delay is missing on led_n[0] relative to clock(s) sys_clk
+Related violations: <none>
+
+TIMING-18#5 Warning
+Missing input or output delay  
+An output delay is missing on led_n[1] relative to clock(s) sys_clk
+Related violations: <none>
+
+TIMING-18#6 Warning
+Missing input or output delay  
+An output delay is missing on led_n[2] relative to clock(s) sys_clk
+Related violations: <none>
+
+TIMING-18#7 Warning
+Missing input or output delay  
+An output delay is missing on led_n[3] relative to clock(s) sys_clk
+Related violations: <none>
+
+TIMING-18#8 Warning
+Missing input or output delay  
+An output delay is missing on uart_txd relative to clock(s) sys_clk
+Related violations: <none>
+
+

@@ -190,17 +190,18 @@
   },
   "active": "34152b5039b2cb7c",
   "lastOpenFiles": [
+    "LDPC_digital/vivado_xc7a35t_v4_clk36.0/timing_power_clk36.0_power.rpt",
+    "LDPC_digital/vivado_xc7a35t_v4_clk36.0/timing_power_clk36.0_util.rpt",
+    "LDPC_digital/vivado_xc7a35t_v4_clk36.0/timing_power_clk36.0_timing.rpt",
+    "LDPC_digital/vivado_xc7a35t_v4_clk36.0/ldpc_a35t_v4_clk36.0.runs/impl_1/usage_statistics_webtalk.html",
+    "LDPC_digital/vivado_xc7a35t_v4_clk36.0/ldpc_a35t_v4_clk36.0.runs/impl_1/usage_statistics_webtalk.xml",
+    "LDPC_digital/vivado_xc7a35t_v4_clk36.0/ldpc_a35t_v4_clk36.0.runs/impl_1/ldpc_board_top.bit",
+    "LDPC_digital/vivado_xc7a35t_v4_clk36.0/ldpc_a35t_v4_clk36.0.runs/impl_1/write_bitstream.pb",
+    "LDPC_digital/vivado_xc7a35t_v4_clk36.0/ldpc_a35t_v4_clk36.0.runs/impl_1/ldpc_board_top_bus_skew_routed.rpx",
+    "LDPC_digital/vivado_xc7a35t_v4_clk36.0/ldpc_a35t_v4_clk36.0.runs/impl_1/ldpc_board_top_bus_skew_routed.rpt",
+    "LDPC_digital/vivado_xc7a35t_v4_clk36.0/ldpc_a35t_v4_clk36.0.runs/impl_1/ldpc_board_top_bus_skew_routed.pb",
+    "LDPC_digital/vivado_xc7a35t_v4_clk36.0/ldpc_a35t_v4_clk36.0.runs/impl_1/ldpc_board_top_clock_utilization_routed.rpt",
     "LDPC_digital/results_v4/v4_ce_fmax_report.md",
-    "LDPC_digital/results_v4",
-    "LDPC_digital/vivado_xc7a35t_v4_ce1/timing_power_ce1_power.rpt",
-    "LDPC_digital/vivado_xc7a35t_v4_ce1/timing_power_ce1_util.rpt",
-    "LDPC_digital/vivado_xc7a35t_v4_ce1/timing_power_ce1_timing.rpt",
-    "LDPC_digital/vivado_xc7a35t_v4_ce1/ldpc_a35t_v4_ce1.runs/impl_1/usage_statistics_webtalk.html",
-    "LDPC_digital/vivado_xc7a35t_v4_ce1/ldpc_a35t_v4_ce1.runs/impl_1/usage_statistics_webtalk.xml",
-    "LDPC_digital/vivado_xc7a35t_v4_ce1/ldpc_a35t_v4_ce1.runs/impl_1/ldpc_board_top.bit",
-    "LDPC_digital/vivado_xc7a35t_v4_ce1/ldpc_a35t_v4_ce1.runs/impl_1/write_bitstream.pb",
-    "LDPC_digital/vivado_xc7a35t_v4_ce1/ldpc_a35t_v4_ce1.runs/impl_1/ldpc_board_top_bus_skew_routed.rpx",
-    "LDPC_digital/vivado_xc7a35t_v4_ce1/ldpc_a35t_v4_ce1.runs/impl_1/ldpc_board_top_bus_skew_routed.rpt",
     "LDPC_digital/rtl_version3/doc/位宽管理_饱和回卷截断.md",
     "LDPC_digital/四种运算_Flooding_20260927.md",
     "LDPC_digital/版本4设计_20260927.md",
@@ -233,7 +234,6 @@
     "LDPC_python/docs/05_rram端点/01_endpoint_encode_ternary.md",
     "LDPC_python/docs/05_rram端点/00_阅读顺序与依赖.md",
     "LDPC_python/docs/00_阅读顺序与依赖.md",
-    "LDPC_python/docs/05_rram端点/10_main.md",
-    "LDPC_python/docs/05_rram端点/09_EndpointRRAMBackend.md"
+    "LDPC_python/docs/05_rram端点/10_main.md"
   ]
 }
