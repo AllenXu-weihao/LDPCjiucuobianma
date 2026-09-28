@@ -433,15 +433,18 @@ def main():
     q6 = [r for r in r4]
     ber_gap = max(abs(row[6]["fer"] - row["float"]["fer"]) for row in q6)
     lines.append(f"- 6bit 与浮点的 FER 最大绝对差 = {ber_gap:.4f}")
-    (RESULTS / "bitwidth_verification_report.md").write_text("\n".join(lines),
-                                                             encoding="utf-8")
+    # 注意: 只写 auto 文件, 不覆盖人工维护的 bitwidth_verification_report.md
+    # (后者含 XSim 逐位等价章节, 由人工追加; 早期版本曾覆盖导致章节丢失)
+    (RESULTS / "bitwidth_verification_auto.md").write_text("\n".join(lines),
+                                                          encoding="utf-8")
     (RESULTS / "bitwidth_verification_raw.json").write_text(
         json.dumps({"t0": r0, "t1": r1, "t3": {str(k): v for k, v in r3.items()},
                     "t4": [{str(k): (v if isinstance(v, (int, float)) else v)
                             for k, v in row.items()} for row in r4]},
                    default=str, ensure_ascii=False, indent=1),
         encoding="utf-8")
-    print(f"\n[done] 报告 -> {RESULTS / 'bitwidth_verification_report.md'}")
+    print(f"\n[done] 自动表格 -> {RESULTS / 'bitwidth_verification_auto.md'}")
+    print(f"       人工报告(含 XSim 章节) -> {RESULTS / 'bitwidth_verification_report.md'} 不被覆盖")
 
 if __name__ == "__main__":
     main()

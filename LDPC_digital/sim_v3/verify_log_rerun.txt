@@ -1,0 +1,38 @@
+================================================================
+v3 位宽验证套件 —— 位宽管理是否影响校验/纠错
+================================================================
+[setup] graph.vh 与 Python 图逐边一致: True
+
+[T0] 浮点金标交叉校验 (vs LDPC_python 参考/MATLAB 等价) ...
+  {'frames': 30, 'hard_bit_mismatch_frames': 0, 'bit_mismatch': 0}
+
+[T1] 位宽扫描等价性 (500 帧 AWGN@3dB + 饱和压力矢量) ...
+  W=5: 帧一致率=0.8440 位一致率=0.9941 伴随式0率=0.7740 FER=0.2380
+  W=6: 帧一致率=0.8440 位一致率=0.9941 伴随式0率=0.7740 FER=0.2380
+  W=7: 帧一致率=0.8440 位一致率=0.9941 伴随式0率=0.7740 FER=0.2380
+  W=8: 帧一致率=0.8440 位一致率=0.9941 伴随式0率=0.7740 FER=0.2380
+  float: 伴随式0率=0.7820 FER=0.2280
+  饱和压力矢量帧一致率: {5: np.float64(0.7656), 6: np.float64(0.7969), 7: np.float64(0.7969), 8: np.float64(0.7969)}
+
+[T3] 确定性误码注入 (1000 帧, 翻1/2/3位, 变幅度可靠性) ...
+  翻位分布: {1: 333, 2: 333, 3: 334}
+  模型             纠回率       伴随式0率     恶化帧
+  float       0.3970      0.4220      90
+  5           0.3560      0.3790     118
+  6           0.3560      0.3790     118
+  7           0.3560      0.3790     118
+  8           0.3560      0.3790     118
+
+[T4] AWGN BER/FER (1000 帧/点) ...
+  Eb/N0=1dB float FER=0.6730 q6 FER=0.7160
+  Eb/N0=2dB float FER=0.4320 q6 FER=0.4610
+  Eb/N0=3dB float FER=0.2290 q6 FER=0.2480
+  Eb/N0=4dB float FER=0.0650 q6 FER=0.0800
+  Eb/N0=5dB float FER=0.0150 q6 FER=0.0170
+
+[export] 生成 XSim 测试矢量 tb_vectors_v3.csv ...
+
+[TM] MATLAB 母源结果对比 (若 matlab_gold_*.csv 已生成) ...
+  {'frames': 200, 'float_vs_matlab_mismatch_frames': 0, 'q41_vs_matlab_mismatch_frames': 18, 'q41_vs_matlab_syndrome_mismatch_frames': 91}
+
+[done] 报告 -> C:\Users\123\Desktop\LDPCjiucuobianma\LDPC_digital\results_v3\bitwidth_verification_report.md

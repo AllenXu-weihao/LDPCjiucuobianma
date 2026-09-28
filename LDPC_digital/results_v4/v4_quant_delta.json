@@ -1,0 +1,179 @@
+{
+ "proof2_sweep": [
+  {
+   "ebn0_db": 1.0,
+   "fer_float": 0.665,
+   "fer_q6": 0.7023333333333334,
+   "ber_float": 0.06830701754385965,
+   "ber_q6": 0.07390350877192982,
+   "syn0_float": 0.354,
+   "syn0_q6": 0.31766666666666665,
+   "frame_agree": 0.4776666666666667,
+   "bit_agree": 0.9743508771929824,
+   "in_quant_err_max": 0.5038761765469895,
+   "in_quant_err_mean": 0.2501466618365314,
+   "in_sat_frac": 0.0,
+   "post_diff_max": 5.598124402174041,
+   "post_diff_mean": 0.7929363190360694,
+   "sat_frac": 0.0,
+   "dfer_pp": 3.733333333333333,
+   "db_penalty": 0.15404649614923271
+  },
+  {
+   "ebn0_db": 2.0,
+   "fer_float": 0.45166666666666666,
+   "fer_q6": 0.49266666666666664,
+   "ber_float": 0.03943859649122807,
+   "ber_q6": 0.042868421052631576,
+   "syn0_float": 0.5626666666666666,
+   "syn0_q6": 0.521,
+   "frame_agree": 0.6706666666666667,
+   "bit_agree": 0.9854122807017544,
+   "in_quant_err_max": 0.503897382342612,
+   "in_quant_err_mean": 0.2505998374266241,
+   "in_sat_frac": 0.0,
+   "post_diff_max": 5.2819838568081,
+   "post_diff_mean": 0.8419723281345882,
+   "sat_frac": 0.0,
+   "dfer_pp": 4.099999999999998,
+   "db_penalty": 0.11670517533595515
+  },
+  {
+   "ebn0_db": 3.0,
+   "fer_float": 0.21533333333333332,
+   "fer_q6": 0.234,
+   "ber_float": 0.014842105263157894,
+   "ber_q6": 0.016710526315789474,
+   "syn0_float": 0.7893333333333333,
+   "syn0_q6": 0.773,
+   "frame_agree": 0.8506666666666667,
+   "bit_agree": 0.9942192982456141,
+   "in_quant_err_max": 0.5039057194516294,
+   "in_quant_err_mean": 0.2507342288248046,
+   "in_sat_frac": 0.0,
+   "post_diff_max": 7.402896123298915,
+   "post_diff_mean": 0.862525456287375,
+   "sat_frac": 8.771929824561403e-06,
+   "dfer_pp": 1.8666666666666694,
+   "db_penalty": 0.07806031702358274
+  },
+  {
+   "ebn0_db": 4.0,
+   "fer_float": 0.07066666666666667,
+   "fer_q6": 0.08066666666666666,
+   "ber_float": 0.004026315789473684,
+   "ber_q6": 0.004412280701754386,
+   "syn0_float": 0.9313333333333333,
+   "syn0_q6": 0.921,
+   "frame_agree": 0.9506666666666667,
+   "bit_agree": 0.9982280701754386,
+   "in_quant_err_max": 0.5039019580800694,
+   "in_quant_err_mean": 0.2500467042985422,
+   "in_sat_frac": 0.0,
+   "post_diff_max": 5.8998794275576,
+   "post_diff_mean": 0.8445992954641753,
+   "sat_frac": 0.0003421052631578947,
+   "dfer_pp": 0.9999999999999996,
+   "db_penalty": 0.09153654543404421
+  },
+  {
+   "ebn0_db": 5.0,
+   "fer_float": 0.018,
+   "fer_q6": 0.019,
+   "ber_float": 0.0007543859649122807,
+   "ber_q6": 0.0008157894736842105,
+   "syn0_float": 0.983,
+   "syn0_q6": 0.982,
+   "frame_agree": 0.9923333333333333,
+   "bit_agree": 0.9997456140350878,
+   "in_quant_err_max": 0.5039054570219914,
+   "in_quant_err_mean": 0.25028002645847325,
+   "in_sat_frac": 0.0,
+   "post_diff_max": 13.637897047284298,
+   "post_diff_mean": 0.8483614737608798,
+   "sat_frac": 0.023675438596491228,
+   "dfer_pp": 0.10000000000000009,
+   "db_penalty": 0.022216849340629174
+  },
+  {
+   "ebn0_db": 6.0,
+   "fer_float": 0.0013333333333333333,
+   "fer_q6": 0.0016666666666666668,
+   "ber_float": 5.2631578947368424e-05,
+   "ber_q6": 6.140350877192983e-05,
+   "syn0_float": 0.9986666666666667,
+   "syn0_q6": 0.9983333333333333,
+   "frame_agree": 0.9996666666666667,
+   "bit_agree": 0.9999912280701755,
+   "in_quant_err_max": 0.5038978844639992,
+   "in_quant_err_mean": 0.2500652062045204,
+   "in_sat_frac": 0.0,
+   "post_diff_max": 19.0,
+   "post_diff_mean": 1.524561186017062,
+   "sat_frac": 0.24549122807017543,
+   "dfer_pp": 0.03333333333333335,
+   "db_penalty": null
+  }
+ ],
+ "proof2_db_penalty_mean": 0.0925130766566888,
+ "proof2_db_penalty_max": 0.15404649614923271,
+ "proof2_width_sweep_4db": {
+  "5": {
+   "fer": 0.084,
+   "syn0": 0.918
+  },
+  "6": {
+   "fer": 0.084,
+   "syn0": 0.918
+  },
+  "7": {
+   "fer": 0.084,
+   "syn0": 0.918
+  },
+  "8": {
+   "fer": 0.084,
+   "syn0": 0.918
+  },
+  "identical_to_w6": {
+   "5": false,
+   "6": true,
+   "7": false,
+   "8": false
+  }
+ },
+ "proof3_injection": {
+  "float": {
+   "1bit_correct_rate": 0.931,
+   "1bit_syn0_rate": 0.931,
+   "2bit_correct_rate": 0.294,
+   "2bit_syn0_rate": 0.321,
+   "3bit_correct_rate": 0.003,
+   "3bit_syn0_rate": 0.052,
+   "overall_correct": 0.4093333333333333,
+   "overall_syn0": 0.43466666666666665
+  },
+  "q6": {
+   "1bit_correct_rate": 0.876,
+   "1bit_syn0_rate": 0.876,
+   "2bit_correct_rate": 0.204,
+   "2bit_syn0_rate": 0.227,
+   "3bit_correct_rate": 0.003,
+   "3bit_syn0_rate": 0.052,
+   "overall_correct": 0.361,
+   "overall_syn0": 0.385
+  }
+ },
+ "proof3_strong_single_bit": {
+  "float_correct": 0.976,
+  "q6_correct": 0.976,
+  "failing_bit_position": [
+   37
+  ]
+ },
+ "proof3_clean_channel": {
+  "float_syn0": 1.0,
+  "q6_syn0": 1.0,
+  "float_hard_exact": 1.0,
+  "q6_hard_exact": 1.0
+ }
+}
