@@ -1,0 +1,13 @@
+# Technology-independent structural sanity check only; not ASIC PPA.
+read_verilog -I../rtl ../rtl/ldpc_syndrome.v
+read_verilog -I../rtl ../rtl/ldpc_minsum.v
+read_verilog -I../rtl ../rtl/ldpc_mvm.v
+read_verilog -I../rtl ../rtl/ldpc_decoder.v
+read_verilog -I../rtl ../rtl/ldpc_fpga_top.v
+read_verilog -I../rtl ../rtl/ldpc_asic_top.v
+hierarchy -check -top ldpc_asic_top
+proc
+opt
+check
+stat
+

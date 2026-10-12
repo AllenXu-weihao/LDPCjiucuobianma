@@ -1,0 +1,16 @@
+公开 Liberty，仅供预研综合。不是晶圆厂 PDK，不能写成流片指标。
+来源均为 OpenROAD 公开镜像，2026-10-12 下载。Design Compiler 读 .db，这些文件还是 .lib，需用 Library Compiler 转换。
+
+nangate45/NangateOpenCellLibrary_typical.lib
+  NanGate 45nm Open Cell Library，typical，1.1 V，25 C。不可制造。只有典型角。
+
+sky130/sky130_fd_sc_hd__tt_025C_1v80.lib
+  SkyWater sky130 高密度标准单元，tt，1.80 V，25 C。Apache-2.0。只有典型角。
+
+asap7/NLDM/
+  ASAP7 7nm 预测库，RVT，NLDM。TT 为典型角，SS 为慢角。
+  AO/INVBUF/OA/SIMPLE 为 .gz，SEQ 为未压缩 .lib。不可制造。
+
+freepdk45/gscl45nm.lib
+  与 FreePDK45 配套使用的 OSU gscl45nm 单元库，typical，1.1 V。
+  NCSU FreePDK45 工艺包本身是版图规则，不是这份 .lib，本次未下。

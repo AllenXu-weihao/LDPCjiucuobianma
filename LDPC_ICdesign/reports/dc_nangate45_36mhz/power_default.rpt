@@ -1,0 +1,44 @@
+ 
+****************************************
+Report : power
+        -hier
+        -analysis_effort low
+Design : ldpc_asic_top_W6_DEPLOYED1
+Version: V-2023.12-SP1
+Date   : Mon Oct 12 15:01:00 2026
+****************************************
+
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /usr/synopsys/pdk/Nangate45/db/NangateOpenCellLibrary_typical.db)
+
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+Design        Wire Load Model            Library
+------------------------------------------------
+ldpc_asic_top_W6_DEPLOYED1
+                       5K_hvratio_1_1    NangateOpenCellLibrary
+
+
+Global Operating Voltage = 1.1  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ns
+    Dynamic Power Units = 1uW    (derived from V,C,T units)
+    Leakage Power Units = 1nW
+
+
+--------------------------------------------------------------------------------
+                                       Switch   Int      Leak     Total
+Hierarchy                              Power    Power    Power    Power    %
+--------------------------------------------------------------------------------
+ldpc_asic_top_W6_DEPLOYED1              122.169  588.968 5.33e+05 1.24e+03 100.0
+  u_core/u_dec (ldpc_decoder_W6_DEPLOYED1)
+                                         77.516  291.622 2.96e+05  665.030  53.5
+    u_minsum (ldpc_minsum_W6)            56.076   38.015 1.79e+05  273.523  22.0
+  u_core/u_mvm (ldpc_mvm_W6)             44.299  218.080 2.03e+05  465.040  37.4
+1

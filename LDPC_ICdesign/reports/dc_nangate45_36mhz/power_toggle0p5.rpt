@@ -1,0 +1,46 @@
+Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
+Warning: The derived toggle rate value (0.071999) for the clock net 'clk' conflicts with the annotated value (0.018000). Using the annotated value. (PWR-12)
+ 
+****************************************
+Report : power
+        -hier
+        -analysis_effort low
+Design : ldpc_asic_top_W6_DEPLOYED1
+Version: V-2023.12-SP1
+Date   : Mon Oct 12 15:01:00 2026
+****************************************
+
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /usr/synopsys/pdk/Nangate45/db/NangateOpenCellLibrary_typical.db)
+
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+Design        Wire Load Model            Library
+------------------------------------------------
+ldpc_asic_top_W6_DEPLOYED1
+                       5K_hvratio_1_1    NangateOpenCellLibrary
+
+
+Global Operating Voltage = 1.1  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ns
+    Dynamic Power Units = 1uW    (derived from V,C,T units)
+    Leakage Power Units = 1nW
+
+
+--------------------------------------------------------------------------------
+                                       Switch   Int      Leak     Total
+Hierarchy                              Power    Power    Power    Power    %
+--------------------------------------------------------------------------------
+ldpc_asic_top_W6_DEPLOYED1              862.529 1.04e+03 5.58e+05 2.47e+03 100.0
+  u_core/u_dec (ldpc_decoder_W6_DEPLOYED1)
+                                        478.417  534.844 3.01e+05 1.31e+03  53.3
+    u_minsum (ldpc_minsum_W6)           356.795  240.981 1.69e+05  767.260  31.1
+  u_core/u_mvm (ldpc_mvm_W6)            362.450  420.640 2.20e+05 1.00e+03  40.7
+1

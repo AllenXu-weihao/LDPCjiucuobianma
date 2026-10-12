@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Q19展开 · syndrome_weight 加法树：汉明重、位宽生长与「全零≠全对」</title>
+<style>
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#f6f4ef;color:#1e293b;max-width:960px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:23px;color:#0f4c81;border-bottom:3px solid #0f4c81;padding-bottom:10px}
+h1 small{display:block;font-size:13px;color:#64748b;font-weight:normal;margin-top:6px}
+h2{font-size:17px;color:#7c2d12;margin:32px 0 8px;background:#fef3c7;display:inline-block;padding:4px 14px;border-radius:6px}
+.sec{background:#fff;border:1px solid #e2ddd2;border-radius:10px;padding:18px 22px 14px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.m{color:#7c2d12;font-size:13.5px;margin:8px 0;background:#fff7ed;border-left:3px solid #fb923c;padding:8px 12px;border-radius:0 6px 6px 0}
+pre{background:#f1f5f9;border:1px solid #dbe2ea;border-radius:8px;padding:10px 14px;font:12px/1.55 Consolas,"Courier New",monospace;overflow-x:auto;margin:10px 0}
+pre b{color:#b91c1c}
+svg{width:100%;height:auto;background:#fffdf9;border:1px dashed #d8d2c4;border-radius:8px;margin-top:10px}
+.a{color:#334155;font-size:13.5px;border-left:3px solid #f59e0b;padding-left:10px;margin:10px 0 2px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin:10px 0}
+th{background:#0f4c81;color:#fff;padding:6px 10px;text-align:left}
+td{border:1px solid #dbe2ea;padding:5px 10px;background:#fff}
+tr:nth-child(even) td{background:#f8fafc}
+.hl{background:#fef9c3 !important;font-weight:bold}
+rect.blue{fill:#dbeafe;stroke:#2563eb;stroke-width:1.2}
+rect.green{fill:#dcfce7;stroke:#16a34a;stroke-width:1.2}
+rect.gray{fill:#e2e8f0;stroke:#64748b;stroke-width:1.2}
+rect.yel{fill:#fef3c7;stroke:#d97706;stroke-width:1.2}
+rect.red{fill:#fee2e2;stroke:#dc2626;stroke-width:1.2}
+rect.reg{fill:#f1f5f9;stroke:#475569;stroke-width:1.4}
+.w{stroke:#475569;stroke-width:1.4;fill:none}
+.wh{stroke:#dc2626;stroke-width:2;fill:none}
+.wg{stroke:#16a34a;stroke-width:2;fill:none}
+.wb{stroke:#2563eb;stroke-width:2;fill:none}
+.wo{stroke:#d97706;stroke-width:2;fill:none}
+text{font-family:inherit}
+.t{font-size:12px;fill:#1e293b}
+.ts{font-size:10.5px;fill:#64748b}
+.tb{font-size:12px;font-weight:bold;fill:#1e293b}
+.tr{font-size:11px;fill:#b91c1c}
+.tg{font-size:11px;fill:#166534}
+.foot{margin-top:36px;color:#64748b;font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<h1>Q19 展开 · syndrome_weight 加法树：它数的是什么、位宽怎么长、全零意味着什么<small>ldpc_syndrome.v 全文件 · 13 个 XOR 树之后的第二个组合网络</small></h1>
+
+<div class="sec">
+<h2>1 · syndrome_weight 的数学身份：s = Hx̂ 的汉明重</h2>
+<p class="m">syndrome_bits 是 13 维 GF(2) 向量 s（每行校验式是否被违反），syndrome_weight = |s|₁ = 违反的校验式<b>个数</b>。它是译码质量的一阶度量：0 = 全部 13 条校验式通过；数值越大，错得越多。</p>
+<pre>// ldpc_syndrome.v:30-42 —— 13 项求和
+syndrome_weight = ({12'd0, syndrome_bits[0]}
+                 + {12'd0, syndrome_bits[1]}
+                 + {12'd0, syndrome_bits[2]}
+                 + {12'd0, syndrome_bits[3]}
+                 /* … 共 13 项，逐项列出 */);</pre>
+<svg viewBox="0 0 680 150">
+<text class="ts" x="40" y="26">s = [1,0,0,1,0,0,0,0,1,0,0,0,0]（例：3 行校验失败）</text>
+<text class="tb" x="40" y="56">|s|₁ = 3  =  syndrome_weight</text>
+<rect class="green" x="40" y="72" width="180" height="30" rx="5"/><text class="t" x="60" y="92">weight = 0 → LED2 亮</text>
+<rect class="yel" x="240" y="72" width="220" height="30" rx="5"/><text class="ts" x="256" y="92">weight = k → UART 回包第 2 字节</text>
+<rect class="blue" x="480" y="72" width="170" height="30" rx="5"/><text class="ts" x="498" y="92">逐轮对比 → MATLAB 对齐</text>
+<text class="ts" x="40" y="130">board_top.v:228 —— tx_data &lt;= {4'd0, syndrome_weight}; 回传给上位机</text>
+</svg>
+<p class="a">电路要点：weight 是「纯组合 + 一拍稳定」的量——13 棵 XOR 树（3 级深）之后紧跟本篇的加法树（4 级深），总深度 7 级，50MHz 下一个时钟周期内绰绰有余。</p>
+</div>
+
+<div class="sec">
+<h2>2 · 为什么 4 bit 恰好：上界证明，不是拍的</h2>
+<p class="m">13 项 0/1 求和的上界 = 13 = 4'b1101。位宽公式：⌈log₂(13+1)⌉ = 4。3bit 上限 7 不够，5bit 浪费。这个「恰好」由码参数 LDPC_M=13 钉死——换一个行数就得重算。</p>
+<pre>// ldpc_params.vh:14
+localparam integer LDPC_M = 13;   // 校验式个数 = 加法树叶子数
+// 位宽推断：需要 w 使 2^w > 13 → w = 4，范围 [0,15]
+// 13 用满了 4bit 的 87.5%（15 格用 13 格），几乎是「正好」</pre>
+<svg viewBox="0 0 680 130">
+<line class="w" x1="80" y1="50" x2="600" y2="50"/>
+<line class="w" x1="80" y1="42" x2="80" y2="58"/><text class="ts" x="66" y="76">0</text>
+<line class="wh" x1="545" y1="42" x2="545" y2="58"/><text class="ts" x="528" y="76">13 ← 真实上界</text>
+<line class="w" x1="590" y1="42" x2="590" y2="58"/><text class="ts" x="576" y="76">15 ← 4bit 上限</text>
+<text class="ts" x="66" y="100">3bit 只到 7 ✗</text>
+<text class="tg" x="240" y="100">4bit：13 ≤ 15 ✓ 且只浪费 2 格</text>
+<text class="tb" x="400" y="100">通用公式：w = ⌈log₂(M+1)⌉</text>
+</svg>
+<p class="a">电路要点：参数化写法下位宽是「推导」出来的——若哪天 H 换成 17 行，4 会自动变 5。这种数学自觉能防住「多一位浪费/少一位溢出」两类隐性错误。</p>
+</div>
+
+<div class="sec">
+<h2>3 · 树的逐级拆解：13 片叶、12 个加法器、4 级深</h2>
+<p class="m">13 片叶的二叉树有 12 个内部节点（加法器）。平衡配对：L1 六对(1b+1b→2b)+1 个直通；L2 三对(2b+2b→3b)+2 个直通；L3 两对(3b+3b→4b、3b+2b→4b)；L4 一对(4b+4b→5b? 不——根节点只覆盖 13 片叶，上界 13，仍 4b)。关键规则：<b>每个节点的位宽 = ⌈log₂(它的叶子数+1)⌉</b>，不是「上级位宽+1」的盲目累加。</p>
+<pre>// 综合器看到的加法上下文（以其中一对为例）：
+// {12'd0, s0} + {12'd0, s1}  →  13bit 结果，但高 11 位恒 0
+// 常数传播砍掉恒零位 → 实际生成 2bit 加法器
+// 逐级下去：2+2→3、3+3→4…… 位宽由「子树叶数」决定，自动正确</pre>
+<svg viewBox="0 0 680 260">
+<g><circle cx="60" cy="40" r="11" fill="#e2e8f0" stroke="#64748b"/><circle cx="95" cy="40" r="11" fill="#e2e8f0" stroke="#64748b"/><circle cx="130" cy="40" r="11" fill="#e2e8f0" stroke="#64748b"/><circle cx="165" cy="40" r="11" fill="#e2e8f0" stroke="#64748b"/><circle cx="200" cy="40" r="11" fill="#e2e8f0" stroke="#64748b"/><circle cx="235" cy="40" r="11" fill="#e2e8f0" stroke="#64748b"/><circle cx="270" cy="40" r="11" fill="#e2e8f0" stroke="#64748b"/><circle cx="305" cy="40" r="11" fill="#e2e8f0" stroke="#64748b"/><circle cx="340" cy="40" r="11" fill="#e2e8f0" stroke="#64748b"/><circle cx="375" cy="40" r="11" fill="#e2e8f0" stroke="#64748b"/><circle cx="410" cy="40" r="11" fill="#e2e8f0" stroke="#64748b"/><circle cx="445" cy="40" r="11" fill="#e2e8f0" stroke="#64748b"/><circle cx="480" cy="40" r="11" fill="#e2e8f0" stroke="#64748b"/></g>
+<text class="ts" x="52" y="20">L0：13 个 syndrome bit</text>
+<g><circle cx="78" cy="90" r="13" fill="#dcfce7" stroke="#16a34a"/><circle cx="148" cy="90" r="13" fill="#dcfce7" stroke="#16a34a"/><circle cx="218" cy="90" r="13" fill="#dcfce7" stroke="#16a34a"/><circle cx="288" cy="90" r="13" fill="#dcfce7" stroke="#16a34a"/><circle cx="358" cy="90" r="13" fill="#dcfce7" stroke="#16a34a"/><circle cx="428" cy="90" r="13" fill="#dcfce7" stroke="#16a34a"/><circle cx="480" cy="90" r="0" fill="none"/><text class="ts" x="500" y="94">+1 直通</text></g>
+<text class="ts" x="40" y="122">L1：6×(1b+1b→2b)</text>
+<g><circle cx="113" cy="150" r="14" fill="#dbeafe" stroke="#2563eb"/><circle cx="253" cy="150" r="14" fill="#dbeafe" stroke="#2563eb"/><circle cx="393" cy="150" r="14" fill="#dbeafe" stroke="#2563eb"/></g>
+<text class="ts" x="40" y="182">L2：3×(2b+2b→3b)，(2b、1b) 直通</text>
+<g><circle cx="183" cy="208" r="15" fill="#fef3c7" stroke="#d97706"/><circle cx="373" cy="208" r="15" fill="#fef3c7" stroke="#d97706"/></g>
+<text class="ts" x="40" y="238">L3：2×(→4b)，L4：1×(4b+4b→4b) = syndrome_weight[3:0]</text>
+<text class="tg" x="480" y="212">12 个加法器</text>
+<text class="tg" x="480" y="230">4 级深</text>
+</svg>
+<p class="a">电路要点：直通节点是奇数叶数的「余数」沿各级下传——树上没有为它们生成任何逻辑，只是布线。12 = 13−1 个加法器是二叉树的不变量。</p>
+</div>
+
+<div class="sec">
+<h2>4 · `{12'd0, bit}` 零扩展：Verilog 位宽对齐语义下的「接 0」</h2>
+<p class="m">为什么代码要写 13bit 上下文的加法？Verilog 规则：加法结果位宽 = 操作数最大位宽。不零扩展，1bit 加 1bit 结果是 1bit——进位丢失，树就错了。零扩展是「借位宽」，不是「借逻辑」：常数 0 在综合时被折叠成断线。</p>
+<pre>// 若偷懒写 syndrome_bits[0] + syndrome_bits[1]：
+//   结果 1bit：1+1 = 0（进位被切掉）→ weight 永远算错
+// 正确写法的电路代价：
+//   {12'd0, s0} 的高 12 位全是常数 0 → 综合折叠 →
+//   实际每对加法就是 (w+1)bit 进位链，与手写位宽等效</pre>
+<svg viewBox="0 0 680 150">
+<rect class="gray" x="50" y="30" width="240" height="34" rx="5"/><text class="ts" x="66" y="52">13bit 加法上下文（代码视角）</text>
+<rect class="red" x="330" y="30" width="120" height="20" rx="4"/><text class="ts" x="344" y="45">11 位恒 0</text><rect class="blue" x="450" y="30" width="120" height="20" rx="4"/><text class="ts" x="480" y="45">真正干活的 2bit</text>
+<line class="wh" x1="330" y1="60" x2="330" y2="78"/><text class="tr" x="250" y="92">常数传播：0 位全砍（0 门）</text>
+<text class="tb" x="50" y="124">这条规则贯穿全设计：零扩展=接0、掩码与=接线、常数移位=重新排线</text>
+<text class="ts" x="50" y="144">—— 「写法里的位宽礼貌」和「电路里的真实成本」是两本账，综合器负责对账</text>
+</svg>
+<p class="a">电路要点：这是 RTL 风格问题里最典型的「语义必需、零成本」操作——不写会错，写了不贵。</p>
+</div>
+
+<div class="sec">
+<h2>5 · 资源账：12 个加法器到底多少个 LUT/CARRY4</h2>
+<p class="m">按子树叶数定宽：L1 6×2b、L2 3×3b、L3 2×4b、L4 1×4b → 位切片合计 6×2+3×3+2×4+1×4 = 33 片。7 系列每 CARRY4 吃 4bit ⇒ 约 9 列 CARRY4 + ~33 个 LUT6。对比「13 级链式累加」会省深度但不省总量——树形在深度和数量上同时接近最优。</p>
+<table>
+<tr><th>层级</th><th>加法器</th><th>位宽</th><th>位切片小计</th></tr>
+<tr><td>L1</td><td>6</td><td>2</td><td>12</td></tr>
+<tr><td>L2</td><td>3</td><td>3</td><td>9</td></tr>
+<tr><td>L3</td><td>2</td><td>4</td><td>8</td></tr>
+<tr><td>L4</td><td>1</td><td>4</td><td>4</td></tr>
+<tr class="hl"><td>合计</td><td>12</td><td>—</td><td>33 片 ≈ 9 CARRY4</td></tr>
+</table>
+<p class="a">电路要点：还有一个更激进的实现——7 系列 LUT 双输出（O5/O6）可让一个 LUT6 同时数 2 个输入位，13bit popcount 能压到 ~10 个 LUT。但 33 LUT 的规模下 Vivado 通常直接给进位链版，收益不足以手工干预。</p>
+</div>
+
+<div class="sec">
+<h2>6 · 边界澄清：weight == 0 ≠ 译码必对</h2>
+<p class="m">weight=0 只证明 x̂ 是<b>某个合法码字</b>（Hx̂=0），不证明它是发送的那个。若信道错误恰好把码字 A 推到码字 B（距离 ≥ d_min=7 才可能），syndrome 全零、错误不可检。bit37 案例之所以「可检测」，正是因为它落在合法码字之外（syndrome≠0）。</p>
+<pre>// ldpc_board_top.v:247 —— LED2 的判据语义
+assign led_n[1] = ~(result_valid && (syndrome_weight == 4'd0));
+// 含义：「输出是一个合法码字」⇒ 置信度信号，不是「译码正确」的证明
+// 证明正确性靠的是 Python 四证明（证明3：1 位错纠回率 93.1%/87.6%）</pre>
+<svg viewBox="0 0 680 160">
+<text class="tb" x="40" y="28">三种结局：</text>
+<rect class="green" x="40" y="44" width="200" height="34" rx="5"/><text class="ts" x="56" y="65">收敛到发送码字 → weight=0 ✓</text>
+<rect class="yel" x="260" y="44" width="220" height="34" rx="5"/><text class="ts" x="276" y="59">收敛到别的码字</text><text class="ts" x="276" y="73">→ weight=0 但错（需 ≥7 位错）</text>
+<rect class="red" x="500" y="44" width="160" height="34" rx="5"/><text class="ts" x="516" y="65">未收敛 → weight&gt;0</text>
+<text class="tb" x="40" y="116">Q4.1 下实测干净信道 100% 收敛、1 位错纠回 87.6% ⇒ 第二种结局在测试范围内 0 例</text>
+<text class="ts" x="40" y="142">bit37 失败帧全部 syndrome≠0 ⇒ 至少「能被发现」，这是检测底线而非纠错承诺</text>
+</svg>
+<p class="a">电路要点：weight 是 O(1) 成本的「体检表」，但它体检的是「合法性」不是「正确性」。把这两个词分开，是解读所有 LDPC 测试数据的前提。</p>
+</div>
+
+<div class="sec">
+<h2>7 · 收拢：三句话带走</h2>
+<svg viewBox="0 0 680 140">
+<text class="tb" x="40" y="32">① syndrome_weight = |Hx̂|₁ = 违反校验式个数；4bit 由 ⌈log₂(13+1)⌉ 推导，不是拍的</text>
+<text class="tb" x="40" y="68">② 13 叶 12 加法器 4 级深，33 个位切片 ≈ 9 列 CARRY4；零扩展写法必需、零成本</text>
+<text class="tb" x="40" y="104">③ weight=0 = 合法码字 ≠ 译码正确；正确性由位宽四证明承担，weight 只做体检</text>
+</svg>
+</div>
+
+<div class="foot">rtl_version4 · Q19 展开篇 · 2026-09-28 · 母篇 50问50答_数学到电路.html · 姊妹篇 Q12/Q13 展开 · 代码 ldpc_syndrome.v 全文件</div>
+</body>
+</html>

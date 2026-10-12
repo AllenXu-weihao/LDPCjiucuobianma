@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Q25+Q26展开 · 一个不能并行，一个不能异步：楼梯链与 β 坝</title>
+<style>
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#f6f4ef;color:#1e293b;max-width:960px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:23px;color:#0f4c81;border-bottom:3px solid #0f4c81;padding-bottom:10px}
+h1 small{display:block;font-size:13px;color:#64748b;font-weight:normal;margin-top:6px}
+h2{font-size:17px;color:#7c2d12;margin:32px 0 8px;background:#fef3c7;display:inline-block;padding:4px 14px;border-radius:6px}
+.sec{background:#fff;border:1px solid #e2ddd2;border-radius:10px;padding:18px 22px 14px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.m{color:#7c2d12;font-size:13.5px;margin:8px 0;background:#fff7ed;border-left:3px solid #fb923c;padding:8px 12px;border-radius:0 6px 6px 0}
+pre{background:#f1f5f9;border:1px solid #dbe2ea;border-radius:8px;padding:10px 14px;font:12px/1.55 Consolas,"Courier New",monospace;overflow-x:auto;margin:10px 0}
+pre b{color:#b91c1c}
+svg{width:100%;height:auto;background:#fffdf9;border:1px dashed #d8d2c4;border-radius:8px;margin-top:10px}
+.a{color:#334155;font-size:13.5px;border-left:3px solid #f59e0b;padding-left:10px;margin:10px 0 2px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin:10px 0}
+th{background:#0f4c81;color:#fff;padding:6px 10px;text-align:left}
+td{border:1px solid #dbe2ea;padding:5px 10px;background:#fff}
+tr:nth-child(even) td{background:#f8fafc}
+.hl{background:#fef9c3 !important;font-weight:bold}
+rect.blue{fill:#dbeafe;stroke:#2563eb;stroke-width:1.2}
+rect.green{fill:#dcfce7;stroke:#16a34a;stroke-width:1.2}
+rect.gray{fill:#e2e8f0;stroke:#64748b;stroke-width:1.2}
+rect.yel{fill:#fef3c7;stroke:#d97706;stroke-width:1.2}
+rect.red{fill:#fee2e2;stroke:#dc2626;stroke-width:1.2}
+rect.reg{fill:#f1f5f9;stroke:#475569;stroke-width:1.4}
+.w{stroke:#475569;stroke-width:1.4;fill:none}
+.wh{stroke:#dc2626;stroke-width:2;fill:none}
+.wg{stroke:#16a34a;stroke-width:2;fill:none}
+.wb{stroke:#2563eb;stroke-width:2;fill:none}
+.wo{stroke:#d97706;stroke-width:2;fill:none}
+text{font-family:inherit}
+.t{font-size:12px;fill:#1e293b}
+.ts{font-size:10.5px;fill:#64748b}
+.tb{font-size:12px;font-weight:bold;fill:#1e293b}
+.tr{font-size:11px;fill:#b91c1c}
+.tg{font-size:11px;fill:#166534}
+.foot{margin-top:36px;color:#64748b;font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<h1>Q25+Q26 展开 · 一个不能并行，一个不能异步<small>楼梯链（编码侧）与 β 坝（译码侧）——本 H 里两种「被数学锁死」的电路形态</small></h1>
+
+<div class="sec">
+<h2>1 · 先修正母篇：H_p 双对角推出的是「单回授」链</h2>
+<p class="m">从 H_p 逐行解方程：row0 = s0 ⊕ p0 = 0 → p0 = s0；row i（i≥1）= s_i ⊕ p_{i-1} ⊕ p_i = 0 → <b>p_i = s_i ⊕ p_{i-1}</b>。「双对角」说的是 H_p 里有两条斜线（主对角 p_i、次对角 p_{i-1}），不是两个反馈源。验证：p0 出现在 row0、row1（度2），p12 只在 row12（度1），总 1 数 1+12×2=25 ✓。</p>
+<pre>// 编码侧无 RTL（在 PC/MATLAB 完成）。若上 FPGA 等价于 12 级展开：
+p0  = s0;                    // 直通，0 门
+p1  = s1  ^ p0;
+p2  = s2  ^ p1;              // ← 每级只有 2 输入 XOR，单回授
+/* … p12 = s12 ^ p11; */
+// s_i = 该行 H_u 段的归约异或（13 棵 7/8 输入树，互相并行）</pre>
+<svg viewBox="0 0 680 210">
+<text class="tb" x="40" y="26">H_p 的两条斜线（13×13）：</text>
+<g stroke="#2563eb" stroke-width="3"><line x1="80" y1="60" x2="400" y2="180"/><line x1="80" y1="90" x2="370" y2="180" stroke="#16a34a"/></g>
+<circle cx="80" cy="60" r="5" fill="#dc2626"/><text class="tr" x="92" y="58">row0 只有 p0（楼梯起点，1 个 1）</text>
+<text class="ts" x="430" y="120">蓝 = 主对角 p_i</text><text class="tg" x="430" y="140">绿 = 次对角 p_{i-1}</text>
+<text class="tb" x="40" y="150">row i：s_i ⊕ p_{i-1} ⊕ p_i = 0 ⇒ p_i = s_i ⊕ p_{i-1}</text>
+<text class="tr" x="40" y="178">p12 只被 row12 触碰 ⇒ 度 1 = 楼梯末端（bit37 的来源）</text>
+<text class="ts" x="40" y="202">p0 的双重角色：row0 里是输出，row1 里是输入——校验位被自己参与的方程校验</text>
+</svg>
+<p class="a">电路要点：每级 1 个 2 输入 XOR，p0..p12 共 12 个 XOR2 串联（p0 直通）。母篇「p2 = s2^p0^p1」的双回授写法已修正——那会让 p_i 度数变成 3，与 1+12×2 的账矛盾。</p>
+</div>
+
+<div class="sec">
+<h2>2 · 楼梯的隐藏并行性：递推展开 = 前缀异或</h2>
+<p class="m">把递推展开：p_i = s_i ⊕ p_{i-1} = s_i ⊕ s_{i-1} ⊕ … ⊕ s_0。<b>楼梯就是前缀异或（prefix-XOR）</b>——而前缀运算是可结合的，存在 Kogge-Stone 型并行前缀网络，深度从 12 级压到 ⌈log₂13⌉ = 4 级（门数约 30~40 个，以面积换深度）。</p>
+<pre>// 串行版（12 级深，12 门）          // 并行前缀版（4 级深，KS 网络）
+p0  = s0;                          // 第1级：si⊕s(i-1) 相邻配对
+p1  = s1 ^ p0;                     // 第2级：跨 2 步配对
+p2  = s2 ^ p1;                     // 第3级：跨 4 步
+...                                // 第4级：跨 8 步
+p12 = s12 ^ p11;                   // p_i 全部同时出</pre>
+<svg viewBox="0 0 680 240">
+<text class="tb" x="40" y="26">串行链（现状/教科书形）</text>
+<circle cx="70" cy="60" r="14" fill="#dbeafe" stroke="#2563eb"/><circle cx="150" cy="60" r="14" fill="#dbeafe" stroke="#2563eb"/><circle cx="230" cy="60" r="14" fill="#dbeafe" stroke="#2563eb"/><circle cx="310" cy="60" r="14" fill="#dbeafe" stroke="#2563eb"/>
+<text class="ts" x="340" y="65">… 12 级</text>
+<line class="wh" x1="84" y1="60" x2="136" y2="60"/><line class="wh" x1="164" y1="60" x2="216" y2="60"/><line class="wh" x1="244" y1="60" x2="296" y2="60"/>
+<text class="tr" x="70" y="100">深度 12 · 门 12 · 关键路径 ≈ 12×(LUT+布线) ≈ 10~14ns</text>
+<text class="tb" x="40" y="140">Kogge-Stone 前缀树（数学等价）</text>
+<circle cx="80" cy="170" r="13" fill="#dcfce7" stroke="#16a34a"/><circle cx="180" cy="170" r="13" fill="#dcfce7" stroke="#16a34a"/><circle cx="280" cy="170" r="13" fill="#dcfce7" stroke="#16a34a"/><circle cx="380" cy="170" r="13" fill="#dcfce7" stroke="#16a34a"/>
+<circle cx="130" cy="210" r="13" fill="#dcfce7" stroke="#16a34a"/><circle cx="330" cy="210" r="13" fill="#dcfce7" stroke="#16a34a"/>
+<text class="tg" x="420" y="174">4 级 · ~36 门</text>
+<text class="ts" x="420" y="196">面积×3 换深度÷3</text>
+<text class="tr" x="420" y="214">n=13 时收益 12→4 级，</text>
+<text class="ts" x="420" y="230">但编码不在板上 ⇒ 不值得做</text>
+</svg>
+<p class="a">电路要点：「楼梯不能并行」的准确说法是<b>递推形式</b>不能并行，其数学等价形式（前缀异或）可以。这是算法-硬件转换的经典套路：换结合律形式换拓扑。n=13 时两者都在 1 拍内，所以设计上保持简单串行版。</p>
+</div>
+
+<div class="sec">
+<h2>3 · 为什么全 H 里只有它「真串行」——下三角的代数根源</h2>
+<p class="m">H_p 是下三角（双对角）矩阵，行列式 = 1，可逆且逆也是下三角 ⇒ 编码 = 前代（forward substitution），天然逐级依赖。其余 95−25=70 条 H_u 边没有这种三角结构，全是可并行的一拍组合逻辑。这就是 IRA 结构「编码 O(n)」的来源：一般 LDPC 编码要 O(n²)（稠密 G 矩阵）或 O(n√n)（近似下三角），楼梯用一条串行链换掉整片乘法。</p>
+<pre>// s_i 的计算（并行部分）：
+// s_i = ⊕{u ∈ row_i 的信息位} —— 13 棵 7/8 输入 XOR 树，3 级深
+// p 的计算（串行部分）：12 级链
+// 编码总关键路径 = 3 级(s 树) + 12 级(链) ≈ 15 级 XOR → 一拍轻松放下</pre>
+<svg viewBox="0 0 680 150">
+<rect class="green" x="40" y="30" width="280" height="40" rx="6"/><text class="tb" x="60" y="50">s0..s12：13 棵树全并行</text><text class="ts" x="60" y="66">70 个 H_u 边，互不依赖</text>
+<line class="wb" x1="320" y1="50" x2="380" y2="50"/>
+<rect class="red" x="380" y="30" width="260" height="40" rx="6"/><text class="tb" x="396" y="50">p0..p12：12 级串行链</text><text class="ts" x="396" y="66">唯一的数据依赖瓶颈</text>
+<text class="tb" x="40" y="110">代数解释：H_p 下三角 ⇒ 前代递推 ⇒ 依赖链 = 楼梯名字的线性代数出身</text>
+<text class="ts" x="40" y="136">IRA = Accumulate Repeat-Repeat 的 A：那个累加器就是这条链</text>
+</svg>
+<p class="a">电路要点：把「楼梯」两个字拆开——「梯」是 H_p 的双对角形状，「串行」是下三角前代的必然。二者是同一件事的图形与代数两面。</p>
+</div>
+
+<div class="sec">
+<h2>4 · Q25 收拢 + 为什么板上没有这个电路</h2>
+<svg viewBox="0 0 680 120">
+<text class="tb" x="40" y="30">① 递推是 p_i = s_i ⊕ p_{i-1}（单回授），母篇双回授写法已修正</text>
+<text class="tb" x="40" y="62">② 数学等价的前缀异或可并行到 4 级，但 n=13 且编码不在板上 ⇒ 保持串行版</text>
+<text class="tb" x="40" y="94">③ bit37=p12 度 1 = 楼梯末端不再向后回授；板上只有译码+syndrome，无编码电路</text>
+</svg>
+</div>
+
+<div class="sec">
+<h2>5 · Q26 的数学：Jacobi（flooding）对 Gauss-Seidel（layered）</h2>
+<p class="m">flooding = Jacobi 迭代：β^(t+1) 的<b>所有 95 个分量</b>只用 β^(t) 计算，迭代算子 T 每轮整体作用一次。layered = Gauss-Seidel：算第 c 行时就用刚更新的分量。G-S 通常收敛更快（谱半径更小），但它的更新顺序进入了数学定义——顺序不定则迭代算子本身不定。</p>
+<pre>// 硬件若想「边算边用」，等于让部分 β 走组合环直通：
+// β_new[i] = f(β_old[...], β_new[j&lt;i]) ← β_new[j] 还没打拍就要用
+// ⇒ 只能用组合路径回灌 ⇒ combinational loop，STA/XSim 直接报错
+// ldpc_decoder.v:131-136 —— WAIT_A2 的回写就是那道坝
+beta[i] <= ldpc_sat_mul2(ldpc_clip_msg(beta_raw[i] >>> 1));</pre>
+<svg viewBox="0 0 680 200">
+<text class="tb" x="40" y="26">Jacobi（本设计）：一个 ce 拍 = T 的一次完整作用</text>
+<rect class="reg" x="40" y="40" width="180" height="40" rx="6"/><text class="tb" x="86" y="66">beta[95] FF 坝</text>
+<rect class="green" x="280" y="40" width="170" height="40" rx="6"/><text class="ts" x="292" y="66">mvm+minsum 组合</text>
+<line class="wb" x1="220" y1="60" x2="280" y2="60"/><line class="wg" x1="450" y1="60" x2="500" y2="60"/><line class="wg" x1="500" y1="60" x2="500" y2="20"/><line class="wg" x1="500" y1="20" x2="130" y2="20"/><line class="wg" x1="130" y1="20" x2="130" y2="40"/>
+<text class="tg" x="300" y="14">回环必须穿过 FF（打拍）✓</text>
+<text class="tb" x="40" y="112">G-S（layered）：部分回环不打拍</text>
+<rect class="reg" x="40" y="130" width="180" height="40" rx="6"/><rect class="green" x="280" y="130" width="170" height="40" rx="6"/>
+<line class="wh" x1="450" y1="150" x2="500" y2="150"/><line class="wh" x1="500" y1="150" x2="500" y2="110"/><line class="wh" x1="500" y1="110" x2="130" y2="110"/><line class="wh" x1="130" y1="110" x2="130" y2="130"/>
+<text class="tr" x="470" y="106">红圈 = 组合环 ✗</text>
+<text class="ts" x="40" y="192">真 layered 需要行串行调度（13 拍/轮 × 更少轮数），FSM、金标、验证全部重做</text>
+</svg>
+<p class="a">电路要点：FF 坝不是「存储优化」而是<b>迭代语义的物理载体</b>——它把「T 的一次应用」和「一个时钟拍」锁死成一对一。拆掉坝，数学对象就从离散迭代变成了没人能证明收敛的异步电路。</p>
+</div>
+
+<div class="sec">
+<h2>6 · layered 在这块板上到底亏在哪（为什么暂不做）</h2>
+<p class="m">layered 的收益是轮数减半（收敛更快），代价是行串行：13 行不能并行更新（行 c 的更新要用行 c−1 刚写的 β），每轮至少 13 个调度步。本设计 13 行全并行一拍算完——flooding 的 4 拍/轮 vs layered 的 ≥13 步/轮×更少轮数，总拍数打平甚至更差，还丢掉逐位对齐的浮点金标。</p>
+<table>
+<tr><th>维度</th><th>flooding（现状）</th><th>layered</th></tr>
+<tr><td>每轮调度</td><td class="hl">4 个 ce 拍（13 行并行）</td><td>≥13 步（行串行）</td></tr>
+<tr><td>收敛轮数</td><td>6</td><td>~3（收益来源）</td></tr>
+<tr><td>总拍数估计</td><td class="hl">24 拍</td><td>≈39 步（本参数下不赚）</td></tr>
+<tr><td>金标</td><td class="hl">与 MATLAB 逐位对齐 ✓</td><td>全部重做</td></tr>
+<tr><td>动机</td><td>——</td><td class="hl">原本为省翻转功耗 → v4 ce 已消除</td></tr>
+</table>
+<p class="a">电路要点：layered 是「大码 + 高吞吐」场景的胜利（那里 13 行并行铺不起），对 38 位小码是纯亏。数学收敛优势被调度劣势吃掉的临界点，随行数/码参数变化——这单账要按参数算，不能照搬文献结论。</p>
+</div>
+
+<div class="sec">
+<h2>7 · 对偶收拢：两种「被数学锁死」</h2>
+<svg viewBox="0 0 680 210">
+<rect class="red" x="40" y="30" width="280" height="120" rx="8"/>
+<text class="tb" x="60" y="56">Q25 楼梯链（编码侧）</text>
+<text class="ts" x="56" y="80">约束类型：数据依赖（前代递推）</text>
+<text class="ts" x="56" y="100">想并：前缀异或可解（4 级）</text>
+<text class="ts" x="56" y="120">实际选择：串行 12 级（n 小不折腾）</text>
+<text class="ts" x="56" y="140">板上不存在：编码在 PC 端</text>
+<rect class="blue" x="360" y="30" width="280" height="120" rx="8"/>
+<text class="tb" x="380" y="56">Q26 β 坝（译码侧）</text>
+<text class="ts" x="376" y="80">约束类型：收敛语义（Jacobi 同步）</text>
+<text class="ts" x="376" y="100">想快：G-S 异步无证明、成环</text>
+<text class="ts" x="376" y="120">实际选择：整体打拍，4 拍/轮</text>
+<text class="ts" x="376" y="140">板上真实存在：beta[95] 那排 FF</text>
+<text class="tb" x="40" y="184">一个受限于「谁依赖谁」，一个受限于「谁证明谁」——FF 一进一出，正好相反</text>
+</svg>
+<p class="a">一句话：楼梯链是「数学要求的串行」，β 坝是「数学要求的等待」。前者可以被代数恒等变形（前缀和）松动但没必要，后者被调度语义锁死且松动即违规。看懂这一对，就看懂了「算法结构决定电路拓扑」的两条主路。</p>
+</div>
+
+<div class="foot">rtl_version4 · Q25+Q26 展开篇 · 2026-09-28 · 母篇 50问50答_数学到电路.html（Q25 公式已同步修正）· 姊妹篇 Q12/Q13/Q19 展开</div>
+</body>
+</html>

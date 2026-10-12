@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rtl_version4 RTL 图解 — (38,25) LDPC 解码器</title>
+<style>
+  :root{
+    --txt:#2c2c2a; --mut:#5f5e5a; --bd:#d3d1c7; --bg2:#f1efe8;
+    --blue:#185fa5; --blue-bg:#e6f1fb; --blue-tx:#0c447c;
+    --teal:#0f6e56; --teal-bg:#e1f5ee; --teal-tx:#085041;
+    --coral:#993c1d; --coral-bg:#faece7; --coral-tx:#712b13;
+    --amber:#854f0b; --amber-bg:#faeeda;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px 24px 80px;background:#fff;color:var(--txt);
+       font-family:"Segoe UI","Microsoft YaHei",-apple-system,sans-serif;
+       font-size:14px;line-height:1.7}
+  .wrap{max-width:1080px;margin:0 auto}
+  h1{font-size:22px;font-weight:600;margin:0 0 6px}
+  h2{font-size:17px;font-weight:600;margin:56px 0 4px;padding-top:18px;border-top:1px solid var(--bd)}
+  h2 .no{color:var(--blue);margin-right:8px;font-family:Consolas,monospace}
+  .meta{color:var(--mut);font-size:13px;margin-bottom:8px}
+  .lead{color:var(--mut);font-size:13.5px;margin:6px 0 14px;max-width:900px}
+  .fig{background:#fcfcfa;border:1px solid var(--bd);border-radius:12px;padding:18px 14px;margin:14px 0}
+  .fig svg{width:100%;height:auto;display:block}
+  .fig.narrow{max-width:760px;margin:14px auto}
+  .cap{font-size:12.5px;color:var(--mut);margin-top:10px;text-align:center}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
+  th,td{border:1px solid var(--bd);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--bg2);font-weight:600}
+  code{font-family:Consolas,"JetBrains Mono",monospace;font-size:12.5px;
+       background:var(--bg2);padding:1px 5px;border-radius:4px}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:10px;
+       background:var(--blue-bg);color:var(--blue);margin-right:6px}
+  .note{background:var(--amber-bg);border-left:3px solid var(--amber);
+        padding:10px 14px;border-radius:0 8px 8px 0;font-size:13px;margin:12px 0}
+  .nav{font-size:12.5px;color:var(--mut);margin:10px 0 0}
+  .nav a{color:var(--blue);text-decoration:none;margin-right:14px}
+  .nav a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>rtl_version4 · RTL 图解</h1>
+<div class="meta">
+  <span class="tag">版本 4</span><span class="tag">clock enable 替代 MMCM</span><span class="tag">Q4.1 / W=6</span><span class="tag">AX7035 · XC7A35T</span><br>
+  路径：<code>LDPC_digital/rtl_version4/</code>（11 个文件，1345 行） ·
+  配套逐块解读：<code>doc/RTL代码块解读.md</code> ·
+  整理日期：2026-09-28
+</div>
+<div class="nav">
+  <a href="#s1">① 全局架构</a><a href="#s2">② ce 分频</a><a href="#s3">③ FSM</a>
+  <a href="#s4">④ 数据通路</a><a href="#s5">⑤ 边表→电路</a><a href="#s6">⑥ Q4.1 位宽</a>
+  <a href="#s7">⑦ UART 帧</a><a href="#s8">⑧ 资源账</a>
+</div>
+
+<!-- ============ 1 全局架构 ============ -->
+<h2 id="s1"><span class="no">①</span>全局架构：一个顶层、两级嵌套、五个业务模块</h2>
+<p class="lead">v4 与 v3 最大的结构差异：<b>MMCM 被整个删掉</b>，全片只有一个 50 MHz 时钟域；
+解码核心靠 <code>ce</code>（clock enable）降速。数据从 UART 进来，8 字节回去。</p>
+
+<div class="fig">
+<svg viewBox="0 0 1000 480" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>rtl_version4 全局架构</title>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="#5f5e5a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+
+<text x="28" y="58" font-size="13" fill="#2c2c2a" font-family="Consolas,monospace">clk_50m</text>
+<path d="M108 54 H150" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a1)"/>
+<text x="28" y="118" font-size="13" fill="#2c2c2a" font-family="Consolas,monospace">rst_n</text>
+<path d="M108 114 H150" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a1)"/>
+<text x="28" y="178" font-size="13" fill="#2c2c2a" font-family="Consolas,monospace">key1_n</text>
+<path d="M108 174 H150" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a1)"/>
+<text x="28" y="238" font-size="13" fill="#2c2c2a" font-family="Consolas,monospace">uart_rxd</text>
+<path d="M108 234 H150" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a1)"/>
+
+<rect x="150" y="20" width="680" height="440" rx="20" fill="#f1efe8" stroke="#888780" stroke-width="0.5"/>
+<text x="490" y="45" text-anchor="middle" font-size="14" font-weight="600" fill="#444441">ldpc_board_top —— AX7035 顶层（单 50 MHz 时钟域，无 MMCM）</text>
+
+<rect x="170" y="68" width="150" height="50" rx="8" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.5"/>
+<text x="245" y="87" text-anchor="middle" font-size="13" font-weight="500" fill="#0c447c">POR 复位</text>
+<text x="245" y="105" text-anchor="middle" font-size="11.5" fill="#185fa5">计数 255 + 两级同步</text>
+
+<rect x="340" y="68" width="150" height="50" rx="8" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.5"/>
+<text x="415" y="87" text-anchor="middle" font-size="13" font-weight="500" fill="#0c447c">ce 分频器</text>
+<text x="415" y="105" text-anchor="middle" font-size="11.5" fill="#185fa5">每 CE_DIV 拍出 1 拍</text>
+
+<rect x="510" y="68" width="150" height="50" rx="8" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.5"/>
+<text x="585" y="87" text-anchor="middle" font-size="13" font-weight="500" fill="#0c447c">按键消抖</text>
+<text x="585" y="105" text-anchor="middle" font-size="11.5" fill="#185fa5">80 ms 计数 + 下降沿</text>
+
+<rect x="680" y="68" width="130" height="50" rx="8" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.5"/>
+<text x="745" y="87" text-anchor="middle" font-size="13" font-weight="500" fill="#0c447c">UART 434 分频</text>
+<text x="745" y="105" text-anchor="middle" font-size="11.5" fill="#185fa5">115200 8N1</text>
+
+<rect x="170" y="148" width="430" height="84" rx="8" fill="#faeeda" stroke="#854f0b" stroke-width="0.5"/>
+<text x="385" y="168" text-anchor="middle" font-size="13" font-weight="500" fill="#633806">收帧组包（76 字节 → lch_flat）</text>
+<text x="385" y="188" text-anchor="middle" font-size="11.5" fill="#854f0b">奇字节=高 8 位、偶字节=低 8 位；q88_to_q41 饱和换算</text>
+<text x="385" y="206" text-anchor="middle" font-size="11.5" fill="#854f0b">第 75 字节收完 → start_req=1（电平，FSM ready 才生效）</text>
+
+<rect x="620" y="148" width="190" height="84" rx="8" fill="#faeeda" stroke="#854f0b" stroke-width="0.5"/>
+<text x="715" y="168" text-anchor="middle" font-size="13" font-weight="500" fill="#633806">KEY1 演示帧</text>
+<text x="715" y="188" text-anchor="middle" font-size="11.5" fill="#854f0b">38 路 lch 全部 = +2.0</text>
+<text x="715" y="206" text-anchor="middle" font-size="11.5" fill="#854f0b">（Q4.1 stored = 4）</text>
+
+<rect x="170" y="258" width="640" height="184" rx="12" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.5"/>
+<text x="490" y="280" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0c447c">ldpc_fpga_top（u_core）—— ce 版核心，request/valid 握手</text>
+
+<rect x="190" y="298" width="270" height="126" rx="8" fill="#ffffff" stroke="#185fa5" stroke-width="0.5"/>
+<text x="325" y="318" text-anchor="middle" font-size="13" font-weight="500" fill="#0c447c">ldpc_decoder（u_dec）</text>
+<text x="325" y="338" text-anchor="middle" font-size="11.5" fill="#185fa5">6 状态 FSM，6 轮 flooding</text>
+<text x="325" y="356" text-anchor="middle" font-size="11.5" fill="#185fa5">内含 u_minsum（校验侧）+ u_syn</text>
+<text x="325" y="374" text-anchor="middle" font-size="11.5" fill="#185fa5">寄存器：beta[95] / lch[38] / post[38]</text>
+<text x="325" y="392" text-anchor="middle" font-size="11.5" fill="#185fa5">输出 hard_bits + syndrome</text>
+
+<rect x="520" y="298" width="270" height="126" rx="8" fill="#e1f5ee" stroke="#0f6e56" stroke-width="0.5"/>
+<text x="655" y="318" text-anchor="middle" font-size="13" font-weight="500" fill="#085041">ldpc_mvm（u_mvm）</text>
+<text x="655" y="338" text-anchor="middle" font-size="11.5" fill="#0f6e56">A2 / A5 两级稀疏加法（95 边）</text>
+<text x="655" y="356" text-anchor="middle" font-size="11.5" fill="#0f6e56">stage_a5=0 算 α，=1 算后验</text>
+<text x="655" y="374" text-anchor="middle" font-size="11.5" fill="#0f6e56">输入复制寄存器 x[0:132]（798 FF）</text>
+<text x="655" y="392" text-anchor="middle" font-size="11.5" fill="#0f6e56">逐项 sat_clip 到 ±31 / −32</text>
+
+<path d="M460 350 H520" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a1)"/>
+<text x="490" y="340" text-anchor="middle" font-size="11" fill="#5f5e5a">request_valid</text>
+<text x="490" y="366" text-anchor="middle" font-size="11" fill="#5f5e5a">mvm_input 133×6</text>
+<path d="M520 392 H460" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a1)"/>
+<text x="490" y="384" text-anchor="middle" font-size="11" fill="#5f5e5a">mvm_valid</text>
+<text x="490" y="408" text-anchor="middle" font-size="11" fill="#5f5e5a">mvm_data 95×6</text>
+
+<path d="M830 234 H880" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a1)"/>
+<text x="888" y="238" font-size="13" fill="#2c2c2a" font-family="Consolas,monospace">uart_txd</text>
+<path d="M830 300 H880" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a1)"/>
+<text x="888" y="304" font-size="13" fill="#2c2c2a" font-family="Consolas,monospace">led_n[3:0]</text>
+</svg>
+<div class="cap">图 1 · 板级顶层。黄色 = 数据组装，蓝色 = 控制与时钟，绿色 = 运算核心</div>
+</div>
+
+<!-- ============ 2 ce 分频 ============ -->
+<h2 id="s2"><span class="no">②</span>v4 的核心改动：用 clock enable 换掉 MMCM</h2>
+<p class="lead">MMCM 是模拟 PLL 块，v3 里为了给 12.5 MHz 的核心分频，烧掉了 0.095 W（占动态功耗 99%）。
+v4 改成纯数字的 <code>ce</code> 使能脉冲：寄存器时钟仍接 50 MHz，只是 <code>ce=0</code> 的拍不更新——
+不翻转就不耗动态功耗，这是 0.095 W → 0.019 W 的来源。</p>
+
+<div class="fig">
+<svg viewBox="0 0 1000 190" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>ce 分频时序</title>
+<text x="30" y="80" font-size="12.5" fill="#2c2c2a" font-family="Consolas,monospace">clk 50M</text>
+<path d="M120 96 V62 H230 V96 H340 V62 H450 V96 H560 V62 H670 V96 H780 V62 H890 V96 H1000"
+      fill="none" stroke="#2c2c2a" stroke-width="1.5"/>
+<text x="30" y="150" font-size="12.5" fill="#185fa5" font-family="Consolas,monospace">ce</text>
+<path d="M120 150 V136 H128 V150 H560 V136 H568 V150 H1000" fill="none" stroke="#185fa5" stroke-width="1.8"/>
+<text x="175" y="34" text-anchor="middle" font-size="11.5" fill="#5f5e5a">1 拍</text><text x="285" y="34" text-anchor="middle" font-size="11.5" fill="#5f5e5a">2</text>
+<text x="395" y="34" text-anchor="middle" font-size="11.5" fill="#5f5e5a">3</text><text x="505" y="34" text-anchor="middle" font-size="11.5" fill="#5f5e5a">4</text>
+<text x="615" y="34" text-anchor="middle" font-size="11.5" fill="#5f5e5a">5</text><text x="725" y="34" text-anchor="middle" font-size="11.5" fill="#5f5e5a">6</text>
+<text x="835" y="34" text-anchor="middle" font-size="11.5" fill="#5f5e5a">7</text><text x="945" y="34" text-anchor="middle" font-size="11.5" fill="#5f5e5a">8</text>
+<text x="124" y="128" font-size="11.5" fill="#185fa5">ce=1：核心这一拍更新</text>
+<text x="500" y="128" font-size="11.5" fill="#185fa5">下一个 ce（CE_DIV=4）</text>
+<text x="120" y="180" font-size="12.5" fill="#5f5e5a">核心节拍 = clk / CE_DIV：CE_DIV=4 → 12.5 MHz（烧板档）· 2 → 25 MHz · 1 → 50 MHz（探针）</text>
+</svg>
+<div class="cap">图 2 · ce 是 RTL 使能而非门控时钟：无毛刺、无 CDC、不多消耗 buffer，约 20 个 LUT</div>
+</div>
+
+<div class="note"><b>为什么这样省电：</b>动态功耗 ∝ 翻转率。ce=0 的 3/4 时间里核心寄存器完全不动，
+等于把 75% 的时钟树 + 数据通路翻转砍掉，却不需要任何模拟块。<code>CE_DIV</code> 通过 tcl 的 verilog define 注入，一次综合一个档位。</div>
+
+<!-- ============ 3 FSM ============ -->
+<h2 id="s3"><span class="no">③</span>解码器 FSM：6 个状态，4 个 ce 拍一轮迭代</h2>
+<p class="lead">一轮 flooding 迭代 = 发 A2 → 等 α → 发 A5 → 等后验，共 4 个 ce 拍。
+6 轮共 24 拍 + 启动。<b>v4 修复点：S_DONE 里直接接收下一帧</b>，不再绕回 S_IDLE，
+背靠背 UART 帧不再隔帧丢弃。</p>
+
+<div class="fig">
+<svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>解码器 FSM</title>
+<defs>
+<marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="#5f5e5a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+
+<rect x="40" y="90" width="120" height="56" rx="10" fill="#f1efe8" stroke="#5f5e5a" stroke-width="0.5"/>
+<text x="100" y="112" text-anchor="middle" font-size="13" font-weight="500" fill="#444441">S_IDLE</text>
+<text x="100" y="130" text-anchor="middle" font-size="11" fill="#5f5e5a">装载 lch，β 清零</text>
+
+<rect x="220" y="90" width="140" height="56" rx="10" fill="#e1f5ee" stroke="#0f6e56" stroke-width="0.5"/>
+<text x="290" y="112" text-anchor="middle" font-size="13" font-weight="500" fill="#085041">S_ISSUE_A2</text>
+<text x="290" y="130" text-anchor="middle" font-size="11" fill="#0f6e56">request_valid=1</text>
+
+<rect x="420" y="90" width="130" height="56" rx="10" fill="#e1f5ee" stroke="#0f6e56" stroke-width="0.5"/>
+<text x="485" y="112" text-anchor="middle" font-size="13" font-weight="500" fill="#085041">S_WAIT_A2</text>
+<text x="485" y="130" text-anchor="middle" font-size="11" fill="#0f6e56">α→minsum→写 β</text>
+
+<rect x="610" y="90" width="140" height="56" rx="10" fill="#e1f5ee" stroke="#0f6e56" stroke-width="0.5"/>
+<text x="680" y="112" text-anchor="middle" font-size="13" font-weight="500" fill="#085041">S_ISSUE_A5</text>
+<text x="680" y="130" text-anchor="middle" font-size="11" fill="#0f6e56">stage_a5=1</text>
+
+<rect x="810" y="90" width="130" height="56" rx="10" fill="#e1f5ee" stroke="#0f6e56" stroke-width="0.5"/>
+<text x="875" y="112" text-anchor="middle" font-size="13" font-weight="500" fill="#085041">S_WAIT_A5</text>
+<text x="875" y="130" text-anchor="middle" font-size="11" fill="#0f6e56">锁存 post / hard_bits</text>
+
+<path d="M160 118 H220" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a3)"/>
+<text x="190" y="108" text-anchor="middle" font-size="11" fill="#5f5e5a">start</text>
+<path d="M360 118 H420" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a3)"/>
+<path d="M550 118 H610" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a3)"/>
+<text x="580" y="108" text-anchor="middle" font-size="11" fill="#5f5e5a">mvm_valid</text>
+<path d="M750 118 H810" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a3)"/>
+
+<rect x="430" y="212" width="130" height="56" rx="10" fill="#faece7" stroke="#993c1d" stroke-width="0.5"/>
+<text x="495" y="234" text-anchor="middle" font-size="13" font-weight="500" fill="#712b13">S_DONE</text>
+<text x="495" y="252" text-anchor="middle" font-size="11" fill="#993c1d">result_valid=1</text>
+
+<path d="M820 146 V186 H500 V212" fill="none" stroke="#993c1d" stroke-width="1.5" marker-end="url(#a3)"/>
+<text x="665" y="180" text-anchor="middle" font-size="11.5" fill="#993c1d">it_q == max_it：输出并停</text>
+
+<path d="M870 146 V250 H290 V146" fill="none" stroke="#0f6e56" stroke-width="1.5" marker-end="url(#a3)"/>
+<text x="580" y="244" text-anchor="middle" font-size="11.5" fill="#0f6e56">it_q &lt; max_it：回到 A2，下一轮（4 ce 拍/轮 × 6 轮）</text>
+
+<path d="M430 240 H180 V146" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a3)" stroke-dasharray="5 4"/>
+<text x="300" y="228" text-anchor="middle" font-size="11.5" fill="#5f5e5a">start：直接装载下一帧（v3 此处绕回 S_IDLE，丢隔帧）</text>
+</svg>
+<div class="cap">图 3 · <code>ldpc_decoder.v</code> 状态机。实线绿 = 迭代回路，橙 = 收尾，灰虚线 = v4 新增的直通重启</div>
+</div>
+
+<!-- ============ 4 数据通路 ============ -->
+<h2 id="s4"><span class="no">④</span>数据通路：β 寄存器是唯一的迭代状态，α 不寄存</h2>
+<p class="lead">整个解码器只有 <code>beta[0:94]</code> 这一份"活"状态。
+A2 算出的 95 个 α 是<b>纯组合 wire</b>，直接灌进 Min-Sum——这条
+「A2 加法树 → 饱和 → 取绝对值 → 8 输入 min1/min2 树 → 符号 XOR → 条件取反」的链
+就是全设计的关键路径（50 MHz 探针下 26.25 ns），也是 v4 需要 ce 给足 2~4 拍的原因。</p>
+
+<div class="fig narrow">
+<svg viewBox="0 0 680 412" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>三级数据通路与迭代回路</title>
+<defs>
+<marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="#5f5e5a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<path d="M620 96 V68 H115 V96" fill="none" stroke="#185fa5" stroke-width="1.5" marker-end="url(#a4)"/>
+<text x="330" y="60" text-anchor="middle" font-size="12" fill="#185fa5">β 回写 → 一轮迭代 = 4 个 ce 拍</text>
+
+<rect x="40" y="96" width="150" height="56" rx="10" fill="#f1efe8" stroke="#5f5e5a" stroke-width="0.5"/>
+<text x="115" y="116" text-anchor="middle" font-size="14" font-weight="500" fill="#444441">beta[0:94]</text>
+<text x="115" y="135" text-anchor="middle" font-size="12" fill="#5f5e5a">95×6 FF 迭代状态</text>
+
+<path d="M190 124 H240" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a4)"/>
+<text x="215" y="114" text-anchor="middle" font-size="12" fill="#5f5e5a">β</text>
+
+<rect x="240" y="96" width="170" height="56" rx="10" fill="#e1f5ee" stroke="#0f6e56" stroke-width="0.5"/>
+<text x="325" y="116" text-anchor="middle" font-size="14" font-weight="500" fill="#085041">A2 · 变量侧 α</text>
+<text x="325" y="135" text-anchor="middle" font-size="12" fill="#0f6e56">95 条边 · 除自己求和</text>
+
+<path d="M410 124 H460" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a4)"/>
+<text x="435" y="114" text-anchor="middle" font-size="12" fill="#5f5e5a">α</text>
+
+<rect x="460" y="96" width="180" height="56" rx="10" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.5"/>
+<text x="550" y="116" text-anchor="middle" font-size="14" font-weight="500" fill="#0c447c">Min-Sum · 校验侧 β</text>
+<text x="550" y="135" text-anchor="middle" font-size="12" fill="#185fa5">13 行 · min1/min2 + 符号</text>
+
+<path d="M435 124 V220 H280 V240" fill="none" stroke="#0f6e56" stroke-width="1.5" marker-end="url(#a4)"/>
+<text x="445" y="190" font-size="12" fill="#0f6e56">α 95 条，纯组合不寄存</text>
+
+<rect x="200" y="240" width="160" height="56" rx="10" fill="#e1f5ee" stroke="#0f6e56" stroke-width="0.5"/>
+<text x="280" y="260" text-anchor="middle" font-size="14" font-weight="500" fill="#085041">A5 · 后验 post</text>
+<text x="280" y="279" text-anchor="middle" font-size="12" fill="#0f6e56">38 位 · 全加不除自己</text>
+
+<path d="M360 268 H420" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a4)"/>
+
+<rect x="420" y="240" width="160" height="56" rx="10" fill="#f1efe8" stroke="#5f5e5a" stroke-width="0.5"/>
+<text x="500" y="260" text-anchor="middle" font-size="14" font-weight="500" fill="#444441">post / hard_bits</text>
+<text x="500" y="279" text-anchor="middle" font-size="12" fill="#5f5e5a">38 位 · 判符号出码字</text>
+
+<path d="M80 340 V200 H280 V152" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a4)"/>
+<text x="88" y="192" font-size="12" fill="#5f5e5a">lch 参与每一次求和</text>
+<path d="M170 340 V322 H230 V296" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a4)"/>
+
+<rect x="40" y="340" width="160" height="52" rx="10" fill="#f1efe8" stroke="#5f5e5a" stroke-width="0.5"/>
+<text x="120" y="359" text-anchor="middle" font-size="14" font-weight="500" fill="#444441">lch[0:37]</text>
+<text x="120" y="378" text-anchor="middle" font-size="12" fill="#5f5e5a">信道 LLR（帧载入）</text>
+</svg>
+<div class="cap">图 4 · A2「除自己」/ A5「不除自己」，以 u0 为例：α0 = lch0+β1+β2，post0 = α0+α1+α2+lch0</div>
+</div>
+
+<!-- ============ 5 边表 → 电路 ============ -->
+<h2 id="s5"><span class="no">⑤</span>95 项边表为什么在电路里"不存在"</h2>
+<p class="lead"><code>ldpc_graph.vh</code> 的 <code>case</code> 函数输入是循环变量 <code>c</code>、<code>k</code>，
+都是 elaborate 期可枚举的常数——Vivado 直接把表<b>折叠成导线</b>。
+所以综合后没有 ROM、没有地址译码器，只有加法器和比较树。实测证据：RAMB 0、LUTRAM 0、DSP 0。</p>
+
+<div class="fig narrow">
+<svg viewBox="0 0 680 372" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>边表到电路的展开路径</title>
+<defs>
+<marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="#5f5e5a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect x="170" y="40" width="340" height="60" rx="10" fill="#f1efe8" stroke="#5f5e5a" stroke-width="0.5"/>
+<text x="340" y="62" text-anchor="middle" font-size="14" font-weight="500" fill="#444441">ldpc_graph.vh —— 95 项边表</text>
+<text x="340" y="82" text-anchor="middle" font-size="12" fill="#5f5e5a">H 13×38，H_u 70 + H_p 25 → 边号 0…94</text>
+
+<path d="M340 100 V126" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#a5)"/>
+<text x="352" y="115" font-size="12" fill="#5f5e5a">elaborate 期全部折叠成常数</text>
+<path d="M180 128 H500" fill="none" stroke="#5f5e5a" stroke-width="1.5"/>
+<path d="M180 128 V148" fill="none" stroke="#185fa5" stroke-width="1.5" marker-end="url(#a5)"/>
+<path d="M500 128 V148" fill="none" stroke="#0f6e56" stroke-width="1.5" marker-end="url(#a5)"/>
+<text x="188" y="145" font-size="12" fill="#185fa5">按行重 6/5 分组</text>
+<text x="492" y="145" text-anchor="end" font-size="12" fill="#0f6e56">按列重 3/2/1 展开</text>
+
+<rect x="40" y="152" width="280" height="84" rx="10" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.5"/>
+<text x="180" y="176" text-anchor="middle" font-size="14" font-weight="500" fill="#0c447c">校验视角：ldpc_chk_edge(c,k)</text>
+<text x="180" y="197" text-anchor="middle" font-size="12" fill="#185fa5">13 组 × 度 6/7/8</text>
+<text x="180" y="216" text-anchor="middle" font-size="12" fill="#185fa5">→ 13 个 CNU：符号 XOR + min1/min2</text>
+
+<rect x="360" y="152" width="280" height="84" rx="10" fill="#e1f5ee" stroke="#0f6e56" stroke-width="0.5"/>
+<text x="500" y="176" text-anchor="middle" font-size="14" font-weight="500" fill="#085041">变量视角：ldpc_mvm 95 行</text>
+<text x="500" y="197" text-anchor="middle" font-size="12" fill="#0f6e56">x[a] + x[b] + x[c] + …</text>
+<text x="500" y="216" text-anchor="middle" font-size="12" fill="#0f6e56">→ 249 个加法器 + 饱和</text>
+
+<path d="M180 236 V268" fill="none" stroke="#185fa5" stroke-width="1.5" marker-end="url(#a5)"/>
+<path d="M500 236 V268" fill="none" stroke="#0f6e56" stroke-width="1.5" marker-end="url(#a5)"/>
+
+<rect x="40" y="272" width="600" height="80" rx="12" fill="#faece7" stroke="#993c1d" stroke-width="0.5"/>
+<text x="340" y="296" text-anchor="middle" font-size="14" font-weight="500" fill="#712b13">综合后：表消失了，只剩接线</text>
+<text x="340" y="317" text-anchor="middle" font-size="12" fill="#993c1d">0 BRAM · 0 LUTRAM · 0 DSP · 5340 LUT / 1830 FF</text>
+<text x="340" y="336" text-anchor="middle" font-size="12" fill="#993c1d">没有 ROM、没有地址译码、没有读表 FSM，边号只留在 net 名字里</text>
+</svg>
+<div class="cap">图 5 · 边号切分规律：<b>0–69 = H_u 的 70 个 1，70–94 = H_p 的 25 个 1</b>，与边表编号完全对齐</div>
+</div>
+
+<div class="note"><b>为什么只能硬展开：</b>这份 H 是非结构化 IRA（列重 3/2/1、行重 6/5，无循环规律），
+边表在数学上压不动。若是 5G/WiFi 那种 QC-LDPC，边表可坍缩成「小基矩阵 ROM + 桶形移位器」，
+那时才会真正出现存储器。忆阻器 crossbar 版是同一张 0/1 图的物理实现——点导通/断开代替接线。</div>
+
+<!-- ============ 6 Q4.1 ============ -->
+<h2 id="s6"><span class="no">⑥</span>Q4.1 位宽与三道饱和防线</h2>
+<p class="lead">消息统一 6 bit 有符号 Q4.1（1 符号 + 4 整数 + 1 小数），粒度 0.5，满量程 +15.5 / −16。
+0.5 的边权（β&gt;&gt;&gt;1）正好落在小数位上，一个算术右移完成，不用乘法器——这就是选 Q4.1 的原因。</p>
+
+<div class="fig">
+<svg viewBox="0 0 1000 250" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Q4.1 位宽与饱和</title>
+<rect x="380" y="26" width="70" height="40" rx="6" fill="#faece7" stroke="#993c1d" stroke-width="0.5"/>
+<text x="415" y="50" text-anchor="middle" font-size="13" font-weight="500" fill="#712b13">符号 1</text>
+<rect x="450" y="26" width="280" height="40" rx="6" fill="#e6f1fb" stroke="#185fa5" stroke-width="0.5"/>
+<text x="590" y="50" text-anchor="middle" font-size="13" font-weight="500" fill="#0c447c">整数 4 位（Q4.1 的 4）</text>
+<rect x="730" y="26" width="70" height="40" rx="6" fill="#e1f5ee" stroke="#0f6e56" stroke-width="0.5"/>
+<text x="765" y="50" text-anchor="middle" font-size="13" font-weight="500" fill="#085041">小数 1</text>
+<text x="765" y="84" text-anchor="middle" font-size="11.5" fill="#0f6e56">粒度 0.5：0.5 边权 = β&gt;&gt;&gt;1</text>
+
+<line x1="100" y1="170" x2="900" y2="170" stroke="#888780" stroke-width="1"/>
+<g font-size="11.5" fill="#5f5e5a" text-anchor="middle" font-family="Consolas,monospace">
+<line x1="100" y1="164" x2="100" y2="176" stroke="#888780"/><text x="100" y="192">−32</text>
+<line x1="506" y1="164" x2="506" y2="176" stroke="#888780"/><text x="506" y="192">0</text>
+<line x1="899" y1="164" x2="899" y2="176" stroke="#888780"/><text x="899" y="192">+31</text>
+<line x1="537" y1="164" x2="537" y2="176" stroke="#0f6e56"/><text x="537" y="208" fill="#0f6e56">4（=+2.0，KEY1 演示值）</text>
+</g>
+<rect x="100" y="152" width="806" height="18" fill="#e1f5ee" opacity="0.55"/>
+<text x="500" y="234" text-anchor="middle" font-size="12.5" fill="#444441">stored 范围 −32…+31（real −16 … +15.5）。W_ACC=8：4 项求和最大 |124| &lt; 127，2 个保护位刚好兜住</text>
+</svg>
+<div class="cap">图 6 · 三道饱和防线：① q88_to_q41（入口）② ldpc_mvm 的 sat_clip（每次加法）③ ldpc_clip_msg / sat_mul2（β 回写）</div>
+</div>
+
+<!-- ============ 7 UART ============ -->
+<h2 id="s7"><span class="no">⑦</span>UART 链路：76 字节进、8 字节出</h2>
+<div class="fig">
+<svg viewBox="0 0 1000 240" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>UART 帧格式</title>
+<text x="30" y="40" font-size="13" font-weight="600" fill="#633806">上行（PC → 板）：76 字节</text>
+<g font-size="11" fill="#854f0b" text-anchor="middle">
+<rect x="30" y="52" width="120" height="36" rx="6" fill="#faeeda" stroke="#854f0b" stroke-width="0.5"/><text x="90" y="74">v0 低字节</text>
+<rect x="150" y="52" width="120" height="36" rx="6" fill="#faeeda" stroke="#854f0b" stroke-width="0.5"/><text x="210" y="74">v0 高字节</text>
+<rect x="270" y="52" width="120" height="36" rx="6" fill="#faeeda" stroke="#854f0b" stroke-width="0.5"/><text x="330" y="74">v1 低 / 高</text>
+<rect x="390" y="52" width="220" height="36" rx="6" fill="#f1efe8" stroke="#888780" stroke-width="0.5"/><text x="500" y="74">…… 38 个 int16 Q8.8 ……</text>
+<rect x="610" y="52" width="140" height="36" rx="6" fill="#faeeda" stroke="#854f0b" stroke-width="0.5"/><text x="680" y="74">v37 低 / 高</text>
+</g>
+<text x="30" y="118" font-size="11.5" fill="#5f5e5a">byte_i 偶 = 低字节、奇 = 高字节；拼成 16 位后 q88_to_q41 → 6 bit，写入 lch_flat[byte_i/2]</text>
+
+<text x="30" y="160" font-size="13" font-weight="600" fill="#712b13">下行（板 → PC）：8 字节</text>
+<g font-size="11" fill="#993c1d" text-anchor="middle">
+<rect x="30" y="172" width="110" height="36" rx="6" fill="#faece7" stroke="#993c1d" stroke-width="0.5"/><text x="85" y="194">0xA5 帧头</text>
+<rect x="140" y="172" width="130" height="36" rx="6" fill="#faece7" stroke="#993c1d" stroke-width="0.5"/><text x="205" y="194">syndrome_weight</text>
+<rect x="270" y="172" width="330" height="36" rx="6" fill="#faece7" stroke="#993c1d" stroke-width="0.5"/><text x="435" y="194">hard_bits[31:0]（4 字节，bit0 = v0）</text>
+<rect x="600" y="172" width="200" height="36" rx="6" fill="#faece7" stroke="#993c1d" stroke-width="0.5"/><text x="700" y="194">{00, hard_bits[37:32]}</text>
+<rect x="800" y="172" width="110" height="36" rx="6" fill="#faece7" stroke="#993c1d" stroke-width="0.5"/><text x="855" y="194">0x5A 帧尾</text>
+</g>
+<text x="30" y="228" font-size="11.5" fill="#5f5e5a">information_bits = hard_bits[24:0]：前 25 位是信息位 u，后 13 位是校验位 p（楼梯结构）</text>
+</svg>
+<div class="cap">图 7 · 帧格式与位序约定。LED（低有效）：LED1 done、LED2 syn==0、LED3 busy、LED4 uart-rx</div>
+</div>
+
+<!-- ============ 8 资源账 ============ -->
+<h2 id="s8"><span class="no">⑧</span>模块清单与硬件账</h2>
+<table>
+<tr><th>文件</th><th>行数</th><th>职责</th><th>关键点</th></tr>
+<tr><td><code>ldpc_board_top.v</code></td><td>251</td><td>板级顶层：复位 / ce / 按键 / UART 组帧</td><td>start 电平化；q88_to_q41</td></tr>
+<tr><td><code>ldpc_fpga_top.v</code></td><td>69</td><td>核心容器，纯连线</td><td>u_dec ⇄ u_mvm 握手</td></tr>
+<tr><td><code>ldpc_decoder.v</code></td><td>185</td><td>FSM + 迭代状态</td><td>β 是唯一迭代状态；S_DONE 直通重启</td></tr>
+<tr><td><code>ldpc_mvm.v</code></td><td>328</td><td>A2 / A5 稀疏加法</td><td>95 行展开式；154+95=249 个加法器</td></tr>
+<tr><td><code>ldpc_minsum.v</code></td><td>91</td><td>校验侧 Min-Sum</td><td>min1/min2 除自排除；零 LLR 当正</td></tr>
+<tr><td><code>ldpc_syndrome.v</code></td><td>45</td><td>13 个校验式奇偶 + 汉明重</td><td>v3.1 常数展开（XSim 位选 bug 修复）</td></tr>
+<tr><td><code>ldpc_uart_rx/tx.v</code></td><td>82/49</td><td>115200 8N1</td><td>434 分频，误差 +0.03%</td></tr>
+<tr><td><code>ldpc_params/graph/clip.vh</code></td><td>32/156/57</td><td>常数 / 边表 / 饱和函数</td><td>graph 无 include-guard（2018.3 惯例）</td></tr>
+</table>
+
+<table>
+<tr><th>账目</th><th>数值</th><th>来源</th></tr>
+<tr><td>LUT / FF</td><td>≈5340（26%）/ ≈1830</td><td>results_v4 综合报告（三档持平）</td></tr>
+<tr><td>BRAM / LUTRAM / DSP</td><td>0 / 0 / 0</td><td>边表被编译期折叠，无存储器</td></tr>
+<tr><td>加法器</td><td>249 个（A2 154 + A5 95）</td><td>逐行数 ldpc_mvm.v</td></tr>
+<tr><td>FF 大头</td><td>x[0:132] 复制寄存器 = 798</td><td>ldpc_mvm.v:22 模块边界税，可省（内联 mvm）</td></tr>
+<tr><td>关键路径</td><td>26.25 ns @ 50M 探针</td><td>A2 加法树 → Min-Sum 比较树（α 不寄存）</td></tr>
+<tr><td>Fmax</td><td>≥36 MHz 实锤，外推上界 ≈37.9</td><td>clk36 约束收敛 WNS +0.537 ns</td></tr>
+</table>
+
+<p class="lead" style="margin-top:20px">配套文件：<code>doc/RTL代码块解读.md</code>（逐文件逐代码块解读）·
+<code>../results_v4/v4_ce_fmax_report.md</code>（频率功耗）·
+<code>../results_v4/v4_bitwidth_verification_report.md</code>（位宽四证明）</p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>50问50答 · 数学问题到RTL电路 · rtl_version4</title>
+<style>
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#f6f4ef;color:#1e293b;max-width:940px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:24px;color:#0f4c81;border-bottom:3px solid #0f4c81;padding-bottom:10px}
+h1 small{display:block;font-size:13px;color:#64748b;font-weight:normal;margin-top:6px}
+h2{font-size:17px;color:#7c2d12;margin:34px 0 6px;background:#fef3c7;display:inline-block;padding:4px 14px;border-radius:6px}
+nav{background:#fff;border:1px solid #e2ddd2;border-radius:10px;padding:14px 20px;font-size:12.5px;line-height:1.9}
+nav a{color:#2563eb;text-decoration:none;margin-right:4px}
+.qa{background:#fff;border:1px solid #e2ddd2;border-radius:10px;padding:16px 22px 14px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.qa h3{font-size:15.5px;color:#0f4c81;margin:0 0 8px;padding-bottom:6px;border-bottom:1px dashed #d8d2c4}
+.m{color:#7c2d12;font-size:13px;margin:6px 0;background:#fff7ed;border-left:3px solid #fb923c;padding:6px 10px;border-radius:0 6px 6px 0}
+pre{background:#f1f5f9;border:1px solid #dbe2ea;border-radius:8px;padding:10px 14px;font:12px/1.5 Consolas,"Courier New",monospace;overflow-x:auto;margin:10px 0}
+pre b{color:#b91c1c}
+svg{width:100%;height:auto;background:#fffdf9;border:1px dashed #d8d2c4;border-radius:8px;margin-top:8px}
+.a{color:#334155;font-size:13px;border-left:3px solid #f59e0b;padding-left:10px;margin:10px 0 2px}
+rect.blue{fill:#dbeafe;stroke:#2563eb;stroke-width:1.2}
+rect.green{fill:#dcfce7;stroke:#16a34a;stroke-width:1.2}
+rect.gray{fill:#e2e8f0;stroke:#64748b;stroke-width:1.2}
+rect.yel{fill:#fef3c7;stroke:#d97706;stroke-width:1.2}
+rect.red{fill:#fee2e2;stroke:#dc2626;stroke-width:1.2}
+rect.reg{fill:#f1f5f9;stroke:#475569;stroke-width:1.4}
+.w{stroke:#475569;stroke-width:1.4;fill:none}
+.wh{stroke:#dc2626;stroke-width:2;fill:none}
+.wg{stroke:#16a34a;stroke-width:2;fill:none}
+.wb{stroke:#2563eb;stroke-width:2;fill:none}
+text{font-family:inherit}
+.t{font-size:12px;fill:#1e293b}
+.ts{font-size:10.5px;fill:#64748b}
+.tb{font-size:12px;font-weight:bold;fill:#1e293b}
+.tw{font-size:11px;fill:#fff}
+.tr{font-size:11px;fill:#b91c1c}
+.tg{font-size:11px;fill:#166534}
+.foot{margin-top:40px;color:#64748b;font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<h1>50问50答 · 数学问题是怎么落到 RTL 和电路上的<small>rtl_version4 全套模块 · 每问 = 数学 + 真实代码引用 + 电路示意图 · 代码均出自 LDPC_digital/rtl_version4/</small></h1>
+
+<nav>
+<b>目录</b><br>
+<b>一、数的表示（Q4.1 与饱和）</b> <a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#q5">Q5</a><a href="#q6">Q6</a><a href="#q7">Q7</a><a href="#q8">Q8</a><br>
+<b>二、加法与比较电路</b> <a href="#q9">Q9</a><a href="#q10">Q10</a><a href="#q11">Q11</a><a href="#q12">Q12</a><a href="#q13">Q13</a><a href="#q14">Q14</a><a href="#q15">Q15</a><a href="#q16">Q16</a><br>
+<b>三、GF(2) 与异或</b> <a href="#q17">Q17</a><a href="#q18">Q18</a><a href="#q19">Q19</a><a href="#q20">Q20</a><a href="#q21">Q21</a><a href="#q22">Q22</a><br>
+<b>四、图结构与数据流</b> <a href="#q23">Q23</a><a href="#q24">Q24</a><a href="#q25">Q25</a><a href="#q26">Q26</a><a href="#q27">Q27</a><br>
+<b>五、状态机、ce 与时序</b> <a href="#q28">Q28</a><a href="#q29">Q29</a><a href="#q30">Q30</a><a href="#q31">Q31</a><a href="#q32">Q32</a><a href="#q33">Q33</a><a href="#q34">Q34</a><br>
+<b>六、复位</b> <a href="#q35">Q35</a><a href="#q36">Q36</a><a href="#q37">Q37</a><br>
+<b>七、UART 与数据装配</b> <a href="#q38">Q38</a><a href="#q39">Q39</a><a href="#q40">Q40</a><a href="#q41">Q41</a><a href="#q42">Q42</a><a href="#q43">Q43</a><br>
+<b>八、按键与输出</b> <a href="#q44">Q44</a><a href="#q45">Q45</a><br>
+<b>九、资源与总线</b> <a href="#q46">Q46</a><a href="#q47">Q47</a><a href="#q48">Q48</a><a href="#q49">Q49</a><br>
+<b>十、验证</b> <a href="#q50">Q50</a>
+</nav>
+
+<h2>一、数的表示（Q4.1 与饱和）</h2>
+
+<section class="qa" id="q1">
+<h3>Q1 · 实数 LLR +2.0 是怎么变成 6 根导线上的「4」的？</h3>
+<p class="m">数学：Q4.1 定点 = 1 位符号 + 4 位整数 + 1 位小数，存储值 = round(real × 2)。+2.0 × 2 = 4 = 6'b000100。小数粒度 0.5 是「最低位权 2⁻¹=0.5」的直接结果。</p>
+<pre>// ldpc_board_top.v:77 —— 演示帧的 +2.0
+localparam signed [W-1:0] LLR_TWO = 6'sd4; // +2.0 in Q4.1
+// ldpc_params.vh:17-19
+localparam integer LDPC_W = 6;   // signed Q4.1 message
+localparam integer LDPC_W_ACC = 8; // message plus 2 guard bits
+localparam integer LDPC_F = 1;     // 小数位 1 位</pre>
+<svg viewBox="0 0 680 150">
+<rect class="red" x="60" y="30" width="70" height="36" rx="5"/><text class="t" x="78" y="53">bit5 符号</text>
+<rect class="blue" x="140" y="30" width="230" height="36" rx="5"/><text class="t" x="185" y="53">bit4…bit1 整数 4 位（权 1/2/4/8）</text>
+<rect class="green" x="380" y="30" width="80" height="36" rx="5"/><text class="t" x="393" y="53">bit0 小数</text>
+<text class="ts" x="472" y="53">权 0.5</text>
+<line class="w" x1="95" y1="66" x2="95" y2="92"/><line class="w" x1="255" y1="66" x2="255" y2="92"/><line class="w" x1="420" y1="66" x2="420" y2="92"/>
+<text class="t" x="70" y="108">s</text><text class="t" x="240" y="108">4 = 0100</text><text class="t" x="412" y="108">0</text>
+<text class="tb" x="60" y="136">real = stored × 0.5 ⇒ +2.0 → stored 4 → {s=0, 0100, 0}，一共 6 根线</text>
+</svg>
+<p class="a">电路要点：没有「定点」这个硬件实体——它只是给同一组 6 根线约定了每位权值。小数点位置纯靠加减法两边位数对齐来维持。</p>
+</section>
+
+<section class="qa" id="q2">
+<h3>Q2 · 两个 Q4.1 相加结果会「变宽」，为什么累加器是 8 bit、多出来的 2 位叫什么？</h3>
+<p class="m">数学：4 项求和最坏 |Σ| ≤ 4×15.5 = 62，超出 6bit 范围 [−32,31]，需要 2 位保护位（guard bits）：8bit 有符号范围 [−128,127] ⊇ [−62,62]。位宽账：W_ACC = W + 2。</p>
+<pre>// ldpc_mvm.v:21-27
+localparam integer ACC_W = W + 2;          // 6+2 = 8
+reg signed [ACC_W-1:0] acc;                 // 8bit 累加器
+localparam signed [ACC_W-1:0] SAT_MAX = 8'sd31;
+localparam signed [ACC_W-1:0] SAT_MIN = -8'sd32;</pre>
+<svg viewBox="0 0 680 150">
+<rect class="reg" x="80" y="28" width="50" height="30" rx="4"/><text class="t" x="88" y="48">符号 b5</text>
+<rect class="blue" x="130" y="28" width="170" height="30" rx="4"/><text class="t" x="168" y="48">原 6bit 消息</text>
+<line class="wb" x1="80" y1="58" x2="80" y2="88"/><line class="wb" x1="80" y1="88" x2="300" y2="88"/>
+<text class="ts" x="90" y="80">符号位复制 2 份（sign extension）</text>
+<rect class="reg" x="80" y="92" width="50" height="28" rx="4"/><rect class="reg" x="130" y="92" width="50" height="28" rx="4"/><rect class="blue" x="180" y="92" width="220" height="28" rx="4"/>
+<text class="t" x="200" y="111">8bit acc [7:0]，高 2 位 = guard</text>
+<text class="tb" x="420" y="60">4×15.5 = 62 → 7bit 不够？</text>
+<text class="ts" x="420" y="78">7bit 范围 [−64,63]，62 可以，但连续</text>
+<text class="ts" x="420" y="94">两轮累加会越界，所以统一给 2 位 guard</text>
+</svg>
+<p class="a">电路要点：符号扩展在电路上是 0 门成本——把符号线再引两根接到高位即可。加宽不花逻辑，只花 FF/LUT 输入。</p>
+</section>
+
+<section class="qa" id="q3">
+<h3>Q3 · sat_clip 的「钳到 +31/−32」在电路里长什么样？</h3>
+<p class="m">数学：clamp(v, −32, +31) = min(max(v, −32), 31)。硬件实现 = 两个 8bit 比较器 + 两级 2:1 选择器，从来不是 if 树。</p>
+<pre>// ldpc_mvm.v:28-38
+function signed [W-1:0] sat_clip;
+    input signed [ACC_W-1:0] v;
+    begin
+        if (v > SAT_MAX)      sat_clip = SAT_MAX[W-1:0];
+        else if (v < SAT_MIN) sat_clip = SAT_MIN[W-1:0];
+        else                  sat_clip = v[W-1:0];
+    end
+endfunction</pre>
+<svg viewBox="0 0 680 170">
+<text class="tb" x="40" y="30">v[7:0]（8bit 累加和）</text>
+<line class="w" x1="40" y1="40" x2="40" y2="60"/><line class="w" x1="40" y1="60" x2="120" y2="60"/><line class="w" x1="40" y1="60" x2="120" y2="110"/>
+<rect class="blue" x="120" y="44" width="120" height="32" rx="5"/><text class="t" x="140" y="65">比较器 v＞31 ?</text>
+<rect class="blue" x="120" y="96" width="120" height="32" rx="5"/><text class="t" x="140" y="117">比较器 v＜−32 ?</text>
+<rect class="yel" x="300" y="44" width="110" height="32" rx="5"/><text class="t" x="322" y="65">MUX 选 31</text>
+<rect class="yel" x="300" y="96" width="110" height="32" rx="5"/><text class="t" x="316" y="117">MUX 选 −32</text>
+<rect class="gray" x="300" y="140" width="110" height="24" rx="5"/><text class="t" x="322" y="157">否则直通 v[5:0]</text>
+<line class="wh" x1="240" y1="60" x2="300" y2="60"/><line class="wh" x1="240" y1="112" x2="300" y2="112"/>
+<line class="w" x1="410" y1="60" x2="470" y2="60"/><line class="w" x1="470" y1="60" x2="470" y2="88"/><line class="w" x1="410" y1="112" x2="470" y2="112"/><line class="w" x1="470" y1="112" x2="470" y2="96"/>
+<line class="w" x1="40" y1="152" x2="300" y2="152"/>
+<text class="tb" x="480" y="90">→ 6bit β 输出</text>
+</svg>
+<p class="a">电路要点：两个比较器都是 8bit 常数比较，综合进 LUT；「直通」是选择器第三路。整段函数 0 加法器、0 移位器。</p>
+</section>
+
+<section class="qa" id="q4">
+<h3>Q4 · 为什么饱和上限是 +31、下限却是 −32，不对称？</h3>
+<p class="m">数学：6bit 二补码可表示 [−2⁵, 2⁵−1] = [−32, +31]，负方向天生多一个数。+32 在 6bit 里根本写不出来，所以 CLIP_POS 只能是 31。</p>
+<pre>// ldpc_params.vh:22-23
+localparam signed [LDPC_W-1:0] LDPC_CLIP_POS = 6'sd31;
+localparam signed [LDPC_W-1:0] LDPC_CLIP_NEG = -6'sd32;</pre>
+<svg viewBox="0 0 680 120">
+<line class="w" x1="80" y1="60" x2="600" y2="60"/>
+<line class="wh" x1="80" y1="45" x2="180" y2="45"/><text class="tr" x="95" y="38">饱和区 −32…−16</text>
+<line class="w" x1="180" y1="52" x2="180" y2="68"/><text class="ts" x="168" y="86">−32</text>
+<line class="w" x1="340" y1="52" x2="340" y2="68"/><text class="ts" x="334" y="86">0</text>
+<line class="wh" x1="520" y1="45" x2="600" y2="45"/><text class="tr" x="520" y="38">饱和区 +16…+31</text>
+<line class="w" x1="580" y1="52" x2="580" y2="68"/><text class="ts" x="566" y="86">+31</text>
+<text class="ts" x="612" y="66">+32 ✗ 不存在</text>
+<text class="tb" x="150" y="112">6bit 补码数轴：负方向多一格 ⇒ 正向必须提前一步钳位</text>
+</svg>
+<p class="a">电路要点：补码的不对称性直接写进两个常数里，比较器用常数端点，不需要任何额外逻辑。</p>
+</section>
+
+<section class="qa" id="q5">
+<h3>Q5 · 注释说「截断会 wrap」，截断和饱和差在哪个数学性质上？</h3>
+<p class="m">数学：截断 = 直接砍高位 = 对 2⁶ 取模。和 31+1=32 会绕回 −32：溢出后符号翻转，LLR 正负颠倒对译码是灾难。饱和则把越界值钉在端点，误差有界。</p>
+<pre>// ldpc_mvm.v:4-5 头注释原文
+// Version 3: W=6, acc 8-bit (2 guard bits), output SATURATES to
+// +31/-32 instead of truncating. Truncation wraps when terms exceed W-bit.</pre>
+<svg viewBox="0 0 680 140">
+<text class="tb" x="60" y="32">真实和 32（超出 6bit）</text>
+<rect class="red" x="60" y="46" width="200" height="34" rx="5"/><text class="t" x="78" y="68">截断 v[5:0]: 100000 = −32 ✗ 翻号</text>
+<rect class="green" x="60" y="92" width="200" height="34" rx="5"/><text class="t" x="88" y="114">饱和: 钉在 +31 ✓ 误差 ≤ 1</text>
+<path class="wh" d="M 330 63 C 400 63 400 40 460 40 L 560 40" /><text class="ts" x="340" y="36">模 256 环：数值绕回，符号位被进位污染</text>
+<text class="tb" x="330" y="104">饱和 = 把「模环」剪开，钉上两个端点</text>
+</svg>
+<p class="a">电路要点：饱和比截断贵两个比较器，但换来误差有界——这正是证明2里「等效 dB 代价只有 0.093 dB」的前提：错也错得可控。</p>
+</section>
+
+<section class="qa" id="q6">
+<h3>Q6 · q88_to_q41 里的 `(v + 64) >>> 7` 是什么数学运算？为什么先判正负？</h3>
+<p class="m">数学：Q8.8→Q4.1 即除以 2⁷=128（小数位 8→1）。+64 再右移 7 位 = 四舍五入到最近的整数格（0.5×128=64 是进位阈值）。负数不能直接加 64（会向零舍入错误），所以先取绝对值、移位、再补负号。</p>
+<pre>// ldpc_clip.vh:42-47
+if (v >= 0)
+    q = ({v[15], v} + 17'sd64) >>> 7;
+else begin
+    mag = -{v[15], v};              // 先取绝对值
+    q = -((mag + 17'sd64) >>> 7);   // 移完再补负号
+end</pre>
+<svg viewBox="0 0 680 170">
+<text class="tb" x="40" y="28">v[15:0]（Q8.8，如 512 = +2.0）</text>
+<line class="w" x1="60" y1="38" x2="60" y2="56"/><line class="w" x1="60" y1="56" x2="150" y2="56"/><line class="w" x1="60" y1="56" x2="420" y2="56"/>
+<rect class="blue" x="150" y="40" width="110" height="30" rx="5"/><text class="t" x="168" y="60">v ≥ 0 ?</text>
+<rect class="yel" x="150" y="96" width="150" height="30" rx="5"/><text class="t" x="160" y="116">+64（0.5 格进位）</text>
+<rect class="yel" x="420" y="96" width="150" height="30" rx="5"/><text class="t" x="440" y="116">取负 −v，同加 64</text>
+<rect class="green" x="150" y="140" width="150" height="26" rx="5"/><text class="t" x="180" y="158">&gt;&gt;&gt; 7（移位器）</text>
+<rect class="green" x="420" y="140" width="150" height="26" rx="5"/><text class="t" x="450" y="158">&gt;&gt;&gt; 7 再补负号</text>
+<line class="wb" x1="225" y1="70" x2="225" y2="96"/><line class="wb" x1="495" y1="70" x2="495" y2="96"/>
+<line class="w" x1="225" y1="126" x2="225" y2="140"/><line class="w" x1="495" y1="126" x2="495" y2="140"/>
+<text class="ts" x="330" y="80">512+64=576 → 576/128=4（四舍五入）✓</text>
+</svg>
+<p class="a">电路要点：一个 17bit 加法器 + 一个桶形移位（此处是常数移位=重新接线）+ 一个条件取反。「round-half-up」的对称性靠正负两条支路维持。</p>
+</section>
+
+<section class="qa" id="q7">
+<h3>Q7 · `>>>` 和 `>>` 都是右移，电路上差在哪一根线？</h3>
+<p class="m">数学：算术右移 = 除以 2 向下取整（对负数是向 −∞），关键在空出的高位补「符号位的复制」；逻辑右移补 0，负数会被补成正数。LLR 有符号，必须用 &gt;&gt;&gt;。</p>
+<pre>// ldpc_decoder.v:79-83 —— β 喂给 MVM 前 ÷2（0.5 边权）
+if (DEPLOYED != 0)
+    mvm_input[i*W +: W] = beta[i] >>> 1;
+else
+    mvm_input[i*W +: W] = beta[i];</pre>
+<svg viewBox="0 0 680 150">
+<rect class="blue" x="70" y="26" width="60" height="30" rx="4"/><text class="t" x="82" y="46">b5…b0</text>
+<text class="tb" x="40" y="86">>>> 1</text>
+<rect class="red" x="130" y="72" width="50" height="30" rx="4"/><text class="t" x="140" y="92">b5 复制</text>
+<rect class="reg" x="180" y="72" width="50" height="30" rx="4"/><rect class="reg" x="230" y="72" width="50" height="30" rx="4"/><rect class="reg" x="280" y="72" width="50" height="30" rx="4"/><rect class="reg" x="330" y="72" width="50" height="30" rx="4"/><rect class="reg" x="380" y="72" width="50" height="30" rx="4"/><rect class="reg" x="430" y="72" width="50" height="30" rx="4"/>
+<text class="ts" x="186" y="92">b5</text><text class="ts" x="236" y="92">b5</text><text class="ts" x="286" y="92">b4</text><text class="ts" x="336" y="92">b3</text><text class="ts" x="386" y="92">b2</text><text class="ts" x="436" y="92">b1</text>
+<text class="ts" x="60" y="130">对比 >> 1：b5 那格补 0 → −2(111110) 会变成 +31(011111)，全错</text>
+<text class="tb" x="500" y="90">= v ÷ 2</text>
+</svg>
+<p class="a">电路要点：常数移位在综合后就是重新接线，0 逻辑。>>> 与 >> 的区别只是「最左边那根线接谁」。</p>
+</section>
+
+<section class="qa" id="q8">
+<h3>Q8 · 「0.5 边权重」在数据流里哪一段被除以 2？为什么只有前 95 路被除？</h3>
+<p class="m">数学：β 是校验→变量的外信息，按 MATLAB 模型 y = x × A_multivalue，边权 0.5 只作用在 95 条边上；lch（信道先验）是第 96–133 路，不缩放。</p>
+<pre>// ldpc_decoder.v:77-86
+always @(*) begin
+    for (i = 0; i < 95; i = i + 1) begin
+        if (DEPLOYED != 0)
+            mvm_input[i*W +: W] = beta[i] >>> 1;  // 95 条边：÷2
+        else
+            mvm_input[i*W +: W] = beta[i];
+    end
+    for (i = 0; i < 38; i = i + 1)
+        mvm_input[(95+i)*W +: W] = lch[i];        // 38 路先验：直通
+end</pre>
+<svg viewBox="0 0 680 160">
+<rect class="reg" x="60" y="30" width="120" height="60" rx="6"/><text class="t" x="86" y="56">beta[95]</text><text class="ts" x="80" y="74">校验外信息</text>
+<rect class="reg" x="60" y="110" width="120" height="30" rx="6"/><text class="t" x="92" y="130">lch[38] 先验</text>
+<rect class="green" x="260" y="30" width="90" height="34" rx="5"/><text class="t" x="276" y="52">&gt;&gt;&gt; 1</text>
+<line class="wb" x1="180" y1="60" x2="260" y2="47"/>
+<line class="w" x1="180" y1="125" x2="420" y2="125"/>
+<rect class="yel" x="420" y="40" width="180" height="100" rx="8"/><text class="t" x="440" y="80">mvm_input[133×6]</text>
+<text class="ts" x="440" y="100">边 0–94（已 ÷2）</text><text class="ts" x="440" y="120">边 95–132（原样）</text>
+<line class="wb" x1="350" y1="47" x2="420" y2="60"/>
+</svg>
+<p class="a">电路要点：÷2 是接线、直通也是接线——这条 always 块综合后没有任何逻辑，只是 798 根线的一次重新编排。</p>
+</section>
+
+<h2>二、加法与比较电路</h2>
+
+<section class="qa" id="q9">
+<h3>Q9 · 一句 `$signed(x[1]) + $signed(x[2]) + $signed(x[95])` 在 FPGA 上到底是什么电路？</h3>
+<p class="m">数学：8bit 二补码加法。FPGA 的加法器不是离散全加器拼的，而是 LUT（算 3bit 和）+ 专用进位链 CARRY4（算进位）串联。</p>
+<pre>// ldpc_mvm.v:58 —— A2 的第一条边（u0 的第 0 次出现）
+acc = $signed(x[1]) + $signed(x[2]) + $signed(x[95]);</pre>
+<svg viewBox="0 0 680 160">
+<rect class="blue" x="60" y="30" width="70" height="30" rx="5"/><text class="t" x="72" y="50">LUT: S0..S3</text>
+<rect class="blue" x="150" y="30" width="70" height="30" rx="5"/><text class="t" x="162" y="50">LUT: S4..S7</text>
+<rect class="yel" x="60" y="80" width="70" height="26" rx="5"/><text class="t" x="72" y="98">CARRY4</text>
+<rect class="yel" x="150" y="80" width="70" height="26" rx="5"/><text class="t" x="162" y="98">CARRY4</text>
+<line class="w" x1="95" y1="60" x2="95" y2="80"/><line class="w" x1="185" y1="60" x2="185" y2="80"/>
+<line class="w" x1="130" y1="93" x2="150" y2="93"/><text class="ts" x="120" y="118">进位 →</text>
+<text class="ts" x="240" y="45">LUT 真值表存「a+b+cin 的和位」</text>
+<text class="ts" x="240" y="98">CARRY4 硬连线算「进位位」，一列 8 级 = 8bit 加法器</text>
+<text class="tb" x="60" y="140">两个 3 数加法链成 4-2 压缩 → 前面还有一级 (x[1]+x[95]) 的 8bit 加法器</text>
+</svg>
+<p class="a">电路要点：报告里 249 个「加法器」= 249 列 CARRY4 进位链。加法在 7 系列上是快速专用资源，这也是全片 2134 条 CARRY4 的去向。</p>
+</section>
+
+<section class="qa" id="q10">
+<h3>Q10 · A2 的 154 个加法器是怎么从代码里一个一个数出来的？</h3>
+<p class="m">数学：变量节点度 d 的每条边输出「总和 − 自己」，即 d−1 次加法。账目：u0–u19 度 3 → 60 边 × 2 = 120；u20–u36 度 2 → 34 边 × 1 = 34；p12 度 1 → 0。合计 154。</p>
+<pre>// ldpc_mvm.v:58-63 —— u0 度 3：3 条边、每条 2 个加法
+acc = $signed(x[1]) + $signed(x[2]) + $signed(x[95]);  // 边0: 除 x[0]
+mvm_data[0*W +: W] = sat_clip(acc);
+acc = $signed(x[0]) + $signed(x[2]) + $signed(x[95]);  // 边1: 除 x[1]
+mvm_data[1*W +: W] = sat_clip(acc);
+acc = $signed(x[0]) + $signed(x[1]) + $signed(x[95]);  // 边2: 除 x[2]
+mvm_data[2*W +: W] = sat_clip(acc);</pre>
+<svg viewBox="0 0 680 170">
+<rect class="gray" x="50" y="34" width="80" height="30" rx="5"/><text class="t" x="60" y="54">x[0] u0</text>
+<rect class="gray" x="50" y="78" width="80" height="30" rx="5"/><text class="t" x="60" y="98">x[1]</text>
+<rect class="gray" x="50" y="122" width="80" height="30" rx="5"/><text class="t" x="60" y="142">x[2]</text>
+<rect class="gray" x="50" y="166" width="80" height="26" rx="5"/><text class="ts" x="66" y="184">x[95] β边0</text>
+<circle cx="220" cy="49" r="16" fill="#dcfce7" stroke="#16a34a"/><text class="t" x="213" y="53">＋</text>
+<circle cx="220" cy="135" r="16" fill="#dcfce7" stroke="#16a34a"/><text class="t" x="213" y="139">＋</text>
+<circle cx="220" cy="179" r="0" fill="none"/>
+<line class="wb" x1="130" y1="49" x2="204" y2="49"/><line class="wb" x1="130" y1="93" x2="204" y2="52"/>
+<line class="wb" x1="130" y1="93" x2="204" y2="132"/><line class="wb" x1="130" y1="137" x2="204" y2="138"/>
+<line class="w" x1="130" y1="49" x2="204" y2="178" stroke-dasharray="4 3"/><line class="w" x1="130" y1="179" x2="204" y2="60" stroke-dasharray="4 3"/>
+<text class="ts" x="248" y="46">α0 = x1+x2+x95（除 x0）</text>
+<text class="ts" x="248" y="140">α2 = x0+x1+x95（除 x2）</text>
+<text class="tb" x="330" y="52">度3 → 每边 2 个加法器 × 60 边 = 120</text>
+<text class="tb" x="330" y="78">度2 → 每边 1 个 × 34 = 34</text>
+<text class="tb" x="330" y="104">度1 → 0 个（直通）</text>
+<text class="tr" x="330" y="136">合计 154 个 8bit 加法器 = A2</text>
+</svg>
+<p class="a">电路要点：「除自己」这个数学约束直接决定了加法器个数——度数每降 1，少一棵子树。虚线表示被排除的那根线根本没接进这棵树。</p>
+</section>
+
+<section class="qa" id="q11">
+<h3>Q11 · p12 度数是 1，为什么它的「加法器」是零个？代码怎么写的？</h3>
+<p class="m">数学：d−1 = 0 次加法，外信息 = 空和 = 自己。楼梯末端只有一条边挂在校验式 12 上。</p>
+<pre>// ldpc_mvm.v:246-247 —— A2 侧
+acc = $signed(x[132]);
+mvm_data[94*W +: W] = sat_clip(acc);
+// ldpc_mvm.v:323-324 —— A5 侧（row12: p11+p12）
+acc = $signed(x[94]) + $signed(x[132]);
+mvm_data[37*W +: W] = sat_clip(acc);</pre>
+<svg viewBox="0 0 680 110">
+<rect class="gray" x="80" y="30" width="100" height="32" rx="5"/><text class="t" x="88" y="51">x[132] = p12</text>
+<line class="wg" x1="180" y1="46" x2="360" y2="46"/><text class="tg" x="220" y="38">0 门，纯导线</text>
+<rect class="reg" x="360" y="30" width="120" height="32" rx="5"/><text class="t" x="376" y="51">mvm_data[94]</text>
+<text class="tb" x="80" y="94">楼梯末端在电路上的样子 = 「少一个加法器」，和 6+5+5…/1+12×2 的账严格一致</text>
+</svg>
+<p class="a">电路要点：`acc = $signed(x[132])` 是一条赋值不是求和——综合后就是一根 wire。度数 1 的位是全图最便宜也最脆弱的位（bit37 问题来源）。</p>
+</section>
+
+<section class="qa" id="q12">
+<h3>Q12 · A5 为什么是 95 个加法器？和 A2 的「除自己」差在哪？</h3>
+<p class="m">数学：后验 Λ_i = λ_i + Σ β（不排除自己），每条边输出 = 变量节点全和。u0 的 3 条边输出同一个值，所以 A5 按「位」算而不是按「边」算：20 位 × 3 加 + 17 位 × 2 加 + 1 位 × 1 = 60+34+1 = 95。</p>
+<pre>// ldpc_mvm.v:249-250 —— A5 第一位（u0：3 条边 + 1 个先验 = 4 项）
+acc = $signed(x[0]) + $signed(x[1]) + $signed(x[2]) + $signed(x[95]);
+mvm_data[0*W +: W] = sat_clip(acc);</pre>
+<svg viewBox="0 0 680 150">
+<rect class="gray" x="50" y="26" width="90" height="26" rx="5"/><text class="t" x="60" y="44">x[0] α边0</text>
+<rect class="gray" x="50" y="60" width="90" height="26" rx="5"/><text class="t" x="60" y="78">x[1] α边1</text>
+<rect class="gray" x="50" y="94" width="90" height="26" rx="5"/><text class="t" x="60" y="112">x[2] α边2</text>
+<rect class="gray" x="50" y="128" width="90" height="26" rx="5"/><text class="t" x="60" y="146">x[95] λ先验</text>
+<circle cx="240" cy="84" r="20" fill="#dcfce7" stroke="#16a34a"/><text class="tb" x="231" y="89">＋</text>
+<line class="wb" x1="140" y1="39" x2="220" y2="76"/><line class="wb" x1="140" y1="73" x2="220" y2="82"/><line class="wb" x1="140" y1="107" x2="220" y2="88"/><line class="wb" x1="140" y1="141" x2="220" y2="94"/>
+<text class="ts" x="280" y="80">一个 4 输入树（2 级 8bit 加法器）</text>
+<text class="ts" x="280" y="100">3 条边共享同一个输出 → post[0]</text>
+<text class="tb" x="280" y="126">A2 按边算 154，A5 按位算 95</text>
+</svg>
+<p class="a">电路要点：A2 = 逐边排除自己（d−1 次加），A5 = 逐位不排除（d 次加但共享）。同一张图的转置两面。</p>
+</section>
+
+<section class="qa" id="q13">
+<h3>Q13 · 每行 8 个输入取最小值 min1，比较树有几级？</h3>
+<p class="m">数学：8 数取 min 需要 7 次两两比较，树形 = log₂8 = 3 级（4+2+1）。min-sum 的幅值更新只取决于 min1（和 min2）。</p>
+<pre>// ldpc_minsum.v:55-68 —— 软件式循环，elaborate 后就是比较树
+min_v = {1'b0, {W-1{1'b1}}};        // 初始 = +63（不可能的大数）
+second_v = {1'b0, {W-1{1'b1}}};
+for (k = 0; k < 8; k = k + 1) begin
+    if (k < deg) begin
+        abs_v = sat_abs(aval);
+        if (abs_v < min_v) begin
+            second_v = min_v;  min_v = abs_v;  min_pos = k;
+        end else if (abs_v < second_v) begin
+            second_v = abs_v;
+        end
+    end
+end</pre>
+<svg viewBox="0 0 680 180">
+<g><rect class="gray" x="50" y="30" width="50" height="24" rx="4"/><text class="t" x="62" y="46">|α0|</text>
+<rect class="gray" x="50" y="62" width="50" height="24" rx="4"/><text class="t" x="62" y="78">|α1|</text>
+<rect class="gray" x="50" y="94" width="50" height="24" rx="4"/><text class="t" x="62" y="110">|α2|</text>
+<rect class="gray" x="50" y="126" width="50" height="24" rx="4"/><text class="t" x="62" y="142">|α3|</text>
+<rect class="gray" x="50" y="158" width="50" height="18" rx="4"/><text class="ts" x="62" y="171">…4个</text></g>
+<circle cx="170" cy="46" r="14" fill="#dbeafe" stroke="#2563eb"/><text class="t" x="162" y="51">min</text>
+<circle cx="170" cy="110" r="14" fill="#dbeafe" stroke="#2563eb"/><text class="t" x="162" y="115">min</text>
+<circle cx="270" cy="78" r="14" fill="#dbeafe" stroke="#2563eb"/><text class="t" x="262" y="83">min</text>
+<circle cx="350" cy="78" r="16" fill="#fee2e2" stroke="#dc2626"/><text class="tb" x="337" y="83">min1</text>
+<line class="wb" x1="100" y1="42" x2="156" y2="44"/><line class="wb" x1="100" y1="74" x2="156" y2="48"/>
+<line class="wb" x1="100" y1="106" x2="156" y2="108"/><line class="wb" x1="100" y1="138" x2="156" y2="112"/>
+<line class="wb" x1="184" y1="46" x2="256" y2="76"/><line class="wb" x1="184" y1="110" x2="256" y2="80"/>
+<line class="wh" x1="284" y1="78" x2="334" y2="78"/>
+<text class="ts" x="380" y="60">3 级 × 13 行 = 39 级 6bit 比较器</text>
+<text class="ts" x="380" y="80">（min2 树并行再铺一套）</text>
+<text class="tb" x="380" y="106">6bit 比较器 = 1 个 LUT6/位</text>
+</svg>
+<p class="a">电路要点：初始值 +63 使「缺员」的行（deg&lt;8）天然不参与比较——k≥deg 的输入被循环条件挡在树外，树本身按满 8 输入铺。</p>
+</section>
+
+<section class="qa" id="q14">
+<h3>Q14 · min2（次小值）为什么必须「排除 argmin 那条边」？硬件怎么实现排除？</h3>
+<p class="m">数学：min-sum 更新 β_j = min_{j'≠j} |α_{j'}|。若用全 min1 给所有边，argmin 边拿到的是自己的值——消息「自己传给自己」破坏外信息原理。排除 = argmin 边用 second，其余用 min1。</p>
+<pre>// ldpc_minsum.v:75-85
+for (k = 0; k < 8; k = k + 1) begin
+    if (k < deg) begin
+        e = ldpc_chk_edge(c[3:0], k[2:0]);
+        selected = (k == min_pos) ? second_v : min_v;  // ← 排除只有这一句
+        if (total_sign ^ sgn) beta[e] = -selected;
+        else                  beta[e] =  selected;
+    end
+end</pre>
+<svg viewBox="0 0 680 160">
+<rect class="red" x="60" y="30" width="150" height="30" rx="5"/><text class="t" x="76" y="50">k == min_pos ?</text>
+<rect class="yel" x="60" y="80" width="150" height="30" rx="5"/><text class="t" x="86" y="100">second_v（次小）</text>
+<rect class="green" x="60" y="120" width="150" height="26" rx="5"/><text class="t" x="100" y="138">min_v（最小）</text>
+<rect class="reg" x="300" y="70" width="120" height="34" rx="6"/><text class="t" x="316" y="92">2:1 MUX ×95</text>
+<line class="wh" x1="210" y1="45" x2="300" y2="82"/><text class="ts" x="220" y="40">是 → 选 second</text>
+<line class="wb" x1="210" y1="95" x2="300" y2="88"/><line class="wg" x1="210" y1="133" x2="300" y2="92"/>
+<text class="ts" x="440" y="66">min_pos 是 7bit 常数比较（k 是展开期常数）</text>
+<text class="ts" x="440" y="86">95 条边每条一个 MUX</text>
+<text class="tb" x="440" y="110">「排除自己」的全部硬件成本 = 一个选择端</text>
+</svg>
+<p class="a">电路要点：数学上的「对每条边重新求 min(去掉自己)」被恒等式 min(去自己) = (自己==argmin ? second : min1) 一步坍缩——否则要铺 95 棵树。</p>
+</section>
+
+<section class="qa" id="q15">
+<h3>Q15 · `-selected`（按符号取反）在电路上怎么实现？</h3>
+<p class="m">数学：二补码取负 = 按位取反 +1。条件取负 = 逐位 XOR 符号位 + MUX 选择进位 0/1：`(sgn? ~v+1 : v)`。</p>
+<pre>// ldpc_minsum.v:80-85
+selected = (k == min_pos) ? second_v : min_v;
+// exclude-self sign = total_sign XOR self sign
+if (total_sign ^ sgn)
+    beta[e] = -selected;
+else
+    beta[e] =  selected;</pre>
+<svg viewBox="0 0 680 150">
+<text class="tb" x="60" y="30">selected[5:0]</text>
+<circle cx="120" cy="60" r="14" fill="#dbeafe" stroke="#2563eb"/><text class="t" x="110" y="65">⊕</text>
+<circle cx="120" cy="100" r="14" fill="#dbeafe" stroke="#2563eb"/><text class="t" x="110" y="105">⊕</text>
+<line class="w" x1="90" y1="36" x2="90" y2="120"/><line class="wb" x1="106" y1="40" x2="110" y2="52"/><line class="wb" x1="106" y1="40" x2="110" y2="92"/>
+<text class="ts" x="30" y="40">sign</text>
+<rect class="yel" x="170" y="55" width="110" height="50" rx="6"/><text class="t" x="186" y="76">条件取反块</text>
+<text class="ts" x="182" y="94">+1 进位 = sign</text>
+<rect class="reg" x="330" y="55" width="130" height="50" rx="6"/><text class="t" x="352" y="85">beta[e]</text>
+<line class="wb" x1="134" y1="60" x2="170" y2="70"/><line class="wb" x1="134" y1="100" x2="170" y2="86"/><line class="w" x1="280" y1="80" x2="330" y2="80"/>
+<text class="ts" x="480" y="70">sign=0 → 原样（⊕0 透传，进位0）</text>
+<text class="ts" x="480" y="90">sign=1 → ~v+1（⊕1 取反，进位1）</text>
+<text class="tb" x="480" y="114">6 个 XOR + 1 个进位链</text>
+</svg>
+<p class="a">电路要点：MUX 版取反会多一级选择器延迟；「XOR + 进位复用」版把取负折叠进加法器进位输入，是标准优化。Vivado 通常自动选后者。</p>
+</section>
+
+<section class="qa" id="q16">
+<h3>Q16 · sat_abs 里那个「−32 → +31」特判为什么必须存在？</h3>
+<p class="m">数学：|−32| = +32 在 6bit 里写不下（上限 +31）。若不特判，−32 取负又绕回 −32，负 LLR 冒充正 LLR——符号系统整体失真。</p>
+<pre>// ldpc_minsum.v:36-46
+function signed [W-1:0] sat_abs;
+    input signed [W-1:0] v;
+    begin
+        if (v == {1'b1, {W-1{1'b0}}})   // v == -32 (100000)
+            sat_abs = {1'b0, {W-1{1'b1}}}; // 特判 → +31 (011111)
+        else if (v[W-1])
+            sat_abs = -v;
+        else
+            sat_abs = v;
+    end
+endfunction</pre>
+<svg viewBox="0 0 680 130">
+<text class="tb" x="60" y="30">v = 100000（−32）</text>
+<line class="wh" x1="70" y1="44" x2="70" y2="66"/><text class="tr" x="90" y="58">不特判：−v = 100000 = −32 ✗（负号丢失）</text>
+<line class="wg" x1="70" y1="66" x2="330" y2="66"/><text class="tg" x="350" y="70">特判：强行改写为 011111 = +31 ✓</text>
+<text class="ts" x="60" y="102">检测「100000」只看 6 根线是否等于常数 → 1 个 LUT6；改写 = 一个 MUX</text>
+</svg>
+<p class="a">电路要点：特判条件是常数相等比较（6 输入 LUT 一次命中），成本极低。这是补码不对称性（Q4）在 abs 上的第二次现身。</p>
+</section>
+
+<h2>三、GF(2) 与异或</h2>
+
+<section class="qa" id="q17">
+<h3>Q17 · 每行「负号个数的奇偶」这条 XOR 链，门的个数怎么精确数？</h3>
+<p class="m">数学：外信息符号 = (全行符号积) ÷ (自己符号) = total_sign ⊕ sgn（GF(2) 里除法=异或）。每行累积链 deg−1 个 XOR（首项 sgn⊕0=sgn 被综合器折叠），输出端每条边再 1 个 XOR。</p>
+<pre>// ldpc_minsum.v:54-63 —— 累积链
+total_sign = 1'b0;                    // 初始 +（GF(2) 的 0）
+for (k = 0; k < 8; k = k + 1) begin
+    if (k < deg) begin
+        sgn = aval[W-1];              // 1 = 负
+        total_sign = total_sign ^ sgn;
+    ...
+// ldpc_minsum.v:82 —— 输出端
+if (total_sign ^ sgn) beta[e] = -selected;</pre>
+<svg viewBox="0 0 680 160">
+<circle cx="70" cy="40" r="13" fill="#dbeafe" stroke="#2563eb"/><text class="t" x="61" y="45">⊕</text>
+<circle cx="120" cy="40" r="13" fill="#dbeafe" stroke="#2563eb"/><text class="t" x="111" y="45">⊕</text>
+<circle cx="170" cy="40" r="13" fill="#dbeafe" stroke="#2563eb"/><text class="t" x="161" y="45">⊕</text>
+<text class="ts" x="200" y="45">…累积链 deg−1 个</text>
+<text class="ts" x="60" y="20">sgn0（首项直连，0 门）</text>
+<text class="tb" x="60" y="80">账目：累积 95−13 = 82 个 XOR2</text>
+<text class="tb" x="60" y="100">输出端 total^sgn：95 个 XOR2</text>
+<text class="tr" x="60" y="124">合计 177 个 2 输入 XOR（符号系统全部）</text>
+<text class="ts" x="400" y="90">注：若不折叠首项，则为 95+95=190，</text>
+<text class="ts" x="400" y="108">综合器会把 total=0⊕sgn 优化成直连</text>
+</svg>
+<p class="a">电路要点：GF(2) 的乘法=AND、加法=XOR，而符号积只用到 XOR——所以符号支路是全设计最便宜的电路之一，却承载了纠错的全部方向信息。</p>
+</section>
+
+<section class="qa" id="q18">
+<h3>Q18 · `hard_bits & ldpc_h_row(c)` 的 38 个 AND 门去哪了？</h3>
+<p class="m">数学：掩码是 elaboration 期常数。x∧0=0（断线）、x∧1=x（直通）——AND 恒等律让「掩码相与」坍缩为「按掩码选线」。38 位掩码不是一层逻辑，是一张接线图。</p>
+<pre>// ldpc_syndrome.v:17
+syndrome_bits[0] = ^(hard_bits & ldpc_h_row(4'd0));
+// ldpc_h_row(0) 的 1 位 = bit{25,22,15,12,11,8,2}
+// ⓪ 38 个 AND → ⓵ 综合折叠 → ⓶ 7 根直连线</pre>
+<svg viewBox="0 0 680 170">
+<text class="tb" x="40" y="26">综合前（RTL 文本视角）</text>
+<g><rect class="gray" x="40" y="40" width="34" height="22" rx="4"/><rect class="gray" x="78" y="40" width="34" height="22" rx="4"/><rect class="gray" x="116" y="40" width="34" height="22" rx="4"/><rect class="gray" x="154" y="40" width="34" height="22" rx="4"/><rect class="gray" x="192" y="40" width="34" height="22" rx="4"/><rect class="gray" x="230" y="40" width="34" height="22" rx="4"/><rect class="gray" x="268" y="40" width="34" height="22" rx="4"/></g>
+<text class="ts" x="40" y="80">38 个 AND 门（示意 7 个）…</text>
+<text class="tb" x="360" y="26">综合后（网表视角）</text>
+<line class="wg" x1="380" y1="50" x2="380" y2="66"/><line class="wg" x1="410" y1="50" x2="410" y2="66"/><line class="wg" x1="440" y1="50" x2="440" y2="66"/><line class="wg" x1="470" y1="50" x2="470" y2="66"/><line class="wg" x1="500" y1="50" x2="500" y2="66"/><line class="wg" x1="530" y1="50" x2="530" y2="66"/><line class="wg" x1="560" y1="50" x2="560" y2="66"/>
+<text class="ts" x="368" y="42">bit25</text><text class="ts" x="398" y="42">bit22</text><text class="ts" x="428" y="42">bit15</text><text class="ts" x="458" y="42">bit12</text><text class="ts" x="488" y="42">bit11</text><text class="ts" x="518" y="42">bit8</text><text class="ts" x="548" y="42">bit2</text>
+<text class="ts" x="360" y="84">7 根线，0 个门</text>
+<line class="wh" x1="300" y1="60" x2="356" y2="60"/><text class="ts" x="300" y="52">常数传播</text>
+<text class="tb" x="40" y="120">AND 恒等律：x∧0=0(删) / x∧1=x(留) —— 掩码只决定「接哪根」</text>
+<text class="tb" x="40" y="142">其余 31 位在这行校验式的电路里根本不存在</text>
+</svg>
+<p class="a">电路要点：这是本设计「边表进不了电路」的第一块拼图——所有与常数 0/1 的运算都在前端被消化成拓扑，不留下逻辑。</p>
+</section>
+
+<section class="qa" id="q19">
+<h3>Q19 · syndrome_weight 是 13 个 bit 加起来的，加法树长什么样？为什么 4 bit 够？</h3>
+<p class="m">数学：13 项求和上界 13 = 4'b1101，4bit 范围 [0,15] 恰好覆盖。树形：13 个 1bit → 6 个 2bit 加 + 1 直通 → 3 个 3bit + 1 直通 → 2 个 4bit → 1。级数 ⌈log₂13⌉ = 4。</p>
+<pre>// ldpc_syndrome.v:30-42（截选）
+syndrome_weight = ({12'd0, syndrome_bits[0]}
+                 + {12'd0, syndrome_bits[1]}
+                 + {12'd0, syndrome_bits[2]}
+                 + {12'd0, syndrome_bits[3]}  /* …共 13 项 */);</pre>
+<svg viewBox="0 0 680 150">
+<circle cx="60" cy="40" r="10" fill="#e2e8f0" stroke="#64748b"/><circle cx="90" cy="40" r="10" fill="#e2e8f0" stroke="#64748b"/><circle cx="120" cy="40" r="10" fill="#e2e8f0" stroke="#64748b"/><circle cx="150" cy="40" r="10" fill="#e2e8f0" stroke="#64748b"/><circle cx="180" cy="40" r="10" fill="#e2e8f0" stroke="#64748b"/><circle cx="210" cy="40" r="10" fill="#e2e8f0" stroke="#64748b"/><circle cx="240" cy="40" r="10" fill="#e2e8f0" stroke="#64748b"/><circle cx="270" cy="40" r="10" fill="#e2e8f0" stroke="#64748b"/><circle cx="300" cy="40" r="10" fill="#e2e8f0" stroke="#64748b"/><circle cx="330" cy="40" r="10" fill="#e2e8f0" stroke="#64748b"/><circle cx="360" cy="40" r="10" fill="#e2e8f0" stroke="#64748b"/><circle cx="390" cy="40" r="10" fill="#e2e8f0" stroke="#64748b"/><circle cx="420" cy="40" r="10" fill="#e2e8f0" stroke="#64748b"/>
+<circle cx="90" cy="80" r="13" fill="#dcfce7" stroke="#16a34a"/><circle cx="165" cy="80" r="13" fill="#dcfce7" stroke="#16a34a"/><circle cx="240" cy="80" r="13" fill="#dcfce7" stroke="#16a34a"/><circle cx="315" cy="80" r="13" fill="#dcfce7" stroke="#16a34a"/><circle cx="390" cy="80" r="13" fill="#dcfce7" stroke="#16a34a"/><circle cx="465" cy="80" r="13" fill="#dcfce7" stroke="#16a34a"/>
+<circle cx="140" cy="112" r="14" fill="#dbeafe" stroke="#2563eb"/><circle cx="290" cy="112" r="14" fill="#dbeafe" stroke="#2563eb"/><circle cx="440" cy="112" r="14" fill="#dbeafe" stroke="#2563eb"/>
+<rect class="yel" x="270" y="132" width="90" height="16" rx="4"/><text class="ts" x="280" y="144">syndrome_weight[3:0]</text>
+<text class="ts" x="480" y="82">13 = 6+6+1</text>
+<text class="tb" x="500" y="60">4 级加法树</text>
+<text class="ts" x="500" y="80">最大值 13 → 4bit</text>
+</svg>
+<p class="a">电路要点：每个加法都是 (n+1)bit 进位链；左边的 {12'd0, bit} 零扩展在电路上是接 0，不是逻辑。</p>
+</section>
+
+<section class="qa" id="q20">
+<h3>Q20 · 一个 XOR 门在 LUT6 上是怎么「算」出来的？</h3>
+<p class="m">数学：6 输入 LUT = 64×1 bit SRAM 查找表。任意 6 输入布尔函数（包括 XOR6）都占 1 个 LUT。XOR2 会「浪费」5 个输入——所以综合器把 XOR 树尽量往高层折叠。</p>
+<pre>// 无专用 XOR 原语；syndrome 的 7 输入归约在 7 系列上大约是：
+// 7 输入 XOR → 2 个 LUT6（6 输入 + 1 输入再合）或 1 个 LUT6 + 进位技巧
+syndrome_bits[0] = ^(hard_bits & ldpc_h_row(4'd0)); // 7 输入归约</pre>
+<svg viewBox="0 0 680 160">
+<rect class="yel" x="60" y="26" width="240" height="60" rx="6"/><text class="tb" x="80" y="48">LUT6 = 64 项真值表 SRAM</text>
+<text class="ts" x="80" y="68">地址 = 6 根输入线，读出 = 函数值</text>
+<rect class="blue" x="360" y="26" width="150" height="30" rx="5"/><text class="t" x="384" y="46">XOR6 真值表</text>
+<text class="ts" x="520" y="46">…64 项中 32 项存 1（奇数个1）</text>
+<text class="tb" x="60" y="120">XOR2 只用 2 个地址脚 → 综合器优先把树折叠成 XOR6：7 输入归约 ≈ 2 个 LUT6</text>
+<text class="tb" x="60" y="142">这也是「min/比较/XOR 全进 LUT、只有加法走 CARRY4」的原因</text>
+</svg>
+<p class="a">电路要点：LUT 是「真值表即硬件」——GF(2) 的抽象代数落到硅上，就是往 64bit SRAM 里写死 32 个 1。</p>
+</section>
+
+<section class="qa" id="q21">
+<h3>Q21 · 硬判决 `post < 0 → bit=1` 为什么不需要比较器？</h3>
+<p class="m">数学：二补码符号位就是「是否为负」的判据：v &lt; 0 ⇔ v[W−1]=1。比较器（减法+看借位）完全多余——判决只是抽 1 根线。</p>
+<pre>// ldpc_decoder.v:150-152
+post[i] <= ldpc_clip_msg($signed(mvm_data[i*W +: W]));
+hard_bits[i] <= ldpc_clip_msg($signed(mvm_data[i*W +: W])) < 0;
+// 等价电路：hard_bits[i] = post[i][5]</pre>
+<svg viewBox="0 0 680 110">
+<rect class="reg" x="60" y="30" width="150" height="40" rx="6"/><text class="t" x="86" y="55">post[i][5:0]</text>
+<line class="wh" x1="150" y1="70" x2="150" y2="90"/><line class="wg" x1="150" y1="90" x2="330" y2="90"/>
+<text class="ts" x="160" y="88">只抽 bit5（符号线）</text>
+<rect class="green" x="330" y="70" width="140" height="34" rx="5"/><text class="t" x="346" y="92">hard_bits[i]</text>
+<text class="tb" x="60" y="106">v<0 ⇔ v[5]==1：一个减法器都没用，判决 = 导线</text>
+</svg>
+<p class="a">电路要点：LLR 的符号约定（负=1）和硬判决约定（1=码字位）恰好同构，这是定点 LLR 设计里最省的一步。</p>
+</section>
+
+<section class="qa" id="q22">
+<h3>Q22 · s = Hx̂（GF(2) 矩阵乘）整体在电路里是几棵树、多少个门？</h3>
+<p class="m">数学：H 13×38、95 个 1。s = Hx̂ 是 13 个「选线+归约异或」。门数 = 95−13 = 82 个 XOR2（每行 deg−1，行重同 minsum 的 deg 账：7×9+8×4=95）。</p>
+<pre>// ldpc_syndrome.v:17-29 —— 13 条赋值 = H 的 13 行
+syndrome_bits[0]  = ^(hard_bits & ldpc_h_row(4'd0));
+syndrome_bits[1]  = ^(hard_bits & ldpc_h_row(4'd1));
+/* … 12 行同理，v3.1 起常数索引展开 */</pre>
+<svg viewBox="0 0 680 170">
+<rect class="gray" x="50" y="26" width="120" height="110" rx="6"/><text class="tb" x="62" y="48">hard_bits[38]</text>
+<text class="ts" x="62" y="68">38 根竖线</text>
+<g stroke="#94a3b8" stroke-width="1.2">
+<line x1="70" y1="80" x2="70" y2="120"/><line x1="90" y1="80" x2="90" y2="120"/><line x1="110" y1="80" x2="110" y2="120"/><line x1="130" y1="80" x2="130" y2="120"/><line x1="150" y1="80" x2="150" y2="120"/></g>
+<circle cx="70" cy="122" r="5" fill="#16a34a"/><circle cx="90" cy="122" r="5" fill="#94a3b8"/><circle cx="110" cy="122" r="5" fill="#16a34a"/><circle cx="130" cy="122" r="5" fill="#94a3b8"/><circle cx="150" cy="122" r="5" fill="#16a34a"/>
+<text class="ts" x="62" y="146">绿点 = H 的 1</text>
+<line class="wb" x1="170" y1="80" x2="280" y2="80"/>
+<rect class="blue" x="280" y="30" width="200" height="100" rx="8"/><text class="tb" x="296" y="54">13 棵 XOR 树（并行）</text>
+<text class="ts" x="296" y="76">行重 7/8 → 树深 3 级</text>
+<text class="ts" x="296" y="96">82 个 XOR2 ≈ 20 个 LUT6</text>
+<text class="ts" x="296" y="116">组合逻辑，无时钟</text>
+<line class="wh" x1="480" y1="80" x2="560" y2="80"/>
+<rect class="yel" x="560" y="62" width="100" height="36" rx="5"/><text class="t" x="570" y="85">s[12:0]</text>
+</svg>
+<p class="a">电路要点：矩阵乘法 GF(2) 版 = 纯接线 + XOR 树，一拍出结果、零功耗状态。这就是「校验」在硬件上的全部成本。</p>
+</section>
+
+<h2>四、图结构与数据流</h2>
+
+<section class="qa" id="q23">
+<h3>Q23 · ldpc_chk_edge 那张 case 表，怎么从「表」变成「导线」的？</h3>
+<p class="m">数学：case 的索引 {chk, slot} 在展开时全部是编译期常数（for 循环上界固定）。常函数求值在前端完成，`ldpc_chk_edge(0,1)` 直接替换成 7'd24——索引进电路前就已经消失。</p>
+<pre>// ldpc_graph.vh:33-40
+case ({chk, slot})
+    {4'd0, 3'd0}: ldpc_chk_edge = 7'd6;
+    {4'd0, 3'd1}: ldpc_chk_edge = 7'd24;
+    {4'd0, 3'd2}: ldpc_chk_edge = 7'd33;
+    ...
+// ldpc_minsum.v:61 的调用
+aval = alpha[ldpc_chk_edge(c[3:0], k[2:0])];
+// c、k 循环展开后全部是字面量 → 选中唯一 case 项 → alpha[24]</pre>
+<svg viewBox="0 0 680 150">
+<rect class="yel" x="50" y="30" width="180" height="90" rx="6"/><text class="tb" x="66" y="52">case 表（95 项）</text>
+<text class="ts" x="66" y="74">理论上需要 7bit 索引 MUX</text>
+<text class="ts" x="66" y="94">← 只有索引是变量时</text>
+<line class="wh" x1="230" y1="75" x2="330" y2="75"/><text class="ts" x="238" y="66">常量折叠</text>
+<rect class="green" x="330" y="40" width="200" height="70" rx="6"/><text class="tb" x="346" y="66">alpha[24]</text>
+<text class="ts" x="346" y="88">下标是字面量 = 一根确定的线</text>
+<text class="tb" x="50" y="140">0 MUX、0 ROM、0 地址译码——95 项表只剩 95 个「选好的线头」</text>
+</svg>
+<p class="a">电路要点：case 会不会变成 MUX，取决于索引是否常量。本设计里它永远是常量，所以「表」退化为「接线表」。</p>
+</section>
+
+<section class="qa" id="q24">
+<h3>Q24 · 同一条边 e=0，从校验视角和变量视角看分别接在哪？代码里各是哪一行？</h3>
+<p class="m">数学：边是 (校验 c, 变量 v) 的二元组。校验视角问「第 c 行第 k 个 1 挂谁」，变量视角问「第 v 列的第 j 个 1 挂谁」——同一张图的两个邻接表。</p>
+<pre>// 校验视角：ldpc_graph.vh:41  {1,0}→0 即 chk1 slot0 = 边0
+{4'd1, 3'd0}: ldpc_chk_edge = 7'd0;
+// 变量视角：ldpc_mvm.v:58  边0 = (x1,x2,x95) 三个变量端
+acc = $signed(x[1]) + $signed(x[2]) + $signed(x[95]);</pre>
+<svg viewBox="0 0 680 190">
+<circle cx="120" cy="50" r="20" fill="#dbeafe" stroke="#2563eb"/><text class="t" x="102" y="55">chk c1</text>
+<circle cx="120" cy="140" r="20" fill="#dcfce7" stroke="#16a34a"/><text class="t" x="100" y="145">var u0</text>
+<circle cx="120" cy="100" r="0"/>
+<rect class="gray" x="300" y="86" width="120" height="26" rx="6"/><text class="tb" x="318" y="104">边 e = 0</text>
+<line class="wb" x1="140" y1="56" x2="300" y2="92"/><text class="ts" x="180" y="62">slot k=0</text>
+<line class="wg" x1="140" y1="134" x2="300" y2="108"/><text class="ts" x="180" y="140">列 j=0</text>
+<text class="ts" x="440" y="86">校验侧索引：chk_edge(1,0)=0</text>
+<text class="ts" x="440" y="106">变量侧索引：边0 ∈ {u0 的 3 条边}</text>
+<text class="tb" x="300" y="150">0–69 号边 = H_u 的 70 个 1</text>
+<text class="tb" x="300" y="172">70–94 号边 = H_p 的 25 个 1（连号不交叉）</text>
+</svg>
+<p class="a">电路要点：minsum 用校验视角（95→13 组），mvm 用变量视角（95→38 组），两份邻接表各自折叠成接线。边号连续分段是生成脚本刻意排的，让两张表都能写成一维循环。</p>
+</section>
+
+<section class="qa" id="q25">
+<h3>Q25 · IRA 楼梯递推 p_i = s_i ⊕ p_{i−1} ⊕ p_{i−2} 如果要在 FPGA 上做编码，电路是什么形状？</h3>
+<p class="m">数学：13 级串行依赖链，关键路径 = 12 × XOR2（每级两个输入里有一个是上一级刚算出的）。无法并行——这是「楼梯」名字的电路含义。</p>
+<pre>// 编码在 PC/MATLAB 端完成，板上没有这个电路。
+// 若上 FPGA，等价 RTL 是 13 行常数链（类似 syndrome 的展开式风格）：
+p0  = s0;
+p1  = s1  ^ p0;
+p2  = s2  ^ p1;
+/* … p12 = s12 ^ p11; */
+// 递推来源：row i（i≥1）= s_i ⊕ p_{i-1} ⊕ p_i = 0（H_p 双对角：
+// 主对角 p_i + 次对角 p_{i-1}），解出 p_i = s_i ⊕ p_{i-1}——单回授链</pre>
+<svg viewBox="0 0 680 170">
+<circle cx="70" cy="60" r="14" fill="#dbeafe" stroke="#2563eb"/><text class="t" x="61" y="65">⊕</text>
+<circle cx="140" cy="60" r="14" fill="#dbeafe" stroke="#2563eb"/><text class="t" x="131" y="65">⊕</text>
+<circle cx="210" cy="60" r="14" fill="#dbeafe" stroke="#2563eb"/><text class="t" x="201" y="65">⊕</text>
+<circle cx="280" cy="60" r="14" fill="#dbeafe" stroke="#2563eb"/><text class="t" x="271" y="65">⊕</text>
+<text class="ts" x="310" y="65">… 到 p12 共 13 级</text>
+<text class="ts" x="50" y="100">s0</text><text class="ts" x="120" y="100">s1</text><text class="ts" x="190" y="100">s2</text><text class="ts" x="260" y="100">s3</text>
+<path class="wh" d="M 84 60 H 126"/><path class="wh" d="M 154 60 H 196"/><path class="wh" d="M 224 60 H 266"/><path class="wh" d="M 294 60 H 320 L 320 96 L 154 96 L 154 74" fill="none"/>
+<text class="ts" x="180" y="120">p_i = s_i ⊕ p_{i-1} 单回授链（H_p 双对角 = 两条斜线，不是两个反馈源）</text>
+<text class="tb" x="60" y="150">关键路径 12 级 XOR ≈ 12ns@7系列，能上 80MHz+，但只能串行</text>
+</svg>
+<p class="a">电路要点：这是全 H 唯一「真串行」的数学结构。也解释了 bit37=p12 度 1：楼梯末端不再向后回授。</p>
+</section>
+
+<section class="qa" id="q26">
+<h3>Q26 · flooding 为什么每轮 β 必须整体打一拍？不打拍数学上会变成什么？</h3>
+<p class="m">数学：flooding 是 Jacobi 迭代——本轮所有 β 用上一轮的 α 同步计算。若组合环直接连通就成了异步 Gauss-Seidel，迭代映射不再是 T(x)=f(x) 而是依赖求值顺序的未定义行为，收敛性证明失效。</p>
+<pre>// ldpc_decoder.v:48 —— beta 是唯一的迭代状态
+reg signed [W-1:0] beta [0:94];
+// ldpc_decoder.v:57 —— α 是组合线，不是状态
+assign alpha_flat = mvm_data;   // mvm 内部也是组合加法</pre>
+<svg viewBox="0 0 680 180">
+<rect class="reg" x="70" y="40" width="150" height="40" rx="6"/><text class="tb" x="106" y="65">beta[95] 寄存器</text>
+<line class="wb" x1="145" y1="80" x2="145" y2="110"/>
+<rect class="green" x="70" y="110" width="150" height="36" rx="6"/><text class="t" x="86" y="132">组合：mvm→minsum</text>
+<line class="wg" x1="220" y1="128" x2="420" y2="128"/><line class="wg" x1="495" y1="128" x2="495" y2="80"/>
+<rect class="green" x="420" y="110" width="150" height="36" rx="6"/><text class="t" x="436" y="132">组合：A2/A5 加法</text>
+<line class="wg" x1="420" y1="120" x2="220" y2="120" stroke-dasharray="5 4"/>
+<text class="tr" x="300" y="30">⚠ 唯一隔开组合环的「坝」就是这排 FF</text>
+<text class="ts" x="300" y="50">去掉它 = 组合环 = XSim 报 combinational loop，</text>
+<text class="ts" x="300" y="68">Jacobi 证明所需的同步性不复存在</text>
+</svg>
+<p class="a">电路要点：数学的「同步迭代」 ⟺ 电路的「每拍一更新」。β 寄存器既是存储，也是迭代语义的物理载体。</p>
+</section>
+
+<section class="qa" id="q27">
+<h3>Q27 · α 为什么可以不寄存？这样做的时序代价是什么？</h3>
+<p class="m">数学/工程：α 在一轮内只被消费一次（minsum 输入），不做迭代状态，所以无需存储。代价：mvm 的加法树 + minsum 的比较树串成一条组合长路径，全在一拍内走完。</p>
+<pre>// ldpc_decoder.v:57 —— mvm_data → alpha 直通
+assign alpha_flat = mvm_data;
+// ldpc_minsum.v:21 —— minsum 输入也是组合读
+assign alpha[gi] = alpha_flat[gi*W +: W];</pre>
+<svg viewBox="0 0 680 160">
+<rect class="reg" x="40" y="50" width="90" height="40" rx="6"/><text class="t" x="52" y="75">beta FF</text>
+<line class="w" x1="130" y1="70" x2="170" y2="70"/>
+<rect class="green" x="170" y="50" width="130" height="40" rx="6"/><text class="t" x="182" y="68">A2 加法树</text><text class="ts" x="190" y="84">（154 加法器）</text>
+<line class="w" x1="300" y1="70" x2="330" y2="70"/><text class="ts" x="292" y="62">α 不寄存</text>
+<rect class="green" x="330" y="50" width="140" height="40" rx="6"/><text class="t" x="346" y="68">minsum 树</text><text class="ts" x="352" y="84">（min/符号）</text>
+<line class="w" x1="470" y1="70" x2="500" y2="70"/>
+<rect class="green" x="500" y="50" width="130" height="40" rx="6"/><text class="t" x="514" y="68">回写 sat_mul2</text>
+<line class="wh" x1="560" y1="90" x2="560" y2="120"/><line class="wh" x1="560" y1="120" x2="85" y2="120"/><line class="wh" x1="85" y1="120" x2="85" y2="90"/>
+<text class="tr" x="180" y="140">整条 = 50M 探针下 26.25ns 最差路径 —— 这正是 v4 给 2~4 拍余量的原因</text>
+</svg>
+<p class="a">电路要点：「省一级寄存器」换来的是把三棵树的延迟串行相加。ce 每拍 4 分频后，这条路径实际允许 4×20ns——multicycle 约束就是把这件事告诉时序分析器。</p>
+</section>
+
+<h2>五、状态机、ce 与时序</h2>
+
+<section class="qa" id="q28">
+<h3>Q28 · 6 个状态的 FSM，`case(phase)` 综合成什么电路？状态编码怎么选？</h3>
+<p class="m">数学：FSM = 下一状态函数 δ(状态,输入) + 输出函数。3bit 二进制编码下 δ 是 3 输入 6 值的真值表，综合成 LUT；小 FSM 用二进制编码最省，one-hot 提速但不必要（这里关键路径在数据通路）。</p>
+<pre>// ldpc_params.vh:25-30
+localparam [2:0] S_IDLE = 3'd0;  S_ISSUE_A2 = 3'd1;  S_WAIT_A2 = 3'd2;
+localparam [2:0] S_ISSUE_A5 = 3'd3; S_WAIT_A5 = 3'd4; S_DONE = 3'd5;
+// ldpc_decoder.v:106 —— 全 FSM 挂在 ce 下
+end else if (ce) begin
+    case (phase) ... endcase
+end</pre>
+<svg viewBox="0 0 680 190">
+<circle cx="100" cy="60" r="26" fill="#dbeafe" stroke="#2563eb"/><text class="ts" x="76" y="64">S_IDLE 0</text>
+<circle cx="250" cy="40" r="26" fill="#dcfce7" stroke="#16a34a"/><text class="ts" x="212" y="44">S_ISSUE_A2 1</text>
+<circle cx="400" cy="40" r="26" fill="#dcfce7" stroke="#16a34a"/><text class="ts" x="368" y="44">S_WAIT_A2 2</text>
+<circle cx="540" cy="60" r="26" fill="#fef3c7" stroke="#d97706"/><text class="ts" x="502" y="64">S_ISSUE_A5 3</text>
+<circle cx="540" cy="140" r="26" fill="#fef3c7" stroke="#d97706"/><text class="ts" x="506" y="144">S_WAIT_A5 4</text>
+<circle cx="200" cy="140" r="26" fill="#fee2e2" stroke="#dc2626"/><text class="ts" x="176" y="144">S_DONE 5</text>
+<line class="wb" x1="126" y1="52" x2="224" y2="44"/><text class="ts" x="150" y="38">start</text>
+<line class="wb" x1="276" y1="40" x2="374" y2="40"/>
+<line class="wb" x1="426" y1="40" x2="514" y2="54"/><text class="ts" x="450" y="34">mvm_valid</text>
+<line class="w" x1="566" y1="74" x2="566" y2="114"/>
+<line class="wb" x1="514" y1="146" x2="226" y2="146"/><text class="ts" x="330" y="140">it_q&lt;6? 回 ISSUE_A2</text>
+<line class="wb" x1="174" y1="132" x2="110" y2="84" stroke-dasharray="4 3"/>
+<text class="ts" x="60" y="176">每个圆 = 3bit 相位寄存器的一个取值；箭头集 = δ 的真值表 → 一小簇 LUT</text>
+</svg>
+<p class="a">电路要点：FSM 的全部硬件 = 3 个 FF + 一小簇下一状态 LUT。真正的大逻辑（β/lch/post，约 1000 FF）挂在数据通路，由 FSM 产生的使能信号调度。</p>
+</section>
+
+<section class="qa" id="q29">
+<h3>Q29 · ce 脉冲发生器的数学：`$clog2(CE_DIV)` 位计数器怎么产出「每 N 拍 1 拍」？</h3>
+<p class="m">数学：模 N 计数 + 相等比较。CE_DIV=4：计 0,1,2,3 循环，ce = (cnt==0)，占空比 1/N。位宽 ⌈log₂4⌉ = 2。</p>
+<pre>// ldpc_board_top.v:57-70
+reg [CE_BITS-1:0] ce_cnt;             // CE_BITS = $clog2(CE_DIV)
+always @(posedge clk_50m or negedge rst_all_n) begin
+    if (!rst_all_n)            ce_cnt <= 0;
+    else if (ce_cnt == CE_MAX) ce_cnt <= 0;      // CE_MAX = CE_DIV-1
+    else                       ce_cnt <= ce_cnt + 1'b1;
+end
+assign ce = (ce_cnt == {CE_BITS{1'b0}});</pre>
+<svg viewBox="0 0 680 170">
+<rect class="reg" x="60" y="30" width="110" height="40" rx="6"/><text class="tb" x="76" y="55">ce_cnt[1:0]</text>
+<line class="w" x1="115" y1="70" x2="115" y2="90"/>
+<circle cx="115" cy="104" r="16" fill="#dbeafe" stroke="#2563eb"/><text class="ts" x="94" y="109">==0 ?</text>
+<line class="wh" x1="131" y1="104" x2="200" y2="104"/><text class="tb" x="205" y="109">ce（占空 1/4）</text>
+<text class="tb" x="380" y="34">时序（50MHz）：</text>
+<text class="ts" x="380" y="58">clk  |1|2|3|4|1|2|3|4|1|…</text>
+<text class="ts" x="380" y="78">cnt  |0|1|2|3|0|1|2|3|0|…</text>
+<text class="tw" x="380" y="100">ce   </text><rect x="418" y="88" width="18" height="16" fill="#16a34a"/><rect x="490" y="88" width="18" height="16" fill="#16a34a"/>
+<text class="tb" x="380" y="132">核心节拍 = 50MHz ÷ 4 = 12.5MHz，无 PLL</text>
+<text class="ts" x="380" y="152">CE_DIV=1 时 generate 直接 assign ce=1'b1</text>
+</svg>
+<p class="a">电路要点：÷N 只花 ⌈log₂N⌉ 个 FF + 一个 N 输入比较。v4 砍掉 MMCM 的 0.095W，换来的就是这一小块电路 + multicycle 约束。</p>
+</section>
+
+<section class="qa" id="q30">
+<h3>Q30 · `else if (ce)` 综合后 FF 多了什么？——认识 FDRE 的四个脚</h3>
+<p class="m">数学/硬件：带使能的 D 触发器。ce=0 时下拍维持旧值（内部 D 前 MUX 回 Q），ce=1 时采样 D。不是时钟被关掉，是数据侧被冻结。</p>
+<pre>// ldpc_mvm.v:45-51
+end else if (ce) begin       // ← 综合 = FDRE 的 CE 脚
+    req_q <= request_valid;
+    if (request_valid) begin
+        stage_q <= stage_a5;
+        for (i = 0; i < 133; i = i + 1)
+            x[i] <= mvm_input[i*W +: W];
+    end
+end</pre>
+<svg viewBox="0 0 680 150">
+<rect class="reg" x="180" y="40" width="130" height="70" rx="8"/><text class="tb" x="212" y="68">FDRE</text>
+<text class="ts" x="196" y="92">D / CE / R / C</text>
+<line class="wb" x1="100" y1="55" x2="180" y2="55"/><text class="ts" x="110" y="48">D（数据）</text>
+<line class="wg" x1="100" y1="75" x2="180" y2="75"/><text class="ts" x="106" y="68">CE（=ce & 层内使能）</text>
+<line class="wh" x1="100" y1="95" x2="180" y2="95"/><text class="ts" x="116" y="112">R（异步复位）</text>
+<line class="w" x1="245" y1="110" x2="245" y2="128"/><text class="ts" x="230" y="142">C ← clk_50m（时钟始终在跑）</text>
+<line class="w" x1="310" y1="70" x2="380" y2="70"/><text class="tb" x="386" y="74">Q</text>
+<text class="ts" x="420" y="60">ce=1 → Q 跟随 D</text>
+<text class="ts" x="420" y="80">ce=0 → Q 保持（FF 不翻转）</text>
+<text class="ts" x="420" y="104">不翻转 = 不动态功耗 = v4 省电的来源</text>
+</svg>
+<p class="a">电路要点：v4 的功耗账就记在 CE 脚上——2~4 拍里 FF 静止，「用不翻转代替不供电」，避开模拟 MMCM 块。</p>
+</section>
+
+<section class="qa" id="q31">
+<h3>Q31 · 既然是分频，为什么不直接门控时钟（gate clock）？</h3>
+<p class="m">数学/工程：与门门控会传播毛刺——clk 高电平期间的 enable 抖动直接变成假时钟沿，时序无法约束。CE 方案时钟树完整、毛刺免疫、STA 全覆盖。</p>
+<pre>// ldpc_board_top.v:52 注释原文
+// RTL enable (not gated clock): glitch-immune, no CDC, no extra buffer.</pre>
+<svg viewBox="0 0 680 170">
+<rect class="red" x="50" y="30" width="220" height="80" rx="8"/><text class="tb" x="70" y="52">门控时钟 ✗</text>
+<text class="ts" x="70" y="72">clk AND enable → 毛刺=假沿</text>
+<text class="ts" x="70" y="92">需要 BUFHCE/专用资源或手工防护</text>
+<rect class="green" x="330" y="30" width="220" height="80" rx="8"/><text class="tb" x="350" y="52">clock enable ✓（v4）</text>
+<text class="ts" x="350" y="72">时钟不动，FF 靠 CE 冻结</text>
+<text class="ts" x="350" y="92">无毛刺、无 CDC、STA 可约束</text>
+<text class="ts" x="50" y="150">毛刺示意：enable 在 clk 高电平跳变 → 与门输出假脉冲 → 下游多计一拍</text>
+</svg>
+<p class="a">电路要点：同为「分频」，数字使能和模拟 PLL（MMCM）位于两极：CE 最省电但不产生新频率，MMCM 灵活但常驻 12.5mW。小设计选 CE 是纯数学账。</p>
+</section>
+
+<section class="qa" id="q32">
+<h3>Q32 · multicycle path 约束对应电路上的哪条线？数学上放宽了多少？</h3>
+<p class="m">数学：ce=1 之间隔 CE_DIV−1 拍，组合路径实际可用 CE_DIV×T_clk。默认单周期约束会把 50M 探针的路径限死在 20ns → WNS 为负；multicycle 把窗口放大 N 倍。</p>
+<pre>// tcl 自动生成的约束（CE_DIV=2 档实测 WNS +7.086ns）
+set_multicycle_path CE_DIV -setup -from [get_pins -hier -filter {NAME =~ *u_core/*}]
+set_multicycle_path [expr CE_DIV-1] -hold  -from [get_pins -hier -filter {NAME =~ *u_core/*}]</pre>
+<svg viewBox="0 0 680 170">
+<text class="ts" x="50" y="30">clk |e|2|3|4|e|2|3|4|…（e = ce=1 拍）</text>
+<rect x="56" y="40" width="252" height="18" fill="#dcfce7" stroke="#16a34a"/><text class="ts" x="80" y="53">multicycle 窗口 = 4×20ns = 80ns</text>
+<rect x="56" y="66" width="60" height="18" fill="#fee2e2" stroke="#dc2626"/><text class="ts" x="60" y="79">单周期 20ns</text>
+<text class="tb" x="50" y="110">关键路径 β→A2→minsum→β 实测 26.25ns：</text>
+<text class="tg" x="50" y="132">26.25 &lt; 80 ✓（CE_DIV=4）；26.25 &lt; 40 ✓（=2）；26.25 &gt; 20 ✗（=1 探针）</text>
+<text class="ts" x="50" y="156">所以 ce1 档 Fmax 探针 = 1000/26.35 ≈ 37.9MHz，clk36 档收敛 → Fmax≥36MHz 实锤</text>
+</svg>
+<p class="a">电路要点：约束没有改变任何电路，只是把「数学上允许的真实节拍」如实告诉 STA——ce 档位的频率上限由此而来。</p>
+</section>
+
+<section class="qa" id="q33">
+<h3>Q33 · request_valid → mvm_valid 为什么隔了一拍？握手时序账怎么算？</h3>
+<p class="m">数学：valid 也走寄存器。decoder 在 S_ISSUE 置 request_valid（FF 打一拍），mvm 内 req_q 再打一拍——两拍后 mvm_data 就绪、mvm_valid 拉高，S_WAIT 在第三个 ce 拍采样。</p>
+<pre>// ldpc_mvm.v:46 —— request_valid 打一拍进 req_q
+req_q <= request_valid;
+// ldpc_mvm.v:55 —— mvm_valid 就是 req_q（组合引出）
+mvm_valid = req_q;</pre>
+<svg viewBox="0 0 680 170">
+<text class="ts" x="40" y="30">ce 拍编号：   0        1        2        3</text>
+<text class="ts" x="40" y="56">phase:  ISSUE_A2   WAIT_A2   WAIT_A2   …</text>
+<text class="ts" x="40" y="82">req_v:    ▔|▁       ▁        ▁</text>
+<text class="ts" x="40" y="108">req_q:     ▁|▔|      ▔（=mvm_valid）</text>
+<text class="ts" x="40" y="134">data:      采样input → 组合加法树 → mvm_data 就绪被 WAIT 采样</text>
+<text class="tb" x="40" y="160">一去一回共 2 个 ce 拍；x[0:132] 打拍保证加法树输入整轮稳定</text>
+</svg>
+<p class="a">电路要点：req_q 这排 FF（加上 798FF 输入复制）就是「先锁数据、再放行计算」的物理隔离——让组合树永远只看稳定输入。</p>
+</section>
+
+<section class="qa" id="q34">
+<h3>Q34 · S_DONE 直通重启修的是什么丢帧？两个版本的 FSM 差在哪条箭头？</h3>
+<p class="m">数学：v3 的 DONE 只能回 IDLE，背靠背帧的 start 落在 DONE 态被吞掉一帧（帧到达率 50% 损失）。v4 在 DONE 态直接受理 start，删掉必经的 IDLE 中转。</p>
+<pre>// ldpc_decoder.v:164-176
+S_DONE: begin
+    result_valid <= 1'b1;
+    if (start) begin
+        // Accept the next frame directly from S_DONE
+        // (v3 wasted a start pulse to get back to S_IDLE).
+        max_it <= ...; it_q <= 4'd1;
+        for (i = 0; i < 38; i = i + 1)
+            lch[i] <= lch_flat[i*W +: W];
+        phase <= S_ISSUE_A2;      // ← 不经过 S_IDLE
+    end
+end</pre>
+<svg viewBox="0 0 680 160">
+<circle cx="140" cy="60" r="24" fill="#fee2e2" stroke="#dc2626"/><text class="ts" x="116" y="64">S_DONE</text>
+<circle cx="380" cy="60" r="24" fill="#dbeafe" stroke="#2563eb"/><text class="ts" x="356" y="64">S_IDLE</text>
+<circle cx="560" cy="60" r="24" fill="#dcfce7" stroke="#16a34a"/><text class="ts" x="520" y="58">S_ISSUE_A2</text>
+<line class="wh" x1="164" y1="52" x2="356" y2="52"/><text class="ts" x="230" y="42">v3: start 只能换来回 IDLE（本帧白收）</text>
+<line class="wg" x1="164" y1="70" x2="536" y2="68"/><text class="tg" x="260" y="86">v4: start 直达，lch 顺便装载</text>
+<text class="ts" x="380" y="80" ></text>
+<text class="tb" x="120" y="130">配套：start 是电平 start_req && dec_ready，20ns 脉冲不再怕落在 ce=0 拍</text>
+</svg>
+<p class="a">电路要点：状态转移图少一条「必经弧」= 状态序列短一拍 + 无吞脉冲。电路上没有任何新器件，纯粹是 δ 表少两行。</p>
+</section>
+
+<h2>六、复位</h2>
+
+<section class="qa" id="q35">
+<h3>Q35 · POR 计数 255 + 两级同步释放，解决的是复位什么数学问题？</h3>
+<p class="m">数学：异步复位、同步释放。释放时刻（rst_n 拉高）若落在时钟沿附近，不同 FF 看到的释放版本不同 → 部分 FF 出复位、部分没出（亚稳态扩散）。两级同步让释放沿被时钟整步化，255 计数保证 PLL/电源先稳定。</p>
+<pre>// ldpc_board_top.v:35-49
+always @(posedge clk_50m or negedge rst_n) begin
+    if (!rst_n) begin
+        por_cnt <= 8'd0;  rst_meta <= 1'b0;  rst_sync <= 1'b0;
+    end else begin
+        rst_meta <= 1'b1;      // 第一级：可能亚稳
+        rst_sync <= rst_meta;  // 第二级：亚稳衰减
+        if (por_cnt != 8'hFF) por_cnt <= por_cnt + 8'd1;
+    end
+end
+wire rst_all_n = rst_sync & (por_cnt == 8'hFF);</pre>
+<svg viewBox="0 0 680 170">
+<rect class="reg" x="60" y="40" width="70" height="36" rx="5"/><text class="ts" x="72" y="62">rst_meta</text>
+<rect class="reg" x="160" y="40" width="70" height="36" rx="5"/><text class="ts" x="172" y="62">rst_sync</text>
+<line class="w" x1="130" y1="58" x2="160" y2="58"/>
+<rect class="yel" x="270" y="40" width="110" height="36" rx="5"/><text class="ts" x="282" y="62">por_cnt==FF ?</text>
+<circle cx="440" cy="58" r="14" fill="#dcfce7" stroke="#16a34a"/><text class="t" x="432" y="63">AND</text>
+<line class="wb" x1="230" y1="58" x2="270" y2="58"/><line class="wb" x1="380" y1="58" x2="426" y2="58"/>
+<line class="wh" x1="454" y1="58" x2="540" y2="58"/><text class="tb" x="545" y="63">rst_all_n</text>
+<text class="ts" x="60" y="120">异步进入（negedge rst_n 直接清零），同步退出（rst_sync 按 clk 整步拉高）</text>
+<text class="tb" x="60" y="146">两级 FF 之间 MTBF 随时钟周期指数改善——这就是「等两拍」的全部意义</text>
+</svg>
+<p class="a">电路要点：复位电路只有 10 个 FF，却保护全片 ~1830 个 FF 的释放一致性。所有下游模块的 `negedge rst_n` 接的都是这个整步化后的 rst_all_n。</p>
+</section>
+
+<section class="qa" id="q36">
+<h3>Q36 · `negedge rst_n` 的异步复位，综合到 FF 的哪个脚上？和同步复位差什么资源？</h3>
+<p class="m">数学：7 系列触发器原生异步清零（CLR，高有效）——`negedge rst_n` 反相后直连 CLR 脚，0 门成本。同步复位则要进 D 前的数据 MUX（每个 FF 多一路选择），面积略大但无释放竞争。</p>
+<pre>// ldpc_decoder.v:88-90
+always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+        phase <= S_IDLE;  ...</pre>
+<svg viewBox="0 0 680 140">
+<rect class="reg" x="200" y="30" width="140" height="80" rx="8"/><text class="tb" x="234" y="62">FDRE/FDCE</text>
+<line class="wh" x1="90" y1="95" x2="200" y2="95"/><text class="ts" x="100" y="88">rst_n → 反相 → CLR/R 脚</text>
+<line class="wb" x1="90" y1="45" x2="200" y2="45"/><text class="ts" x="106" y="38">D</text>
+<line class="w" x1="270" y1="110" x2="270" y2="130"/><text class="ts" x="250" y="126">C ← clk</text>
+<line class="w" x1="340" y1="60" x2="420" y2="60"/><text class="tb" x="426" y="64">Q</text>
+<text class="ts" x="440" y="50">异步复位：CLR 独立引脚，复位不等时钟</text>
+<text class="ts" x="440" y="70">同步复位：复位值要编进 D 路径真值表</text>
+</svg>
+<p class="a">电路要点：异步复位省面积，所以必须配 Q35 的同步释放来补它的释放竞争缺陷——两个电路是一套组合拳。</p>
+</section>
+
+<section class="qa" id="q37">
+<h3>Q37 · β 复位为全 0 的数学意义是什么？为什么第一轮 A2 不会算出错的东西？</h3>
+<p class="m">数学：β=0 是迭代映射 T 的零初值：第一轮 α = 0·0.5 + λ = λ（纯先验），minsum 输出纯校验外信息——这正是信念传播第一轮的定义。0 是 T 的「中性元」。</p>
+<pre>// ldpc_decoder.v:117-118（S_IDLE 受帧时）
+for (i = 0; i < 95; i = i + 1)
+    beta[i] <= {W{1'b0}};</pre>
+<svg viewBox="0 0 680 130">
+<rect class="reg" x="60" y="26" width="140" height="36" rx="6"/><text class="ts" x="80" y="50">复位值 = 6'b000000</text>
+<text class="tb" x="240" y="50">→ 第一轮 α = lch（先验直通）</text>
+<text class="ts" x="240" y="74">第二轮起 α = β·0.5 + λ，迭代正式开始</text>
+<text class="ts" x="60" y="106">硬件上就是复位时给 95×6 个 FF 的 D 端喂常数 0（FDRE 的 R 释放后第一拍载入）</text>
+</svg>
+<p class="a">电路要点：数学的中性初值让「复位值」不需要任何特殊电路——没有 round-one bypass 逻辑，FSM 天然走标准流水。</p>
+</section>
+
+<h2>七、UART 与数据装配</h2>
+
+<section class="qa" id="q38">
+<h3>Q38 · 波特率分频 434 是怎么算出来的？+0.03% 的误差数学上怎么容忍？</h3>
+<p class="m">数学：50×10⁶ / 115200 = 434.03。取整 434 → 实际波特率 115207，误差 +0.03%。UART 按 10bit 帧累计采样漂移，容忍阈值经验上 &lt;±2%/帧（10bit×0.2%/bit），0.03% 富余两个数量级。</p>
+<pre>// ldpc_board_top.v:76
+localparam integer CLKS_PER_BIT = 434; // 50e6/115200 = 434.03
+// ldpc_uart_rx.v:14-15
+localparam [15:0] CPB  = CLKS_PER_BIT;
+localparam [15:0] HALF = CLKS_PER_BIT / 2;   // 217，中点采样用</pre>
+<svg viewBox="0 0 680 140">
+<text class="tb" x="50" y="30">误差账：434.03 → 434，每 bit 少 0.03 个 clk</text>
+<text class="ts" x="50" y="56">1 帧 10 bit：末位采样点漂移 10×0.03 = 0.3 clk &lt;&lt; 半个 bit（217）</text>
+<rect class="green" x="50" y="72" width="180" height="30" rx="5"/><text class="t" x="70" y="92">累计漂移 0.3 clk ✓</text>
+<rect class="red" x="260" y="72" width="220" height="30" rx="5"/><text class="t" x="276" y="92">漂移≥217 才会错采（差 700 倍）</text>
+<text class="ts" x="50" y="126">电路：16bit 计数器数到 433 归零——一次相等比较</text>
+</svg>
+<p class="a">电路要点：434 这个常数把「浮点除法」折叠成整数计数上限，误差分析在纸面上做掉，硬件只剩计数器。</p>
+</section>
+
+<section class="qa" id="q39">
+<h3>Q39 · 起始位为什么要等 HALF（217 拍）再验一次？这是在对抗什么？</h3>
+<p class="m">数学：rx 线上的毛刺可能 mimic 起始位下降沿。中点复核 = 在噪声脉冲已结束（&lt;半 bit 宽）之后再看：仍是 0 才是真起始位。等价于对脉冲做宽度滤波，阈值 = T_bit/2。</p>
+<pre>// ldpc_uart_rx.v:47-57 —— 状态 1：半个 bit 后复核
+2'd1: begin
+    if (cnt == HALF) begin
+        if (rx_sync[1] == 1'b0) begin   // 复核仍是 0 → 真起始位
+            cnt <= 16'd0;  bit_i <= 3'd0;  state <= 2'd2;
+        end else
+            state <= 2'd0;               // 毛刺 → 回到待机
+    end else
+        cnt <= cnt + 16'd1;
+end</pre>
+<svg viewBox="0 0 680 160">
+<text class="tb" x="50" y="30">rx 线时序：</text>
+<rect x="150" y="40" width="20" height="20" fill="#dc2626"/><rect x="175" y="60" width="120" height="18" fill="#94a3b8"/><text class="ts" x="180" y="53">毛刺（宽 &lt; 半bit）</text>
+<text class="ts" x="180" y="74">真起始位（宽 = 434clk）</text>
+<line class="wh" x1="160" y1="44" x2="160" y2="96"/><text class="ts" x="120" y="116">检测到下降沿</text>
+<line class="wg" x1="217" y1="96" x2="217" y2="116"/><text class="tg" x="222" y="116">217 拍后复核：毛刺已结束→回1→丢弃；真起始位仍0→收下</text>
+<text class="tb" x="50" y="142">之后每个数据位都在 bit 中点采样（相位自 HALF 锚定）</text>
+</svg>
+<p class="a">电路要点：一个 HALF 计数 + 一次电平判断，换来对窄毛刺的免疫——没有滤波器，只有状态机的时间窗。</p>
+</section>
+
+<section class="qa" id="q40">
+<h3>Q40 · `shift <= {rx_sync[1], shift[7:1]}` 这行移位在拼什么？为什么 LSB 先进？</h3>
+<p class="m">数学：UART 帧协议规定 LSB first。右移 + 新位进 MSB = 第 1 个到达的位最终落在 bit0。8 拍后 shift 即完整字节，顺序天然正确，无需反转电路。</p>
+<pre>// ldpc_uart_rx.v:59-62 —— 状态 2：每 bit 采一次
+2'd2: begin
+    if (cnt == CPB - 16'd1) begin
+        cnt   <= 16'd0;
+        shift <= {rx_sync[1], shift[7:1]};  // 新位进最高位，右移
+        if (bit_i == 3'd7) state <= 2'd3;
+        else               bit_i <= bit_i + 3'd1;
+    end ...</pre>
+<svg viewBox="0 0 680 150">
+<text class="ts" x="50" y="30">线序（时间→）：d0 d1 d2 d3 d4 d5 d6 d7</text>
+<rect class="gray" x="50" y="44" width="70" height="30" rx="4"/><text class="t" x="64" y="64">d7 …</text>
+<text class="ts" x="130" y="64">新位从左端进入</text>
+<rect class="reg" x="300" y="44" width="330" height="30" rx="5"/><text class="ts" x="316" y="64">8 拍后：[d7 d6 d5 d4 d3 d2 d1 d0]</text>
+<text class="tb" x="50" y="106">d0 先到 → 每拍右移一格 → 最后停在 bit0</text>
+<text class="tb" x="50" y="130">电路 = 8 个 FF 首尾串联 + 左端接 rx_sync[1]，0 门</text>
+</svg>
+<p class="a">电路要点：移位方向是「协议知识」变成「接线方向」的例子——选右移而不是左移，纯粹因为 LSB first。</p>
+</section>
+
+<section class="qa" id="q41">
+<h3>Q41 · rxd 为什么要先过两级 FF（rx_sync）才给状态机用？</h3>
+<p class="m">数学：异步输入相对 clk 有 setup/hold 违例概率，第一级 FF 可能进入亚稳态（输出在 0/1 间悬置）。第二级给亚稳态一整拍时间衰减，MTBF ∝ e^(t_clk/τ) 指数级改善。</p>
+<pre>// ldpc_uart_rx.v:23-28
+always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) rx_sync <= 2'b11;
+    else        rx_sync <= {rx_sync[0], rxd};  // 两级移位同步器
+end
+// 用 rx_sync[1]（第二级输出），永不直接用 rxd</pre>
+<svg viewBox="0 0 680 130">
+<rect class="red" x="50" y="30" width="80" height="30" rx="5"/><text class="t" x="70" y="50">rxd 异步</text>
+<rect class="reg" x="170" y="30" width="90" height="30" rx="5"/><text class="ts" x="182" y="50">FF1 亚稳?</text>
+<rect class="reg" x="300" y="30" width="90" height="30" rx="5"/><text class="ts" x="312" y="50">FF2 稳定</text>
+<line class="w" x1="130" y1="45" x2="170" y2="45"/><line class="w" x1="260" y1="45" x2="300" y2="45"/>
+<line class="wg" x1="390" y1="45" x2="460" y2="45"/><text class="tg" x="466" y="50">→ rx_sync[1] 供状态机</text>
+<text class="ts" x="50" y="100">亚稳态若发生，只在 FF1→FF2 之间的一拍内游荡，大概率稳定为 0 或 1</text>
+<text class="tb" x="50" y="122">代价：输入延迟 2 拍（对 434 拍/bit 的采样窗可忽略）</text>
+</svg>
+<p class="a">电路要点：同步器不消除亚稳态，只把「出事概率」压到工程忽略。所有跨时钟域的单 bit 信号（rxd、key1_n）都走这个双 FF 模板。</p>
+</section>
+
+<section class="qa" id="q42">
+<h3>Q42 · 76 字节怎么拼回 38 个 Q4.1？`{rx_data, rx_lo}` 这句在电路里是什么？</h3>
+<p class="m">数学：int16 小端 = 低字节先发。奇数字节是高 8 位、偶数字节是低 8 位。拼接 {hi,lo} 得 16bit Q8.8，再走 q88_to_q41。byte_i[0] 选奇偶，byte_i[6:1] 是目标位号。</p>
+<pre>// ldpc_board_top.v:197-207
+if (rx_valid && !busy_dec) begin
+    if (byte_i[0] == 1'b0)
+        rx_lo <= rx_data;                                  // 偶字节：先存低 8 位
+    else
+        lch_flat[byte_i[6:1]*W +: W] <= q88_to_q41({rx_data, rx_lo}); // 奇字节：拼 16bit
+    if (byte_i == 7'd75) begin
+        byte_i <= 7'd0;  start_req <= 1'b1;  busy_dec <= 1'b1;
+    end else
+        byte_i <= byte_i + 7'd1;
+end</pre>
+<svg viewBox="0 0 680 170">
+<text class="ts" x="50" y="28">UART 字节流：[lo0][hi0][lo1][hi1] …（每字节的 rx_valid 拍一次）</text>
+<rect class="yel" x="50" y="44" width="90" height="30" rx="5"/><text class="ts" x="66" y="64">偶拍 → rx_lo</text>
+<rect class="yel" x="180" y="44" width="90" height="30" rx="5"/><text class="ts" x="196" y="64">奇拍 → hi</text>
+<rect class="green" x="310" y="44" width="150" height="30" rx="5"/><text class="ts" x="322" y="64">{hi,lo} = 16bit</text>
+<rect class="blue" x="500" y="44" width="150" height="30" rx="5"/><text class="ts" x="512" y="64">q88_to_q41 → 6bit</text>
+<line class="w" x1="140" y1="59" x2="180" y2="59"/><line class="w" x1="270" y1="59" x2="310" y2="59"/><line class="w" x1="460" y1="59" x2="500" y2="59"/>
+<rect class="reg" x="300" y="100" width="220" height="34" rx="6"/><text class="t" x="320" y="122">lch_flat[i*6 +: 6]，i=byte_i[6:1]</text>
+<line class="wb" x1="575" y1="74" x2="575" y2="100"/><line class="wb" x1="575" y1="100" x2="520" y2="100"/>
+<text class="tb" x="50" y="160">拼接 = 接线；「奇偶路由」= byte_i[0] 当选择端；第 75 字节收完置 start_req 电平</text>
+</svg>
+<p class="a">电路要点：小端序的处理被压进一个 1bit 选择信号。76 字节流水装配，最后一字节落地的同时 start_req 拉起——装配与启动无缝衔接。</p>
+</section>
+
+<section class="qa" id="q43">
+<h3>Q43 · +2.0 的 Q8.8 值 512，经过 q88_to_q41 变成 4，中间每一步的数是什么？</h3>
+<p class="m">数学：512(Q8.8)=+2.0 → +64=576 → >>>7=4（除 128）→ 4(Q4.1)=+2.0 ✓。±50 的极值分别映射到 +31/−32：饱和端点由 Q4.1 全量程决定。</p>
+<pre>// ldpc_board_top.v:115-133（board 内同名函数）
+q = ({v[15], v} + 17'sd64) >>> 7;   // v=512: (512+64)>>7 = 4
+if (q > 17'sd31)      q88_to_q41 = 6'sd31;    // 50×2=100 → 钳 31
+else if (q < -17'sd32) q88_to_q41 = -6'sd32;  // −50×2=−100 → 钳 −32
+else                   q88_to_q41 = q[5:0];</pre>
+<svg viewBox="0 0 680 150">
+<rect class="gray" x="40" y="30" width="110" height="30" rx="5"/><text class="t" x="52" y="50">512 (+2.0 Q8.8)</text>
+<rect class="yel" x="200" y="30" width="90" height="30" rx="5"/><text class="t" x="222" y="50">+64 → 576</text>
+<rect class="green" x="340" y="30" width="90" height="30" rx="5"/><text class="t" x="360" y="50">&gt;&gt;7 → 4</text>
+<rect class="blue" x="480" y="30" width="150" height="30" rx="5"/><text class="t" x="496" y="50">4 (Q4.1) = +2.0 ✓</text>
+<line class="w" x1="150" y1="45" x2="200" y2="45"/><line class="w" x1="290" y1="45" x2="340" y2="45"/><line class="w" x1="430" y1="45" x2="480" y2="45"/>
+<rect class="red" x="40" y="90" width="590" height="30" rx="5"/><text class="t" x="60" y="110">100(+25.0) → 200 → 钳 31；−100 → 钳 −32：MATLAB ±50 裁剪与板端饱和在此衔接</text>
+<text class="ts" x="40" y="140">粒度变化：Q8.8 步长 1/256 → Q4.1 步长 0.5，舍入由 +64 保证 ±0.25 内</text>
+</svg>
+<p class="a">电路要点：一次换算 = 一个 17bit 加法 + 常数移位 + 两个常数比较。每个字节到达时同步调用，38 次函数调用是 38 份硬件副本（automatic function 不共享）。</p>
+</section>
+
+<h2>八、按键与输出</h2>
+
+<section class="qa" id="q44">
+<h3>Q44 · 80ms 消抖的数学阈值怎么定？key1_fall 的边沿检测用了几拍？</h3>
+<p class="m">数学：机械按键抖动典型 1–20ms，取 80ms 余量充足。4×10⁶ clk = 80ms@50MHz。边沿检测 = 打两拍后做 key_qq &amp; ~key_q（前拍 1 后拍 0 = 下降沿），恰好 1 拍宽脉冲。</p>
+<pre>// ldpc_board_top.v:103-113
+if (key1_n == key_d) db_cnt <= 23'd0;            // 电平稳定→计数清零
+else if (db_cnt == 23'd4000000) key_d <= key1_n; // 80ms 不变→采纳
+else                 db_cnt <= db_cnt + 23'd1;
+key_q  <= key_d;
+key_qq <= key_q;
+wire key1_fall = key_qq & ~key_q;                 // 下降沿，1 拍脉冲</pre>
+<svg viewBox="0 0 680 160">
+<text class="ts" x="50" y="28">key1_n: ─┐┌┐┌─┐┌────（抖动 &lt;20ms）────────────</text>
+<text class="ts" x="50" y="52">计数器：抖动期反复清零，稳定后数到 4×10⁶</text>
+<rect class="yel" x="50" y="64" width="120" height="30" rx="5"/><text class="ts" x="62" y="84">==4000000 ?</text>
+<rect class="blue" x="220" y="64" width="120" height="30" rx="5"/><text class="ts" x="248" y="84">key_d 采纳</text>
+<rect class="reg" x="390" y="64" width="60" height="30" rx="5"/><text class="ts" x="398" y="84">key_q</text>
+<rect class="reg" x="480" y="64" width="60" height="30" rx="5"/><text class="ts" x="488" y="84">key_qq</text>
+<circle cx="600" cy="79" r="15" fill="#dbeafe" stroke="#2563eb"/><text class="ts" x="588" y="84">AND</text>
+<line class="w" x1="170" y1="79" x2="220" y2="79"/><line class="w" x1="340" y1="79" x2="390" y2="79"/><line class="w" x1="450" y1="79" x2="480" y2="79"/><line class="wb" x1="540" y1="72" x2="585" y2="76"/><line class="wb" x1="540" y1="88" x2="585" y2="82"/>
+<text class="tb" x="50" y="130">key1_fall：key_qq=1 且 key_q=0 → 恰好 1 拍宽（防多次触发 demo 帧）</text>
+<text class="ts" x="50" y="150">23bit 计数器 + 2 级打拍 = 消抖+边沿全部电路</text>
+</svg>
+<p class="a">电路要点：抖动是时域噪声，「清零式」计数器把它变成「稳定时长门槛」判决——比任何模拟 RC 滤波都可控可移植。</p>
+</section>
+
+<section class="qa" id="q45">
+<h3>Q45 · 4 个 LED 的译码逻辑里，`syndrome_weight == 0` 的比较器成本是多少？</h3>
+<p class="m">数学：4bit 与常数 0 比较 = 4 输入或非 = 1 个 LUT6。LED 低有效 → 输出取反（~），取反在电路上就是让 LUT 真值表写反，仍然 1 个 LUT。</p>
+<pre>// ldpc_board_top.v:246-249
+assign led_n[0] = ~result_valid;                       // LED1 完成
+assign led_n[1] = ~(result_valid && (syndrome_weight == 4'd0)); // LED2 全对
+assign led_n[2] = ~busy_dec;                           // LED3 忙
+assign led_n[3] = ~rx_valid;                           // LED4 收包闪烁</pre>
+<svg viewBox="0 0 680 130">
+<rect class="gray" x="50" y="26" width="120" height="30" rx="5"/><text class="ts" x="64" y="46">syndrome_weight[3:0]</text>
+<rect class="yel" x="220" y="26" width="130" height="30" rx="5"/><text class="ts" x="244" y="46">NOR4 == 0 ?</text>
+<rect class="blue" x="400" y="26" width="120" height="30" rx="5"/><text class="ts" x="420" y="46">AND result_valid</text>
+<line class="w" x1="170" y1="41" x2="220" y2="41"/><line class="w" x1="350" y1="41" x2="400" y2="41"/>
+<rect class="green" x="560" y="26" width="90" height="30" rx="5"/><text class="ts" x="576" y="46">led_n[1]</text>
+<text class="tb" x="50" y="100">「校验全过」的数学条件 (Hx̂=0) 到硬件 = 1 个 LUT6 + 1 个与门</text>
+<text class="ts" x="50" y="122">低有效 LED：真值表取反写进同一个 LUT，不额外加非门</text>
+</svg>
+<p class="a">电路要点：板级外设的「逻辑」小到可以忽略，但它们让 syndrome_weight 这个纯数学量变成肉眼可见的验收信号。</p>
+</section>
+
+<h2>九、资源与总线</h2>
+
+<section class="qa" id="q46">
+<h3>Q46 · `x[0:132]` 这 798 个 FF 为什么存在？数学上它是「数据一致性快照」吗？</h3>
+<p class="m">数学：是。加法树要算整整一拍（ce 拍），期间 mvm_input 若变化，树的不同层会读到不同版本——组合树要求输入在整个求值期间不变。x[] 是「采样快照」：request_valid 时锁住 133×6 bit，之后 133 路并行供数。</p>
+<pre>// ldpc_mvm.v:22, 47-51
+reg signed [W-1:0] x [0:132];       // 133×6 = 798 FF，占全片 ~44%
+...
+if (request_valid) begin
+    stage_q <= stage_a5;
+    for (i = 0; i < 133; i = i + 1)
+        x[i] <= mvm_input[i*W +: W];  // 整帧快照，一拍锁完
+end</pre>
+<svg viewBox="0 0 680 160">
+<text class="ts" x="50" y="26">ce 拍 0（快照）→ ce 拍 1（加法树消费快照）</text>
+<rect class="yel" x="50" y="40" width="200" height="36" rx="5"/><text class="ts" x="70" y="62">decoder 组合拼 mvm_input</text>
+<line class="wb" x1="250" y1="58" x2="300" y2="58"/><text class="ts" x="252" y="50">request_valid=1 拍</text>
+<rect class="reg" x="300" y="34" width="240" height="48" rx="6"/><text class="tb" x="330" y="56">x[0:132] 快照 FF 阵列</text>
+<text class="ts" x="330" y="74">133 列 × 6bit，ce 使能</text>
+<line class="wg" x1="540" y1="58" x2="580" y2="58"/>
+<rect class="green" x="580" y="40" width="70" height="36" rx="5"/><text class="ts" x="586" y="62">加法树</text>
+<text class="tb" x="50" y="120">代价 798 FF；收益：加法树输入整拍恒定，无竞态、无毛刺传播</text>
+<text class="tr" x="50" y="144">优化候选（v5）：mvm 内联进 decoder 可直接引用 beta/lch 寄存器，省掉这份快照</text>
+</svg>
+<p class="a">电路要点：798 FF 是「组合稳定性」的保险费。decoder 里其实已有同样数据（beta+lch），内联即可免交——这是当初为独立测试付出的模块边界税。</p>
+</section>
+
+<section class="qa" id="q47">
+<h3>Q47 · 一帧要多少个时钟周期？把 FSM 拍数账完整算一遍。</h3>
+<p class="m">数学：每轮迭代 = ISSUE_A2 + WAIT_A2 + ISSUE_A5 + WAIT_A5 = 4 个 ce 拍；6 轮 = 24 拍 + 受帧 1 拍 = 25 ce 拍。真实时间 = 25 × CE_DIV / 50MHz（CE_DIV=2 → 1µs；clk36 档约 0.69µs）。</p>
+<pre>// ldpc_decoder.v:154-160 —— 每轮收尾的分流
+iteration       <= it_q;
+iteration_valid <= 1'b1;
+if (it_q < max_it) begin
+    it_q  <= it_q + 4'd1;
+    phase <= S_ISSUE_A2;     // 回头继续
+end else
+    phase <= S_DONE;</pre>
+<svg viewBox="0 0 680 160">
+<text class="tb" x="50" y="26">ce 拍时间线（单轮）：</text>
+<rect class="blue" x="50" y="40" width="130" height="28" rx="4"/><text class="ts" x="66" y="58">ISSUE_A2 1拍</text>
+<rect class="green" x="185" y="40" width="130" height="28" rx="4"/><text class="ts" x="196" y="58">WAIT_A2 ≥1拍</text>
+<rect class="yel" x="320" y="40" width="130" height="28" rx="4"/><text class="ts" x="332" y="58">ISSUE_A5 1拍</text>
+<rect class="gray" x="455" y="40" width="130" height="28" rx="4"/><text class="ts" x="466" y="58">WAIT_A5 ≥1拍</text>
+<text class="tb" x="50" y="100">6 轮 × 4 = 24 拍 + 启动 1 拍 = 25 ce 拍</text>
+<rect class="yel" x="50" y="112" width="300" height="28" rx="5"/><text class="t" x="70" y="131">t_frame = 25 × CE_DIV × T_clk50</text>
+<text class="ts" x="50" y="152">每轮内的 95 条边全部并行 → 拍数与边数无关（这是「面积换拍数」的拍数面）</text>
+</svg>
+<p class="a">电路要点：WAIT 状态最少 1 拍（mvm_valid 与 request 恰好错 1 拍）。FSM 拍数是常数，不随数据变化——确定性时延，对 URLLC 类应用是加分项。</p>
+</section>
+
+<section class="qa" id="q48">
+<h3>Q48 · 全设计为什么 0 个 DSP48？「乘法」都去哪了？</h3>
+<p class="m">数学：min-sum 的全部算子 = 加、减、取绝对值、比较、取负、异或——没有一次乘法。唯一像乘法的 ×0.5 是 >>>1（移位）、×2 是 <<<1。DSP48 专门吃 a×b+c，这里无单可点。</p>
+<pre>// 全部算子清单（对照代码）：
+//   加/减   → CARRY4 进位链（mvm 249 个、popcount 树）
+//   比较min → LUT6（minsum 比较树）
+//   abs/取负→ LUT + 进位（sat_abs / 条件取反）
+//   ×0.5    → >>>1 重新接线（decoder:80）
+//   ×2      → <<<1 + 饱和（clip.vh:25）
+//   GF(2)   → XOR2 → LUT6（syndrome / minsum 符号）</pre>
+<svg viewBox="0 0 680 150">
+<rect class="blue" x="50" y="30" width="150" height="70" rx="6"/><text class="tb" x="76" y="52">算子 → 资源映射</text>
+<text class="ts" x="62" y="72">加法 → CARRY4</text><text class="ts" x="62" y="90">比较/XOR → LUT6</text>
+<rect class="red" x="260" y="30" width="160" height="70" rx="6"/><text class="tb" x="290" y="52">DSP48 ✗ 0 个</text>
+<text class="ts" x="272" y="72">无 a×b 形式的运算</text>
+<text class="ts" x="272" y="90">×0.5 是移位不是乘法</text>
+<rect class="green" x="470" y="30" width="170" height="70" rx="6"/><text class="tb" x="500" y="52">网表实证</text>
+<text class="ts" x="482" y="72">RAMB 0、LUTRAM 0</text>
+<text class="ts" x="482" y="90">DSP48 0、CARRY4 2134</text>
+<text class="tb" x="50" y="132">min-sum 之所以是 FPGA 友好算法：它把「软积」换成了 min——乘法器大户变比较器</text>
+</svg>
+<p class="a">电路要点：算法选型即资源选型。若用 BP（和积）算法，τ·β 的浮点乘会真的吃 DSP；min-sum 的数学近似直接把 DSP 预算清零。</p>
+</section>
+
+<section class="qa" id="q49">
+<h3>Q49 · `mvm_input[i*W +: W]` 这种「变址切片」在电路里怎么落地？</h3>
+<p class="m">数学：indexed part-select。i 是 elaboration 期整数变量（for 展开）→ 每次展开实例里 i 是字面量 → 切片是固定 [6i+5:6i] 位段 → 一组固定连线。若 i 真是运行期变量，才会生成移位器/MUX 网络。</p>
+<pre>// ldpc_decoder.v:84-85（写侧）
+mvm_input[(95+i)*W +: W] = lch[i];
+// ldpc_minsum.v:21（读侧，generate 展开）
+assign alpha[gi] = alpha_flat[gi*W +: W];   // genvar gi 也是展开期常数</pre>
+<svg viewBox="0 0 680 150">
+<text class="tb" x="50" y="26">798bit 扁平总线 mvm_input[797:0]（133×6：前 95 段 β、后 38 段 lch）</text>
+<rect class="gray" x="50" y="40" width="580" height="30" rx="5"/>
+<rect class="green" x="50" y="40" width="380" height="30" rx="0"/>
+<line class="wb" x1="130" y1="40" x2="130" y2="90"/><line class="wb" x1="250" y1="40" x2="250" y2="90"/><line class="wb" x1="370" y1="40" x2="370" y2="90"/><line class="wb" x1="430" y1="40" x2="430" y2="90"/><line class="wb" x1="550" y1="40" x2="550" y2="90"/>
+<text class="ts" x="104" y="106">[5:0]</text><text class="ts" x="224" y="106">[11:6]</text><text class="ts" x="344" y="106">…</text><text class="ts" x="404" y="106">[569:564]</text><text class="ts" x="524" y="106">[575:570]</text>
+<text class="ts" x="92" y="126">→ β[0]</text><text class="ts" x="212" y="126">→ β[1]</text><text class="ts" x="338" y="126">… β[94]</text><text class="ts" x="386" y="126">→ lch[0]</text><text class="ts" x="508" y="126">→ lch[1]</text>
+<text class="tb" x="500" y="86">前 95 段 = β（>>>1）</text>
+<text class="ts" x="500" y="146">后 38 段 = lch（decoder:84-85）</text>
+</svg>
+<p class="a">电路要点：扁平总线 + 常数切片 = 用线序编码二维数组。mvm_input 是 133×6=798bit（β 占段 0–94、lch 占段 95–132）；570bit=95×6 是回程 mvm_data/alpha_flat 的宽度。RAM 消失后，「存储」只剩「排线」——这是 95 项边表和 133 项输入共同的归宿。</p>
+</section>
+
+<h2>十、验证</h2>
+
+<section class="qa" id="q50">
+<h3>Q50 · v3.1 那个「integer 变量做位选」的 bug，为什么综合对、XSim 错？电路怎么解释？</h3>
+<p class="m">数学：`syndrome_bits[c] = parity` 里 c 是运行期整数变量，LHS 位选需要 13:1 MUX 阵列（写侧译码）。综合器按语义展开 13 次赋值、每次 c 为常数 → 13 棵正确的树。XSim 2018.3 行为仿真对「变量位选 LHS 的多次赋值」调度有缺陷 → 13 位全被最后一次（bit0 的值）覆盖。</p>
+<pre>// ldpc_syndrome.v:3-6 注释记录的症状
+// 原循环版 `syndrome_bits[c] = parity`（整数 c 做位选 LHS）
+// 在 XSim 2018.3 行为仿真中出错位选——症状:
+// syndrome_bits 变成 bit0 奇偶值复制 13 份 (0 或 8191),
+// 而 syndrome_weight 一直正确; 综合结果不受影响
+// v3.1 修复：展开为 13 条常数索引赋值（17-29 行）</pre>
+<svg viewBox="0 0 680 170">
+<rect class="red" x="50" y="30" width="270" height="90" rx="8"/><text class="tb" x="70" y="52">XSim 行为仿真 ✗</text>
+<text class="ts" x="66" y="74">变量位选 LHS：建模成 13:1 写 MUX</text>
+<text class="ts" x="66" y="94">调度缺陷 → 13 位同写一个值</text>
+<text class="ts" x="66" y="112">症状：0 或 8191（bit0 复制 13 份）</text>
+<rect class="green" x="360" y="30" width="270" height="90" rx="8"/><text class="tb" x="380" y="52">综合网表 ✓（两版都对）</text>
+<text class="ts" x="376" y="74">13 次循环展开，c 每次都是常数</text>
+<text class="ts" x="376" y="94">→ 13 棵独立 XOR 树，无写 MUX</text>
+<text class="ts" x="376" y="112">syndrome_weight 一直正确佐证了这点</text>
+<text class="tb" x="50" y="152">修复 = 把「变量位选」改写成 13 条常数赋值：语义相同，但绕开仿真器建模缺陷</text>
+</svg>
+<p class="a">电路要点：同一个 RTL 文本，综合前端和仿真器走的是两套求值引擎。「综合对、仿真错」永远指向建模语义的边角——常数展开是最稳的写法，也让 13 棵树在代码里肉眼可见。</p>
+</section>
+
+<div class="foot">rtl_version4 · 50问50答 · 生成于 2026-09-28 · 配套逐代码块解读见同目录 RTL代码块解读.md · 图解总览见 RTL图解.html</div>
+</body>
+</html>

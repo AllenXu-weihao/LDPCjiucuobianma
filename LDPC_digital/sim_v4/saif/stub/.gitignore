@@ -1,0 +1,16 @@
+# MVM-stub 差值实验：运行时生成的中间产物（体积大，随时可重跑再生成，不进仓库）
+saif_work_stub/
+ldpc_board_top_v4_stub_funcsim.v
+ldpc_decode_v4_stub.saif
+saif_hier_v4.vh
+
+# 仿真器杂项
+xsim.dir/
+*.jou
+*.log
+*.pb
+*.wdb
+
+# 注意：结论产物要提交，不要加进忽略
+#   ldpc_board_top_v4_power_saif_stub_<档>.rpt   ← SAIF 反标功耗报告
+#   mvm_cost_result.md                            ← compare_mvm_cost.py 的输出

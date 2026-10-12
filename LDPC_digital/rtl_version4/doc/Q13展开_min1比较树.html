@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Q13展开 · 每行 8 输入取 min1：链式扫描、哨兵与锦标赛树</title>
+<style>
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#f6f4ef;color:#1e293b;max-width:960px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:23px;color:#0f4c81;border-bottom:3px solid #0f4c81;padding-bottom:10px}
+h1 small{display:block;font-size:13px;color:#64748b;font-weight:normal;margin-top:6px}
+h2{font-size:17px;color:#7c2d12;margin:32px 0 8px;background:#fef3c7;display:inline-block;padding:4px 14px;border-radius:6px}
+.sec{background:#fff;border:1px solid #e2ddd2;border-radius:10px;padding:18px 22px 14px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.m{color:#7c2d12;font-size:13.5px;margin:8px 0;background:#fff7ed;border-left:3px solid #fb923c;padding:8px 12px;border-radius:0 6px 6px 0}
+pre{background:#f1f5f9;border:1px solid #dbe2ea;border-radius:8px;padding:10px 14px;font:12px/1.55 Consolas,"Courier New",monospace;overflow-x:auto;margin:10px 0}
+pre b{color:#b91c1c}
+svg{width:100%;height:auto;background:#fffdf9;border:1px dashed #d8d2c4;border-radius:8px;margin-top:10px}
+.a{color:#334155;font-size:13.5px;border-left:3px solid #f59e0b;padding-left:10px;margin:10px 0 2px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin:10px 0}
+th{background:#0f4c81;color:#fff;padding:6px 10px;text-align:left}
+td{border:1px solid #dbe2ea;padding:5px 10px;background:#fff}
+tr:nth-child(even) td{background:#f8fafc}
+.hl{background:#fef9c3 !important;font-weight:bold}
+rect.blue{fill:#dbeafe;stroke:#2563eb;stroke-width:1.2}
+rect.green{fill:#dcfce7;stroke:#16a34a;stroke-width:1.2}
+rect.gray{fill:#e2e8f0;stroke:#64748b;stroke-width:1.2}
+rect.yel{fill:#fef3c7;stroke:#d97706;stroke-width:1.2}
+rect.red{fill:#fee2e2;stroke:#dc2626;stroke-width:1.2}
+rect.reg{fill:#f1f5f9;stroke:#475569;stroke-width:1.4}
+.w{stroke:#475569;stroke-width:1.4;fill:none}
+.wh{stroke:#dc2626;stroke-width:2;fill:none}
+.wg{stroke:#16a34a;stroke-width:2;fill:none}
+.wb{stroke:#2563eb;stroke-width:2;fill:none}
+.wo{stroke:#d97706;stroke-width:2;fill:none}
+text{font-family:inherit}
+.t{font-size:12px;fill:#1e293b}
+.ts{font-size:10.5px;fill:#64748b}
+.tb{font-size:12px;font-weight:bold;fill:#1e293b}
+.tr{font-size:11px;fill:#b91c1c}
+.tg{font-size:11px;fill:#166534}
+.tw{font-size:11px;fill:#fff}
+.foot{margin-top:36px;color:#64748b;font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<h1>Q13 展开 · 每行 8 输入取 min1：RTL 真实综合成「链」，树只是理论下界<small>ldpc_minsum.v:48-88 逐段拆解 · 数学→硬件形状的三个修正</small></h1>
+
+<div class="sec">
+<h2>1 · 数学起点：为什么幅值更新只需要 min1 和 min2</h2>
+<p class="m">严格的和积（BP）校验更新要在 tanh 域做乘法：tanh(β/2) = Π tanh(αⱼ/2)。min-sum 用两步近似把它打散：① tanh 单调 ⇒ 乘积的符号 = 符号异或；② |tanh(x/2)| 随 |x| 单调上升 ⇒ 乘积的模被 <b>最小的 |α| 项主导</b>，其余项近似为 1。于是幅值 = min1（最小值），排除自己时退用 min2。</p>
+<pre>// ldpc_minsum.v:2 —— 金标对齐
+// Digital check-node Min-Sum. MATLAB: ldpc_check_node_minsum_fpga.m
+// 幅值支路只用两个数：min_v（最小）、second_v（次小）
+// 符号支路只用一个数：total_sign（负号个数的奇偶）</pre>
+<svg viewBox="0 0 680 150">
+<text class="tb" x="40" y="28">近似链条：</text>
+<text class="t" x="40" y="56">Π tanh(|αⱼ|/2)  ≈  tanh(min|αⱼ| / 2)  ×  (其余项 ≈ 1)</text>
+<text class="ts" x="40" y="84">严格 BP 要 13×8 个 tanh LUT —— min-sum 全部换成「比较」</text>
+<rect class="red" x="40" y="100" width="240" height="30" rx="5"/><text class="t" x="60" y="120">BP：tanh 查表 + 乘法（要 DSP）</text>
+<rect class="green" x="310" y="100" width="300" height="30" rx="5"/><text class="t" x="330" y="120">min-sum：6bit 比较（纯 LUT，0 DSP）</text>
+</svg>
+<p class="a">电路要点：这个数学近似就是 Q48「0 个 DSP」的根源——min 一词把乘法问题变成了比较问题。代价是等效 0.093~0.154 dB（证明2），换来整个幅值支路只剩比较器。</p>
+</div>
+
+<div class="sec">
+<h2>2 · 重要澄清：RTL 循环综合出来是「链」，不是母篇画的树</h2>
+<p class="m">`for (k=0..7)` 里 min_v/second_v/min_pos 是<b>被反复覆盖的状态</b>——这是打擂台（running scan），展开后是 8 段串联回路，不是 3 级平衡树。树的 3 级（log₂8）是数学下界，需要手工改写成 pair-merge 才能得到。</p>
+<pre>// ldpc_minsum.v:59-73 —— 状态被覆盖 ⇒ 链式依赖
+for (k = 0; k < 8; k = k + 1) begin
+    if (k < deg) begin
+        aval = alpha[ldpc_chk_edge(c[3:0], k[2:0])];
+        ...
+        if (abs_v < min_v) begin
+            second_v = min_v;   // ← 依赖上一轮 k-1 的 min_v
+            min_v    = abs_v;   // ← 依赖上一轮 k-1 的 min_v
+            min_pos  = k;
+        end else if (abs_v < second_v) begin
+            second_v = abs_v;
+        end
+    end
+end
+// 每段的输入里有上一段的输出 ⇒ 只能串联，第 k 段等第 k-1 段</pre>
+<svg viewBox="0 0 680 220">
+<rect class="blue" x="40" y="40" width="70" height="34" rx="5"/><text class="t" x="52" y="62">cell0</text>
+<rect class="blue" x="130" y="40" width="70" height="34" rx="5"/><text class="t" x="142" y="62">cell1</text>
+<rect class="blue" x="220" y="40" width="70" height="34" rx="5"/><text class="t" x="232" y="62">cell2</text>
+<rect class="gray" x="310" y="40" width="60" height="34" rx="5"/><text class="ts" x="322" y="62">…cell7</text>
+<line class="wh" x1="110" y1="57" x2="130" y2="57"/><line class="wh" x1="200" y1="57" x2="220" y2="57"/><line class="wh" x1="290" y1="57" x2="310" y2="57"/>
+<text class="tr" x="110" y="34">(min,second,pos) 逐段传递</text>
+<text class="ts" x="40" y="96">输入 |α0|…|α7| 各自从上方进对应的 cell（蓝箭头略）</text>
+<rect class="yel" x="420" y="30" width="230" height="90" rx="8"/>
+<text class="tb" x="436" y="52">链式：深度 = 8 段</text>
+<text class="ts" x="436" y="72">每段 2 个比较器 → 16 个/行</text>
+<text class="ts" x="436" y="92">RTL 字面综合就是这个形状</text>
+<text class="ts" x="436" y="112">13 行并行 × 8 段</text>
+<text class="tb" x="40" y="140">母篇那棵「3 级树」是锦标赛改写后的理想形状（见第 6 节）</text>
+<text class="tr" x="40" y="164">两者比较器总数几乎一样（16 vs 14/行），差在深度：8 段 vs 3 级</text>
+</svg>
+<p class="a">电路要点：这是本次展开最重要的修正——「软件循环看似一行、树形看似显然」，但状态覆盖决定了硬件拓扑。关键路径 26.25ns 里 minsum 的贡献按<b>链深</b>算，不是树深。</p>
+</div>
+
+<div class="sec">
+<h2>3 · 单个 cell 的内部电路：2 个比较器 + 3 组选择器</h2>
+<p class="m">每段做一次「新值挑战擂台」：先问 abs_v &lt; min_v（夺魁 → 旧冠军降为次名），否则问 abs_v &lt; second_v（仅刷新次名）。两个 6bit 比较器 + min_v/second_v/min_pos 三组 2:1 MUX。</p>
+<pre>// ldpc_minsum.v:65-71 —— 一段的全部逻辑
+if (abs_v < min_v) begin
+    second_v = min_v;  min_v = abs_v;  min_pos = k;
+end else if (abs_v < second_v) begin
+    second_v = abs_v;
+end</pre>
+<svg viewBox="0 0 680 230">
+<text class="tb" x="40" y="26">cell（一段擂台）</text>
+<rect class="gray" x="40" y="40" width="90" height="28" rx="5"/><text class="t" x="56" y="59">abs_v 新值</text>
+<rect class="blue" x="190" y="34" width="120" height="28" rx="5"/><text class="ts" x="204" y="53">比较器 a&lt;min_v ?</text>
+<rect class="blue" x="190" y="90" width="120" height="28" rx="5"/><text class="ts" x="204" y="109">比较器 a&lt;second_v?</text>
+<rect class="yel" x="370" y="34" width="130" height="28" rx="5"/><text class="ts" x="386" y="53">min_v ← a / 保持</text>
+<rect class="yel" x="370" y="64" width="130" height="28" rx="5"/><text class="ts" x="380" y="83">second ← 旧min/a/保持</text>
+<rect class="yel" x="370" y="94" width="130" height="28" rx="5"/><text class="ts" x="390" y="113">min_pos ← k / 保持</text>
+<line class="wb" x1="130" y1="48" x2="190" y2="48"/><line class="wh" x1="310" y1="48" x2="370" y2="48"/>
+<line class="w" x1="130" y1="48" x2="130" y2="104"/><line class="w" x1="130" y1="104" x2="190" y2="104"/>
+<line class="wo" x1="310" y1="104" x2="370" y2="78"/>
+<text class="ts" x="520" y="53">夺魁路径（绿）</text>
+<text class="ts" x="520" y="98">屈居路径（橙）</text>
+<text class="ts" x="40" y="150">6bit 比较器 = 逐位 LUT6 + 进位判定（借位）；两段比较器并行出，MUX 由两个比较结果联合控制</text>
+<text class="tb" x="40" y="180">min_pos 只在夺魁时更新 ⇒ 「第一个最小值」的先到先得语义由链序天然保证</text>
+<text class="ts" x="40" y="204">（min_pos 是 3bit 的 k，后面输出级拿它和每条边的 k 比较，驱动 Q14 的 2:1 MUX）</text>
+</svg>
+<p class="a">电路要点：注意第二个比较器在夺魁时被「旁路」（旧 min 直接降位），两路条件互斥——这就是为什么每段 2 个比较器而不是 3 个。</p>
+</div>
+
+<div class="sec">
+<h2>4 · 哨兵 +63 与「缺员」行：数学保证 deg&lt;8 时结果正确</h2>
+<p class="m">行重只有 7 或 8，循环固定跑 8 圈，k≥deg 的圈被 if 挡在门外。初始 min_v = second_v = +63：任何真实 |α| ≤ 31（饱和上限）都必然小于哨兵 ⇒ 第一名诚实的位永远有人。哨兵的选择由数学 Range 论证钉死：+31 是全图最大可能幅值，63 = 不可能值。</p>
+<pre>// ldpc_minsum.v:55-56
+min_v    = {1'b0, {W-1{1'b1}}};  // 6'b011111 = +63
+second_v = {1'b0, {W-1{1'b1}}};  // 同上
+// ldpc_params.vh:22 —— 幅值上界
+localparam signed [LDPC_W-1:0] LDPC_CLIP_POS = 6'sd31;  // |α| ≤ 31 &lt; 63 ✓</pre>
+<svg viewBox="0 0 680 150">
+<text class="ts" x="40" y="28">deg=7 的行：cell7 的输入被循环条件挡掉 ⇒ cell7 直通上一段状态</text>
+<rect class="green" x="40" y="44" width="180" height="30" rx="5"/><text class="ts" x="56" y="64">7 个真值进场，擂台正常</text>
+<rect class="gray" x="250" y="44" width="200" height="30" rx="5"/><text class="ts" x="266" y="64">cell7：无挑战者，状态直通</text>
+<line class="w" x1="220" y1="59" x2="250" y2="59"/>
+<text class="tb" x="40" y="112">若哨兵取小了（如 +31）：全部真值打平哨兵，min_pos 停在 0，排除逻辑错乱</text>
+<text class="tg" x="40" y="136">+63 由「|α|≤31 的上界证明」背书，不是一个随手常数</text>
+</svg>
+<p class="a">电路要点：cell7 在 deg=7 行里是纯导线（0 门）——13 行里有 9 行白赚一段直通。这是「循环上界 8、实际 deg 7/8」在电路上的残余价值。</p>
+</div>
+
+<div class="sec">
+<h2>5 · 并列最小值（ties）：严格小于号免费送的收敛性</h2>
+<p class="m">两个输入相等且同为最小时（如 |α|=3,3）：第二圈 3 &lt; 3 为假 → 不夺魁；3 &lt; 63 为真 → second 也变 3。结果 min2 = min1。排除逻辑（Q14）给 argmin 边发 second = 3，恰等于「其余项的真实最小」——语义自动正确。</p>
+<pre>// 严格小于的两种走向：
+// 挑战值 == min  →  else if 分支 → second_v = abs_v  ⇒ min2 = min1 ✓
+// 挑战值 >  min  →  只有更大才动 second，不破坏秩序 ✓
+// 若误写成 <=：min_pos 被后到的并列值抢走，「排除自己」会排错边 ✗</pre>
+<svg viewBox="0 0 680 130">
+<text class="tb" x="40" y="28">ties 演算：|α| = [3, 3, 9, …]</text>
+<text class="t" x="40" y="56">cell0: min=3, second=63, pos=0</text>
+<text class="t" x="40" y="80">cell1: 3&lt;3 假 → 3&lt;63 真 → second=3（min2=min1）✓</text>
+<text class="tg" x="40" y="108">边0 被排除拿 second=3 = 其余真实最小 ⇒ 消息仍然正确</text>
+<text class="tr" x="460" y="80">写成 <= 会把 pos 抢成 1，</text>
+<text class="tr" x="460" y="100">排除边1 时发的却是并列值，</text>
+<text class="tr" x="460" y="118">恰逢二值并列时无害、不并列时致命</text>
+</svg>
+<p class="a">电路要点：一个不等号的严格性承担了「并列鲁棒性」，没有额外硬件。改写锦标赛树时这条必须保住：merge 单元要统一「左子优先」的平局规则。</p>
+</div>
+
+<div class="sec">
+<h2>6 · 锦标赛树：3 级的理论下界，什么时候值得手工改写</h2>
+<p class="m">把「(min1, min2, argmin) 三元组」做成可结合的 merge 算子：两个三元组合并成一个（4 个候选、2 个比较器 + 选择）。8 输入 = 7 个 merge 单元、3 级。深度 8 → 3，代价是三元组布线复杂、平局规则要小心。</p>
+<pre>// merge 算子（伪码）——两个三元组合并：
+// M(L=(a1,a2,pa), R=(b1,b2,pb)) =
+//   min1 = min(a1,b1), argmin = 对应 pa/pb
+//   min2 = 三选二次小：max(min(a1,b1), 其余两个候选的次小)
+// 平局规则：a1==b1 时 argmin 取左（pa），与链式「先到先得」一致</pre>
+<svg viewBox="0 0 680 250">
+<g><rect class="gray" x="40" y="30" width="56" height="24" rx="4"/><text class="ts" x="50" y="46">|α0|</text><rect class="gray" x="106" y="30" width="56" height="24" rx="4"/><text class="ts" x="116" y="46">|α1|</text><rect class="gray" x="172" y="30" width="56" height="24" rx="4"/><text class="ts" x="182" y="46">|α2|</text><rect class="gray" x="238" y="30" width="56" height="24" rx="4"/><text class="ts" x="248" y="46">|α3|</text><rect class="gray" x="304" y="30" width="56" height="24" rx="4"/><text class="ts" x="314" y="46">|α4|</text><rect class="gray" x="370" y="30" width="56" height="24" rx="4"/><text class="ts" x="380" y="46">|α5|</text><rect class="gray" x="436" y="30" width="56" height="24" rx="4"/><text class="ts" x="446" y="46">|α6|</text><rect class="gray" x="502" y="30" width="56" height="24" rx="4"/><text class="ts" x="512" y="46">|α7|</text></g>
+<circle cx="101" cy="88" r="14" fill="#dbeafe" stroke="#2563eb"/><text class="ts" x="90" y="92">M</text><circle cx="233" cy="88" r="14" fill="#dbeafe" stroke="#2563eb"/><text class="ts" x="222" y="92">M</text><circle cx="367" cy="88" r="14" fill="#dbeafe" stroke="#2563eb"/><text class="ts" x="356" y="92">M</text><circle cx="499" cy="88" r="14" fill="#dbeafe" stroke="#2563eb"/><text class="ts" x="488" y="92">M</text>
+<circle cx="167" cy="140" r="14" fill="#dbeafe" stroke="#2563eb"/><text class="ts" x="156" y="144">M</text><circle cx="433" cy="140" r="14" fill="#dbeafe" stroke="#2563eb"/><text class="ts" x="422" y="144">M</text>
+<circle cx="300" cy="190" r="16" fill="#fee2e2" stroke="#dc2626"/><text class="tb" x="288" y="195">(m1,m2,p)</text>
+<text class="tb" x="600" y="90">3 级</text><text class="ts" x="600" y="108">7 个 M 单元</text><text class="ts" x="600" y="126">每个 M = 2 比较器</text><text class="ts" x="600" y="144">共 14 比较/行</text>
+<table style="margin-top:12px">
+<tr><th>形状</th><th>深度/行</th><th>6bit 比较器/行</th><th>平局语义</th><th>适用</th></tr>
+<tr><td>链式（RTL 现状）</td><td>8 段</td><td>16</td><td>先到先得，自动正确</td><td class="hl">当前：12.5/25MHz 档毫无压力</td></tr>
+<tr><td>锦标赛树</td><td>3 级</td><td>14</td><td>需手工定左优先</td><td>仅当冲 36MHz+ 且综合器不重排时</td></tr>
+</table>
+</svg>
+<p class="a">电路要点：决策规则——先看时序报告。如果 WNS 已为正（ce2/ce4 档实测 +7.0/+7.6ns），链深不是瓶颈，改树纯属自找风险；只有 clk36 之后再往上冲 Fmax 时它才进入候选清单。</p>
+</div>
+
+<div class="sec">
+<h2>7 · 全片账：minsum 模块的资源与在关键路径里的位置</h2>
+<p class="m">13 行并行：链式 13×16 = 208 个 6bit 比较器（树形 182 个）。每个 6bit 比较器 ≈ 6 个 LUT6 + 少量进位 ⇒ minsum 幅值支路 ≈ 1200~1300 LUT，加符号支路（177 XOR ≈ 40 LUT）与 95 个输出 MUX/取反，合计约 1400~1500 LUT——占报告 LUT≈5340 的 25~28%。</p>
+<pre>// 关键路径全景（β → 回到 β 的一个 ce 拍内）：
+// beta FF → A2 加法树(154) → α 组合线 → minsum 链(8 段) → 排除 MUX → 取反 → β 回写
+//                                              ↑ 本篇主角在这</pre>
+<svg viewBox="0 0 680 170">
+<rect class="blue" x="40" y="36" width="150" height="34" rx="5"/><text class="ts" x="62" y="58">A2 树 154 加法器</text>
+<rect class="red" x="220" y="36" width="170" height="34" rx="5"/><text class="tw" x="244" y="58">minsum 链 8 段/行</text>
+<rect class="green" x="420" y="36" width="130" height="34" rx="5"/><text class="ts" x="436" y="58">排除+取反 95 路</text>
+<line class="wb" x1="190" y1="53" x2="220" y2="53"/><line class="wh" x1="390" y1="53" x2="420" y2="53"/>
+<rect class="reg" x="580" y="36" width="70" height="34" rx="5"/><text class="t" x="596" y="58">β FF</text>
+<line class="w" x1="550" y1="53" x2="580" y2="53"/>
+<text class="tb" x="40" y="110">资源分配估算：minsum ≈ 全片 LUT 的 1/4，是「面积大户第二名」（第一名是 A2 树）</text>
+<text class="ts" x="40" y="136">若未来改锦标赛树：LUT 省 ~170 个（208→182 比较器），深度 8→3，是「深度换布线复杂度」的交易</text>
+</svg>
+<p class="a">电路要点：minsum 在设计里是「算法收益/硬件成本」比最好的一段——数学上一次 tanh 乘积近似，硬件上整片没有 DSP、没有乘法，只剩比较和选择。</p>
+</div>
+
+<div class="sec">
+<h2>8 · 收拢：三个修正句</h2>
+<svg viewBox="0 0 680 160">
+<text class="tb" x="40" y="30">① 母篇的「3 级树」是锦标赛理想形；RTL 字面综合是 8 段链（状态覆盖决定拓扑）</text>
+<text class="tb" x="40" y="62">② 哨兵 +63 不是随手常数，由 |α|≤31 的上界证明背书；deg&lt;8 的行 cell7 直通省门</text>
+<text class="tb" x="40" y="94">③ 严格小于号免费处理并列最小值；锦标赛改写必须复刻「左优先」平局规则</text>
+<text class="tg" x="40" y="134">决策：ce2/ce4 档 WNS 大幅为正 ⇒ 链式保留；冲更高 Fmax 时才换树</text>
+</svg>
+</div>
+
+<div class="foot">rtl_version4 · Q13 展开篇 · 2026-09-28 · 母篇见 50问50答_数学到电路.html · 姊妹篇 Q12展开_A5与A2.html · 代码 ldpc_minsum.v:36-88</div>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Q12展开 · A5 为什么是 95 个加法器 · 与 A2「除自己」的转置关系</title>
+<style>
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#f6f4ef;color:#1e293b;max-width:960px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:23px;color:#0f4c81;border-bottom:3px solid #0f4c81;padding-bottom:10px}
+h1 small{display:block;font-size:13px;color:#64748b;font-weight:normal;margin-top:6px}
+h2{font-size:17px;color:#7c2d12;margin:32px 0 8px;background:#fef3c7;display:inline-block;padding:4px 14px;border-radius:6px}
+.sec{background:#fff;border:1px solid #e2ddd2;border-radius:10px;padding:18px 22px 14px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.m{color:#7c2d12;font-size:13.5px;margin:8px 0;background:#fff7ed;border-left:3px solid #fb923c;padding:8px 12px;border-radius:0 6px 6px 0}
+pre{background:#f1f5f9;border:1px solid #dbe2ea;border-radius:8px;padding:10px 14px;font:12px/1.55 Consolas,"Courier New",monospace;overflow-x:auto;margin:10px 0}
+pre b{color:#b91c1c}
+svg{width:100%;height:auto;background:#fffdf9;border:1px dashed #d8d2c4;border-radius:8px;margin-top:10px}
+.a{color:#334155;font-size:13.5px;border-left:3px solid #f59e0b;padding-left:10px;margin:10px 0 2px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin:10px 0}
+th{background:#0f4c81;color:#fff;padding:6px 10px;text-align:left}
+td{border:1px solid #dbe2ea;padding:5px 10px;background:#fff}
+tr:nth-child(even) td{background:#f8fafc}
+.hl{background:#fef9c3 !important;font-weight:bold}
+rect.blue{fill:#dbeafe;stroke:#2563eb;stroke-width:1.2}
+rect.green{fill:#dcfce7;stroke:#16a34a;stroke-width:1.2}
+rect.gray{fill:#e2e8f0;stroke:#64748b;stroke-width:1.2}
+rect.yel{fill:#fef3c7;stroke:#d97706;stroke-width:1.2}
+rect.red{fill:#fee2e2;stroke:#dc2626;stroke-width:1.2}
+rect.reg{fill:#f1f5f9;stroke:#475569;stroke-width:1.4}
+.w{stroke:#475569;stroke-width:1.4;fill:none}
+.wh{stroke:#dc2626;stroke-width:2;fill:none}
+.wg{stroke:#16a34a;stroke-width:2;fill:none}
+.wb{stroke:#2563eb;stroke-width:2;fill:none}
+.wo{stroke:#d97706;stroke-width:2;fill:none}
+text{font-family:inherit}
+.t{font-size:12px;fill:#1e293b}
+.ts{font-size:10.5px;fill:#64748b}
+.tb{font-size:12px;font-weight:bold;fill:#1e293b}
+.tr{font-size:11px;fill:#b91c1c}
+.tg{font-size:11px;fill:#166534}
+.foot{margin-top:36px;color:#64748b;font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<h1>Q12 展开 · A5 为什么是 95 个加法器，和 A2 的「除自己」差在哪<small>ldpc_mvm.v 逐行对照 · 一个变量节点 u0 的完整一轮 · 数学→账目→电路</small></h1>
+
+<div class="sec">
+<h2>1 · 先把两个「舞台」摆出来：一个变量节点在一轮里做两件事</h2>
+<p class="m">数学：变量节点 u0 挂 3 条边（连校验 c1、c2、c3——对应 β 边 0/1/2）和 1 个信道先验 λ0。一轮迭代里它要产出 4 个数：<b>3 个外信息 α（每条边一个，排除自己）</b>交给下一轮校验更新，和 <b>1 个后验 Λ（不排除自己）</b>用于硬判决。这就是 A2 和 A5。</p>
+<pre>// ldpc_mvm.v:57 —— 同一个 always 块，stage_q 决定走哪套
+if (req_q && !stage_q) begin        // ← A2 舞台：算 95 个 α
+    ...
+end else if (req_q && stage_q) begin // ← A5 舞台：算 38 个 Λ
+    ...
+end</pre>
+<svg viewBox="0 0 680 240">
+<circle cx="140" cy="120" r="34" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text class="tb" x="122" y="116">变量</text><text class="tb" x="126" y="132">u0</text>
+<circle cx="420" cy="40" r="24" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><text class="ts" x="396" y="44">校验 c?</text>
+<circle cx="470" cy="120" r="24" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><text class="ts" x="446" y="124">校验 c?</text>
+<circle cx="420" cy="200" r="24" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><text class="ts" x="396" y="204">校验 c?</text>
+<line class="wb" x1="172" y1="104" x2="396" y2="48"/><text class="ts" x="250" y="62">边0（β0）</text>
+<line class="wb" x1="174" y1="120" x2="446" y2="120"/><text class="ts" x="290" y="112">边1（β1）</text>
+<line class="wb" x1="172" y1="136" x2="396" y2="192"/><text class="ts" x="250" y="180">边2（β2）</text>
+<text class="ts" x="60" y="200">λ0 信道先验（不走边，直接进节点）</text>
+<rect class="yel" x="520" y="60" width="140" height="120" rx="8"/>
+<text class="tb" x="536" y="86">A2：3 个输出</text>
+<text class="ts" x="536" y="108">α0 = 除边0</text><text class="ts" x="536" y="126">α1 = 除边1</text><text class="ts" x="536" y="144">α2 = 除边2</text>
+<text class="tg" x="536" y="168">逐边 → 154 加法器</text>
+<rect class="red" x="40" y="230" width="0" height="0"/>
+<text class="tb" x="60" y="230">A5：1 个输出 Λ0 = 全部证据相加（含 λ0）→ 逐位 → 95 加法器</text>
+</svg>
+<p class="a">电路要点：A2 按「边」铺电路（95 个输出），A5 按「位」铺电路（38 个输出）。输出个数不同，是 154 vs 95 的第一层原因。</p>
+</div>
+
+<div class="sec">
+<h2>2 · 数学：为什么 A2 要「除自己」、A5 偏偏「不除」</h2>
+<p class="m">外信息原理：α_e = λ_i + Σ_{e'∈i, e'≠e} β_{e'}。若 α 里含 β_e 自己，消息会在「变量→校验→变量」环路里被反复计数（置信传播的 double-counting），迭代不收敛。而判决要用 <b>全部</b> 证据：Λ_i = λ_i + Σ_{e'∈i} β_{e'}，一项都不能少。</p>
+<pre>// ldpc_mvm.v:58-63 —— A2：u0 的 3 条边，每条 3 项、2 个加法器
+acc = $signed(x[1]) + $signed(x[2]) + $signed(x[95]);  // α0：缺 x[0]
+mvm_data[0*W +: W] = sat_clip(acc);
+acc = $signed(x[0]) + $signed(x[2]) + $signed(x[95]);  // α1：缺 x[1]
+mvm_data[1*W +: W] = sat_clip(acc);
+acc = $signed(x[0]) + $signed(x[1]) + $signed(x[95]);  // α2：缺 x[2]
+mvm_data[2*W +: W] = sat_clip(acc);
+// 索引约定：x[0..94] = beta（已 ÷2），x[95..132] = lch
+// 所以 x[95] = λ0，x[0]/x[1]/x[2] = β0/β1/β2</pre>
+<svg viewBox="0 0 680 230">
+<text class="tb" x="40" y="28">A2 三个输出（u0）：同一组 4 个输入，轮流「缺席一人」</text>
+<rect class="gray" x="40" y="46" width="80" height="26" rx="4"/><text class="t" x="52" y="64">λ0 x[95]</text>
+<rect class="gray" x="40" y="80" width="80" height="26" rx="4"/><text class="t" x="52" y="98">β0 x[0]</text>
+<rect class="gray" x="40" y="114" width="80" height="26" rx="4"/><text class="t" x="52" y="132">β1 x[1]</text>
+<rect class="gray" x="40" y="148" width="80" height="26" rx="4"/><text class="t" x="52" y="166">β2 x[2]</text>
+<text class="tg" x="160" y="64">α0 = λ0+β1+β2（β0 缺席）</text>
+<text class="tg" x="160" y="98">α1 = λ0+β0+β2（β1 缺席）</text>
+<text class="tg" x="160" y="132">α2 = λ0+β0+β1（β2 缺席）</text>
+<text class="tb" x="470" y="64">每个 α：3 项</text>
+<text class="tb" x="470" y="84">= 2 个加法器</text>
+<text class="tb" x="470" y="104">3 条边 = 6 个</text>
+<text class="tr" x="470" y="130">（u0 一家的 A2 账）</text>
+<text class="tb" x="40" y="204">「除自己」在电路上的形态 = 每棵树的输入列表里少接一根线——不是减法，是「没接」</text>
+<text class="ts" x="40" y="222">没有 sub、没有 mux 剔除逻辑，纯粹是 95 棵树各自的接线表不同</text>
+</svg>
+<p class="a">电路要点：这是全篇最关键的一句——「除自己」是<b>接线级</b>操作。数学上的减法被恒等式「全和 − 自己 = 不含自己项的和」换成了加法树的缺席输入，省掉 95 个减法器。</p>
+</div>
+
+<div class="sec">
+<h2>3 · A5 的代码：38 行、按位累加、行内项数 = 度数+1</h2>
+<pre>// ldpc_mvm.v:249-251 —— 位 0（u0：3 条边 + 1 先验 = 4 项，3 个加法器）
+acc = $signed(x[0]) + $signed(x[1]) + $signed(x[2]) + $signed(x[95]);
+mvm_data[0*W +: W] = sat_clip(acc);
+// ldpc_mvm.v:289-290 —— 位 20（u20：度 2，3 项，2 个加法器）
+acc = $signed(x[60]) + $signed(x[61]) + $signed(x[115]);
+mvm_data[20*W +: W] = sat_clip(acc);
+// ldpc_mvm.v:323-324 —— 位 37（p12：度 1，2 项，1 个加法器）
+acc = $signed(x[94]) + $signed(x[132]);
+mvm_data[37*W +: W] = sat_clip(acc);</pre>
+<svg viewBox="0 0 680 210">
+<text class="tb" x="40" y="28">A5 的 Λ0：4 项一棵树（β0+β1+β2+λ0），与 A2 三个输出对照</text>
+<rect class="gray" x="50" y="46" width="90" height="26" rx="4"/><text class="t" x="62" y="64">β0 x[0]</text>
+<rect class="gray" x="50" y="80" width="90" height="26" rx="4"/><text class="t" x="62" y="98">β1 x[1]</text>
+<rect class="gray" x="50" y="114" width="90" height="26" rx="4"/><text class="t" x="62" y="132">β2 x[2]</text>
+<rect class="gray" x="50" y="148" width="90" height="26" rx="4"/><text class="t" x="62" y="166">λ0 x[95]</text>
+<circle cx="240" cy="78" r="15" fill="#dcfce7" stroke="#16a34a"/><text class="tb" x="233" y="83">＋</text>
+<circle cx="240" cy="142" r="15" fill="#dcfce7" stroke="#16a34a"/><text class="tb" x="233" y="147">＋</text>
+<circle cx="320" cy="110" r="15" fill="#dcfce7" stroke="#16a34a"/><text class="tb" x="313" y="115">＋</text>
+<line class="wb" x1="140" y1="59" x2="225" y2="72"/><line class="wb" x1="140" y1="93" x2="225" y2="82"/>
+<line class="wb" x1="140" y1="127" x2="225" y2="138"/><line class="wb" x1="140" y1="161" x2="225" y2="148"/>
+<line class="wg" x1="255" y1="80" x2="305" y2="104"/><line class="wg" x1="255" y1="140" x2="305" y2="116"/>
+<rect class="reg" x="360" y="94" width="110" height="32" rx="6"/><text class="t" x="380" y="115">Λ0 = post0</text>
+<text class="tb" x="490" y="60">A5 的树深：d+1 项</text>
+<text class="ts" x="490" y="80">度3 → 3 个加法器 2 级</text>
+<text class="ts" x="490" y="98">度2 → 2 个 1 级</text>
+<text class="ts" x="490" y="116">度1 → 1 个 0 级</text>
+<text class="tr" x="490" y="142">同一个 Λ0 被 hard_bits</text>
+<text class="ts" x="490" y="160">判决（decoder:152）</text>
+<text class="tb" x="40" y="196">对照 A2：u0 一家 A2 用 6 个加法器产 3 个 α；A5 用 3 个产 1 个 Λ</text>
+</svg>
+<p class="a">电路要点：A5 的树「深一级」但「少一半」——d+1 项 vs d−1 个输出。u0 一家合计 6+3 = 9 个加法器，乘上全图的位分布就得出 154+95 = 249。</p>
+</div>
+
+<div class="sec">
+<h2>4 · 全图账目：95 个 Λ 怎么一项一项数出来</h2>
+<p class="m">位度数分布（列重）：u0–u19 共 20 位度 3；u20–u36 共 17 位度 2；p12（bit37）度 1。A5 每位 d 个加法器：20×3 + 17×2 + 1×1 = 60+34+1 = <b>95</b>。同一张表换个读法就是 A2：每边 d−1 个 → 60×2 + 34×1 + 0 = <b>154</b>。</p>
+<table>
+<tr><th>位段</th><th>位数</th><th>度 d（列重）</th><th>A5 项数 d+1</th><th>A5 加法器/位</th><th>A5 小计</th><th>A2 加法器/边</th><th>A2 小计</th></tr>
+<tr><td>u0–u19（bit0–19）</td><td>20</td><td>3</td><td>4</td><td>3</td><td>60</td><td>2</td><td>120</td></tr>
+<tr><td>u20–u36（bit20–36）</td><td>17</td><td>2</td><td>3</td><td>2</td><td>34</td><td>1</td><td>34</td></tr>
+<tr class="hl"><td>p12（bit37）</td><td>1</td><td>1</td><td>2</td><td>1</td><td>1</td><td>0（直通）</td><td>0</td></tr>
+<tr><td><b>合计</b></td><td><b>38</b></td><td>—</td><td>—</td><td>—</td><td class="hl">95</td><td>—</td><td class="hl">154</td></tr>
+</table>
+<svg viewBox="0 0 680 170">
+<text class="tb" x="40" y="28">度数条形（A5 加法器数 = 高度）</text>
+<rect class="blue" x="60" y="46" width="200" height="60" rx="4"/><text class="tw" x="120" y="82">20 位 × 3 = 60</text>
+<rect class="green" x="280" y="66" width="170" height="40" rx="4"/><text class="tw" x="316" y="90">17 位 × 2 = 34</text>
+<rect class="yel" x="470" y="96" width="120" height="10" rx="3"/><text class="ts" x="470" y="122">1 位 × 1 = 1（p12）</text>
+<line class="w" x1="50" y1="106" x2="620" y2="106"/>
+<text class="tb" x="60" y="146">60 + 34 + 1 = 95 ✓</text>
+<text class="tg" x="280" y="146">同表读 A2：120 + 34 + 0 = 154 ✓</text>
+</svg>
+<p class="a">电路要点：p12 那一格在 A5 里仍有 1 个加法器（Λ37 = β94 + λ），在 A2 里是 0 个——「楼梯末端」的两个舞台待遇不同，这就是 249 = 154+95 里最不对称的一对。</p>
+</div>
+
+<div class="sec">
+<h2>5 · 「acc 是同一个变量」为什么不等于「共享加法器」</h2>
+<p class="m">RTL 文本里 A2 和 A5 共用 `acc`、共用 `sat_clip`——看起来像资源共享。但这两个分支是<b>互斥的常量条件</b>（stage_q=0 / stage_q=1），综合器把它们展开成两套独立的组合网络；`acc` 只是文本命名，不生成共享寄存器。</p>
+<pre>// ldpc_mvm.v:26-27 + 28-38 —— 两套树各配各的饱和
+localparam signed [ACC_W-1:0] SAT_MAX = 8'sd31;
+localparam signed [ACC_W-1:0] SAT_MIN = -8'sd32;
+function signed [W-1:0] sat_clip; /* 8bit 钳位 */ endfunction
+// A2 树后：95 份 sat_clip（每边一份）
+// A5 树后：38 份 sat_clip（每位一份）
+// 共 133 份饱和电路，各在各自的树尾</pre>
+<svg viewBox="0 0 680 200">
+<rect class="reg" x="60" y="30" width="200" height="60" rx="8"/><text class="tb" x="90" y="52">x[0:132] 快照</text><text class="ts" x="96" y="72">133×6 FF，两套树共用输入</text>
+<line class="wb" x1="160" y1="90" x2="120" y2="120"/><line class="wo" x1="160" y1="90" x2="480" y2="120"/>
+<rect class="blue" x="50" y="120" width="180" height="50" rx="6"/><text class="tb" x="76" y="142">A2 树（stage_q=0）</text><text class="ts" x="70" y="160">154 加法器 + 95 sat_clip</text>
+<rect class="green" x="420" y="120" width="180" height="50" rx="6"/><text class="tb" x="446" y="142">A5 树（stage_q=1）</text><text class="ts" x="440" y="160">95 加法器 + 38 sat_clip</text>
+<text class="ts" x="250" y="196">唯一真正共享的：x[] 输入总线。加法器和饱和是两套，不因 acc 同名而合并</text>
+</svg>
+<p class="a">电路要点：报告里 249 个加法器 = 154 + 95 两套树并联存在。代价是多 38% 面积，收益是 A2/A5 一拍切换、无需时分复用的控制与中间寄存——超短码下面积便宜，拍数昂贵。</p>
+</div>
+
+<div class="sec">
+<h2>6 · 时序：两套树怎么轮流上台</h2>
+<p class="m">FSM 每轮先 ISSUE_A2（stage_a5=0）再 ISSUE_A5（stage_a5=1），stage_q 在 mvm 内打一拍后驱动两套树的「选择」；A2 结果喂 minsum 产新 β，A5 结果直接出 post/hard_bits。</p>
+<pre>// ldpc_decoder.v:123-145（节选）
+S_ISSUE_A2: begin stage_a5 <= 1'b0; request_valid <= 1'b1; ... end
+S_WAIT_A2:  begin if (mvm_valid) begin beta[i] <= sat_mul2(...); ... end end
+S_ISSUE_A5: begin stage_a5 <= 1'b1; request_valid <= 1'b1; ... end
+S_WAIT_A5:  begin if (mvm_valid) begin post[i] <= ...; hard_bits[i] <= ...&lt; 0; end end</pre>
+<svg viewBox="0 0 680 160">
+<text class="ts" x="40" y="28">ce 拍：  0          1         2          3</text>
+<text class="ts" x="40" y="54">FSM:    ISSUE_A2   WAIT_A2   ISSUE_A5   WAIT_A5</text>
+<text class="ts" x="40" y="80">stage:  0 → 锁0    0         1 → 锁1    1</text>
+<rect class="blue" x="200" y="94" width="180" height="26" rx="4"/><text class="tw" x="236" y="112">A2 树在工作</text>
+<rect class="green" x="420" y="94" width="180" height="26" rx="4"/><text class="tw" x="452" y="112">A5 树在工作</text>
+<text class="ts" x="40" y="140">WAIT_A2 拍内：A2 结果 → minsum → β 回写；WAIT_A5 拍内：Λ → 判决 → hard_bits/syndrome</text>
+</svg>
+<p class="a">电路要点：每轮 4 个 ce 拍里，两套树各上岗一拍、空闲一拍。「空转的那一拍」是 flooding 同步语义（Q26）的代价——β 没算完之前 A5 无米下锅。</p>
+</div>
+
+<div class="sec">
+<h2>7 · 收拢：一张转置图看懂 249</h2>
+<svg viewBox="0 0 680 220">
+<circle cx="150" cy="70" r="26" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/><text class="tb" x="132" y="74">u0</text>
+<circle cx="150" cy="150" r="26" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/><text class="tb" x="142" y="154">u1</text>
+<circle cx="470" cy="110" r="26" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><text class="tb" x="452" y="114">chk</text>
+<line class="wb" x1="172" y1="60" x2="446" y2="102"/><text class="tg" x="240" y="66">A2：每条线 2 个加法器（边视角）</text>
+<line class="wo" x1="172" y1="144" x2="446" y2="118"/><text class="tr" x="240" y="156">A5：每位一个共享输出树（位视角）</text>
+<rect class="yel" x="40" y="190" width="600" height="24" rx="6"/>
+<text class="tb" x="56" y="207">A2 按边：95 边 × (d−1) = 154 ｜ A5 按位：38 位 × d = 95 ｜ 同一张图，两套树，249 个加法器</text>
+</svg>
+<p class="a">一句话：A2 回答「这条边该传什么消息」（排除自己，逐边一个），A5 回答「这个位到底是不是 1」（囊括一切，逐位一个）。数学上的转置关系落到电路，就是 154 与 95 两套并行网络的账。</p>
+</div>
+
+<div class="foot">rtl_version4 · Q12 展开篇 · 2026-09-28 · 母篇见同目录 50问50答_数学到电路.html · 代码引用 ldpc_mvm.v / ldpc_decoder.v</div>
+</body>
+</html>

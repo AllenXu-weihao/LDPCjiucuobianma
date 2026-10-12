@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>功耗对照 · 操作流程</title>
+<style>
+  :root{
+    --txt:#2c2c2a; --mut:#5f5e5a; --bd:#d3d1c7; --bg2:#f1efe8;
+    --blue:#185fa5; --blue-bg:#e6f1fb; --blue-bd:#b5d4f4;
+    --teal:#0f6e56; --teal-bg:#e1f5ee; --teal-bd:#9fe1cb;
+    --coral:#993c1d; --coral-bg:#faece7; --coral-bd:#f0c2b2;
+    --amber:#854f0b; --amber-bg:#faeeda; --amber-bd:#e7c98a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px 24px 80px;background:#fff;color:var(--txt);
+       font-family:"Segoe UI","Microsoft YaHei",-apple-system,sans-serif;
+       font-size:14px;line-height:1.7}
+  .wrap{max-width:1080px;margin:0 auto}
+  h1{font-size:22px;font-weight:600;margin:0 0 6px}
+  h2{font-size:17px;font-weight:600;margin:48px 0 4px;padding-top:18px;border-top:1px solid var(--bd)}
+  h2 .no{color:var(--blue);margin-right:8px;font-family:Consolas,monospace}
+  .meta{color:var(--mut);font-size:13px;margin-bottom:8px}
+  .lead{color:var(--mut);font-size:13.5px;margin:6px 0 14px;max-width:900px}
+  .fig{background:#fcfcfa;border:1px solid var(--bd);border-radius:12px;padding:18px 14px;margin:14px 0}
+  .fig svg{width:100%;height:auto;display:block}
+  .cap{font-size:12.5px;color:var(--mut);margin-top:10px;text-align:center}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
+  th,td{border:1px solid var(--bd);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--bg2);font-weight:600}
+  code{font-family:Consolas,"JetBrains Mono",monospace;font-size:12.5px;
+       background:var(--bg2);padding:1px 5px;border-radius:4px}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:10px;
+       background:var(--blue-bg);color:var(--blue);margin-right:6px}
+  .note{background:var(--amber-bg);border-left:3px solid var(--amber);
+        padding:10px 14px;border-radius:0 8px 8px 0;font-size:13px;margin:12px 0}
+  .nav{font-size:12.5px;color:var(--mut);margin:10px 0 0}
+  .nav a{color:var(--blue);text-decoration:none;margin-right:14px}
+  .nav a:hover{text-decoration:underline}
+  .steps{display:grid;gap:12px;margin-top:12px}
+  .step{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:start}
+  .n{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+     font-family:Consolas,monospace;font-weight:600;color:#fff}
+  .n.b{background:var(--blue)} .n.t{background:var(--teal)} .n.c{background:var(--coral)} .n.a{background:var(--amber)}
+  .card{border:1px solid var(--bd);border-radius:10px;padding:10px 14px;background:#fff}
+  .card h3{margin:0 0 4px;font-size:15px;font-weight:600}
+  .card p{margin:0;color:var(--mut);font-size:13px}
+  .card .out{margin-top:6px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>功耗对照 · 操作流程</h1>
+<div class="meta">
+  <span class="tag">NanGate 45nm</span><span class="tag">36 MHz</span><span class="tag">W=6 · DEPLOYED=1</span>
+  同一份综合网表报两次功耗：一次用默认活动率，一次用 20 帧门级仿真反标。再和 FPGA clk36 的 SAIF 放在一张表里。
+</div>
+<div class="nav">
+  <a href="#s1">① 总图</a>
+  <a href="#s2">② 逐步</a>
+  <a href="#s3">③ 两列差在哪</a>
+  <a href="功耗对照.md">回到对照表</a>
+</div>
+
+<h2 id="s1"><span class="no">①</span>三条线汇到同一张表</h2>
+<p class="lead">左边两条都从同一套 RTL 出发，综合只做一次。没反标的数字在综合结束时就有了。反标是拿这份网表去做仿真，不再综合。FPGA 那一列是已经测完的 clk36 SAIF，这次不重跑。</p>
+
+<div class="fig">
+<svg viewBox="0 0 1040 700" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>功耗对照操作流程</title>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M2 1 L8 5 L2 9" fill="none" stroke="#5f5e5a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<rect x="390" y="16" width="260" height="56" rx="10" fill="#e6f1fb" stroke="#185fa5"/>
+<text x="520" y="40" text-anchor="middle" font-size="14" font-weight="600" fill="#0c447c" font-family="Microsoft YaHei,Segoe UI,sans-serif">RTL</text>
+<text x="520" y="58" text-anchor="middle" font-size="12" fill="#185fa5" font-family="Consolas,monospace">ldpc_asic_top · 36 MHz</text>
+<path d="M520 72 V100" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+<rect x="360" y="104" width="320" height="62" rx="10" fill="#e6f1fb" stroke="#185fa5"/>
+<text x="520" y="130" text-anchor="middle" font-size="14" font-weight="600" fill="#0c447c" font-family="Microsoft YaHei,Segoe UI,sans-serif">Design Compiler 综合</text>
+<text x="520" y="150" text-anchor="middle" font-size="12" fill="#185fa5" font-family="Consolas,monospace">compile_ultra · 27.778 ns</text>
+
+<path d="M430 166 V198 H180 V226" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M610 166 V198 H850 V226" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="248" y="192" font-size="12" fill="#5f5e5a" font-family="Microsoft YaHei,Segoe UI,sans-serif">默认活动率</text>
+<text x="640" y="192" font-size="12" fill="#5f5e5a" font-family="Microsoft YaHei,Segoe UI,sans-serif">同一份网表，拿去仿真</text>
+
+<rect x="40" y="230" width="280" height="72" rx="10" fill="#faeeda" stroke="#854f0b"/>
+<text x="180" y="256" text-anchor="middle" font-size="14" font-weight="600" fill="#633806" font-family="Microsoft YaHei,Segoe UI,sans-serif">没反标 · 1.24 mW</text>
+<text x="180" y="278" text-anchor="middle" font-size="12" fill="#854f0b" font-family="Consolas,monospace">power_default.rpt</text>
+
+<rect x="700" y="230" width="300" height="50" rx="10" fill="#e1f5ee" stroke="#0f6e56"/>
+<text x="850" y="252" text-anchor="middle" font-size="13" font-weight="600" fill="#085041" font-family="Microsoft YaHei,Segoe UI,sans-serif">Liberty → 42 个单元模型</text>
+<text x="850" y="270" text-anchor="middle" font-size="11" fill="#0f6e56" font-family="Consolas,monospace">lib2v_nangate.py</text>
+<path d="M850 280 V304" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+<rect x="700" y="308" width="300" height="56" rx="10" fill="#e1f5ee" stroke="#0f6e56"/>
+<text x="850" y="332" text-anchor="middle" font-size="13" font-weight="600" fill="#085041" font-family="Microsoft YaHei,Segoe UI,sans-serif">xsim 门级仿真 · 20 帧</text>
+<text x="850" y="352" text-anchor="middle" font-size="11" fill="#0f6e56" font-family="Microsoft YaHei,Segoe UI,sans-serif">36 MHz · 每帧 37 拍 · 与金标一致</text>
+<path d="M850 364 V388" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+<rect x="700" y="392" width="300" height="50" rx="10" fill="#e1f5ee" stroke="#0f6e56"/>
+<text x="850" y="414" text-anchor="middle" font-size="13" font-weight="600" fill="#085041" font-family="Microsoft YaHei,Segoe UI,sans-serif">VCD → SAIF</text>
+<text x="850" y="432" text-anchor="middle" font-size="11" fill="#0f6e56" font-family="Consolas,monospace">时钟 1520 次翻转 · 36 MHz</text>
+<path d="M850 442 V466" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+<rect x="700" y="470" width="300" height="64" rx="10" fill="#faeeda" stroke="#854f0b"/>
+<text x="850" y="496" text-anchor="middle" font-size="14" font-weight="600" fill="#633806" font-family="Microsoft YaHei,Segoe UI,sans-serif">反标后 · 1.26 mW</text>
+<text x="850" y="516" text-anchor="middle" font-size="11" fill="#854f0b" font-family="Consolas,monospace">read_saif → power_saif.rpt</text>
+
+<rect x="40" y="360" width="280" height="72" rx="10" fill="#faece7" stroke="#993c1d"/>
+<text x="180" y="388" text-anchor="middle" font-size="14" font-weight="600" fill="#712b13" font-family="Microsoft YaHei,Segoe UI,sans-serif">FPGA clk36 SAIF</text>
+<text x="180" y="410" text-anchor="middle" font-size="12" fill="#993c1d" font-family="Microsoft YaHei,Segoe UI,sans-serif">动态 30 mW · 总 101 mW</text>
+
+<path d="M180 302 V330 H24 V636 H196" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M40 396 H24" fill="none" stroke="#5f5e5a" stroke-width="1.5"/>
+<path d="M850 534 V636 H684" fill="none" stroke="#5f5e5a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+<rect x="200" y="600" width="480" height="72" rx="10" fill="#fff" stroke="#2c2c2a"/>
+<text x="440" y="628" text-anchor="middle" font-size="15" font-weight="600" fill="#2c2c2a" font-family="Microsoft YaHei,Segoe UI,sans-serif">对照表</text>
+<text x="440" y="652" text-anchor="middle" font-size="13" fill="#5f5e5a" font-family="Microsoft YaHei,Segoe UI,sans-serif">1.24 mW · 1.26 mW · 101 mW</text>
+</svg>
+<p class="cap">综合一次。左边用工具自己的活动率，右边用 20 帧的真实翻转。FPGA 是第三条已经测完的线。</p>
+</div>
+
+<h2 id="s2"><span class="no">②</span>逐步做什么</h2>
+<p class="lead">命令都在本机跑过。综合和反标用 WSL 里的 <code>dc_shell</code>，门级仿真用 Vivado 2018.3 的 xsim。</p>
+
+<div class="steps">
+  <div class="step">
+    <div class="n b">1</div>
+    <div class="card">
+      <h3>综合，先报一列没反标的功耗</h3>
+      <p>脚本 <code>LDPC_digital/ic_preresearch/dc_nangate45_36mhz.tcl</code>。读 6 个 RTL，<code>elaborate ldpc_asic_top -parameters "W=6,DEPLOYED=1"</code>，时钟 27.778 ns，<code>compile_ultra</code>，线负载 <code>5K_hvratio_1_1</code>。</p>
+      <div class="out">得到网表 <code>ldpc_asic_top_mapped.v</code>，以及 <code>power_default.rpt</code>：总功耗 <b>1.24 mW</b>。</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="n t">2</div>
+    <div class="card">
+      <h3>从 Liberty 抽出网表用到的单元</h3>
+      <p><code>LDPC_ICdesign/scripts/lib2v_nangate.py</code>。NanGate 目录里没有仿真用的 Verilog，按 Liberty 的 <code>function</code> / <code>ff</code> 生成 42 个单元的功能模型。触发器初值写成 0。同时从金标第 6 次迭代抽出 20 帧的期望后验、硬判决和校验。</p>
+      <div class="out">得到 <code>libs/nangate45/NangateOpenCellLibrary_func.v</code> 和 <code>tb/tb_saif_expect.vh</code>。</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="n t">3</div>
+    <div class="card">
+      <h3>门级仿真，只录解码那一段</h3>
+      <p><code>tb/tb_saif_asic_gate.v</code>，半周期 13.889 ns。<code>out_ready</code> 保持 1，20 帧连续送入。复位结束后 <code>$dumpon</code>，最后一帧比对完 <code>$dumpoff</code>。xvlog、xelab、xsim 顺序编译运行。</p>
+      <div class="out">20 帧全部与金标一致，每帧 37 拍。波形在 <code>sim/ldpc_asic_36mhz.vcd</code>。</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="n t">4</div>
+    <div class="card">
+      <h3>波形换成 DC 能读的 SAIF</h3>
+      <p><code>scripts/vcd2saif.py</code>。只统计 dumpon 到 dumpoff。同一根线在层次里出现多次时，翻转次数一起记下。时钟在 21.111 µs 里翻转 1520 次，占空比 50%，就是 36 MHz。</p>
+      <div class="out">DC 不接受名字里的 <code>/</code> 和 <code>[]</code>，所以 SAIF 和网表副本把这些字符换成下划线。得到 <code>ldpc_asic_36mhz.saif</code> 和 <code>ldpc_asic_top_mapped_saif.v</code>。</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="n b">5</div>
+    <div class="card">
+      <h3>把 SAIF 读回去，再报一次功耗</h3>
+      <p>脚本 <code>dc_nangate45_saif.tcl</code>。<code>read_verilog -netlist</code> 读网表副本，不再综合。时钟、线负载、工艺角与第一次相同。<code>read_saif -instance_name ldpc_asic_top_W6_DEPLOYED1</code>。</p>
+      <div class="out"><code>power_saif.rpt</code>：总功耗 <b>1.26 mW</b>。读入时有 97 个活动冲突，不改变毫瓦量级。</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="n c">6</div>
+    <div class="card">
+      <h3>和 FPGA 已有的 clk36 SAIF 放在一起</h3>
+      <p>FPGA 动态 30 mW、静态 72 mW、总 101 mW。这一列来自板上布局布线后的 SAIF，不是这次综合产生的。</p>
+      <div class="out">三列写在 <a href="功耗对照.md">功耗对照.md</a>。反标后 IC 动态约为 FPGA 动态的 1/44，总功耗约为 FPGA 总功耗的 1/80。</div>
+    </div>
+  </div>
+</div>
+
+<h2 id="s3"><span class="no">③</span>两列 IC 差在哪</h2>
+<p class="lead">网表、时钟、线负载、电压、温度都相同。变的只有每根线的翻转从哪来。</p>
+
+<div class="fig">
+<svg viewBox="0 0 1040 220" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>两列差别</title>
+<rect x="24" y="24" width="470" height="172" rx="12" fill="#e6f1fb" stroke="#b5d4f4"/>
+<rect x="546" y="24" width="470" height="172" rx="12" fill="#e1f5ee" stroke="#9fe1cb"/>
+<text x="259" y="54" text-anchor="middle" font-size="15" font-weight="600" fill="#0c447c" font-family="Microsoft YaHei,Segoe UI,sans-serif">没反标</text>
+<text x="781" y="54" text-anchor="middle" font-size="15" font-weight="600" fill="#085041" font-family="Microsoft YaHei,Segoe UI,sans-serif">反标后</text>
+<text x="48" y="88" font-size="13" fill="#2c2c2a" font-family="Microsoft YaHei,Segoe UI,sans-serif">活动率：工具默认</text>
+<text x="48" y="114" font-size="13" fill="#2c2c2a" font-family="Microsoft YaHei,Segoe UI,sans-serif">动态 0.711 mW · 漏电 0.533 mW</text>
+<text x="48" y="140" font-size="13" fill="#2c2c2a" font-family="Microsoft YaHei,Segoe UI,sans-serif">总功耗 1.24 mW</text>
+<text x="48" y="170" font-size="13" fill="#185fa5" font-family="Microsoft YaHei,Segoe UI,sans-serif">综合结束就能读到</text>
+<text x="570" y="88" font-size="13" fill="#2c2c2a" font-family="Microsoft YaHei,Segoe UI,sans-serif">活动率：20 帧门级仿真</text>
+<text x="570" y="114" font-size="13" fill="#2c2c2a" font-family="Microsoft YaHei,Segoe UI,sans-serif">动态 0.683 mW · 漏电 0.575 mW</text>
+<text x="570" y="140" font-size="13" fill="#2c2c2a" font-family="Microsoft YaHei,Segoe UI,sans-serif">总功耗 1.26 mW</text>
+<text x="570" y="170" font-size="13" fill="#0f6e56" font-family="Microsoft YaHei,Segoe UI,sans-serif">同一份网表，换上真实翻转</text>
+</svg>
+<p class="cap">总功耗从 1.24 mW 变成 1.26 mW。默认活动率没有把结论估偏。</p>
+</div>
+
+<div class="note">
+  两列都是布线前的线负载估计，NanGate 45nm，不是流片签核。FPGA 的 72 mW 静态是整颗 Artix-7，IC 的漏电只算这颗译码器。
+</div>
+
+<table>
+  <tr><th>产物</th><th>哪一步</th><th>数字</th></tr>
+  <tr><td><code>power_default.rpt</code></td><td>综合，默认活动率</td><td>1.24 mW</td></tr>
+  <tr><td><code>sim/ldpc_asic_36mhz.vcd</code></td><td>门级仿真</td><td>20 帧，每帧 37 拍</td></tr>
+  <tr><td><code>ldpc_asic_36mhz.saif</code></td><td>VCD 转换</td><td>时钟 36 MHz，占空比 50%</td></tr>
+  <tr><td><code>power_saif.rpt</code></td><td>反标后再报</td><td>1.26 mW</td></tr>
+  <tr><td>FPGA clk36 SAIF</td><td>已有，不在本流程里重跑</td><td>动态 30 mW，总 101 mW</td></tr>
+</table>
+
+</div>
+</body>
+</html>

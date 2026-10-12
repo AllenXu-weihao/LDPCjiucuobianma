@@ -1,0 +1,626 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 5
+Design : ldpc_asic_top_W6_DEPLOYED1
+Version: V-2023.12-SP1
+Date   : Mon Oct 12 15:01:00 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+  Startpoint: u_core/u_mvm/x_reg[31][2]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: u_core/u_dec/beta_reg[19][4]
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  ldpc_asic_top_W6_DEPLOYED1
+                     5K_hvratio_1_1        NangateOpenCellLibrary
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                             0.000      0.000
+  clock network delay (ideal)                            0.000      0.000
+  u_core/u_mvm/x_reg[31][2]/CK (DFFR_X1)                 0.000 #    0.000 r
+  u_core/u_mvm/x_reg[31][2]/Q (DFFR_X1)                  0.122      0.122 r
+  u_core/u_mvm/U2345/ZN (AOI22_X1)                       0.040      0.162 f
+  u_core/u_mvm/U2711/ZN (XNOR2_X1)                       0.060      0.223 f
+  u_core/u_mvm/U2712/Z (XOR2_X1)                         0.078      0.301 f
+  u_core/u_mvm/U2035/ZN (INV_X1)                         0.038      0.338 r
+  u_core/u_mvm/U1840/ZN (AOI22_X1)                       0.033      0.371 f
+  u_core/u_mvm/U3149/CO (FA_X1)                          0.089      0.461 f
+  u_core/u_mvm/U2713/ZN (INV_X1)                         0.032      0.492 r
+  u_core/u_mvm/intadd_40/U4/S (FA_X1)                    0.127      0.619 f
+  u_core/u_mvm/U1038/ZN (OR2_X1)                         0.070      0.689 f
+  u_core/u_mvm/U835/ZN (AOI22_X1)                        0.085      0.774 r
+  u_core/u_mvm/U786/ZN (NAND2_X1)                        0.035      0.809 f
+  u_core/u_mvm/U635/ZN (OAI22_X1)                        0.072      0.881 r
+  u_core/u_mvm/U484/ZN (OAI221_X1)                       0.058      0.940 f
+  u_core/u_mvm/U3405/Z (XOR2_X1)                         0.065      1.005 r
+  u_core/u_mvm/U255/ZN (INV_X1)                          0.033      1.038 f
+  u_core/u_mvm/U247/ZN (AOI221_X1)                       0.160      1.198 r
+  u_core/u_mvm/U217/ZN (OAI211_X1)                       0.062      1.261 f
+  u_core/u_mvm/U180/ZN (OAI211_X1)                       0.066      1.327 r
+  u_core/u_mvm/mvm_data[60] (ldpc_mvm_W6)                0.000      1.327 r
+  u_core/u_dec/mvm_data[60] (ldpc_decoder_W6_DEPLOYED1)
+                                                         0.000      1.327 r
+  u_core/u_dec/u_minsum/alpha_flat[60] (ldpc_minsum_W6)
+                                                         0.000      1.327 r
+  u_core/u_dec/u_minsum/U3585/ZN (NOR4_X1)               0.043      1.369 f
+  u_core/u_dec/u_minsum/U6086/ZN (NAND3_X1)              0.049      1.419 r
+  u_core/u_dec/u_minsum/U3387/ZN (OAI211_X1)             0.060      1.478 f
+  u_core/u_dec/u_minsum/U3312/ZN (OAI21_X1)              0.053      1.532 r
+  u_core/u_dec/u_minsum/U3275/ZN (OAI21_X1)              0.036      1.567 f
+  u_core/u_dec/u_minsum/U6088/ZN (AOI222_X1)             0.118      1.685 r
+  u_core/u_dec/u_minsum/U3185/ZN (AOI222_X1)             0.066      1.751 f
+  u_core/u_dec/u_minsum/U3144/ZN (AOI222_X2)             0.211      1.962 r
+  u_core/u_dec/u_minsum/U3041/ZN (INV_X1)                0.051      2.013 f
+  u_core/u_dec/u_minsum/U3001/ZN (OR2_X1)                0.066      2.079 f
+  u_core/u_dec/u_minsum/U2963/ZN (OAI21_X1)              0.041      2.119 r
+  u_core/u_dec/u_minsum/U2918/ZN (NAND2_X1)              0.040      2.159 f
+  u_core/u_dec/u_minsum/U2890/ZN (AOI222_X1)             0.107      2.266 r
+  u_core/u_dec/u_minsum/U2872/ZN (AOI222_X1)             0.060      2.326 f
+  u_core/u_dec/u_minsum/U2840/ZN (AOI222_X1)             0.132      2.457 r
+  u_core/u_dec/u_minsum/U2815/ZN (AOI222_X1)             0.079      2.536 f
+  u_core/u_dec/u_minsum/U2779/ZN (INV_X1)                0.100      2.637 r
+  u_core/u_dec/u_minsum/U6091/Z (MUX2_X1)                0.088      2.725 f
+  u_core/u_dec/u_minsum/U6092/ZN (INV_X1)                0.034      2.759 r
+  u_core/u_dec/u_minsum/U2644/ZN (OAI21_X1)              0.036      2.795 f
+  u_core/u_dec/u_minsum/U6093/ZN (AOI222_X1)             0.124      2.919 r
+  u_core/u_dec/u_minsum/U2552/ZN (AOI222_X1)             0.066      2.985 f
+  u_core/u_dec/u_minsum/U2542/ZN (AOI222_X2)             0.202      3.187 r
+  u_core/u_dec/u_minsum/U6094/Z (MUX2_X1)                0.086      3.273 r
+  u_core/u_dec/u_minsum/U2444/ZN (OAI21_X1)              0.033      3.306 f
+  u_core/u_dec/u_minsum/U2427/ZN (OAI21_X1)              0.058      3.365 r
+  u_core/u_dec/u_minsum/U6096/ZN (AOI222_X1)             0.049      3.414 f
+  u_core/u_dec/u_minsum/U2363/ZN (AOI222_X1)             0.113      3.527 r
+  u_core/u_dec/u_minsum/U6097/ZN (INV_X1)                0.029      3.556 f
+  u_core/u_dec/u_minsum/U2284/ZN (OAI222_X1)             0.153      3.709 r
+  u_core/u_dec/u_minsum/U2269/ZN (INV_X1)                0.075      3.784 f
+  u_core/u_dec/u_minsum/U6099/Z (MUX2_X1)                0.097      3.881 r
+  u_core/u_dec/u_minsum/U2159/ZN (OAI21_X1)              0.037      3.918 f
+  u_core/u_dec/u_minsum/U2122/ZN (AOI222_X1)             0.107      4.025 r
+  u_core/u_dec/u_minsum/U2081/ZN (AOI222_X1)             0.066      4.091 f
+  u_core/u_dec/u_minsum/U2057/ZN (AOI222_X2)             0.208      4.299 r
+  u_core/u_dec/u_minsum/U6101/Z (MUX2_X1)                0.093      4.392 f
+  u_core/u_dec/u_minsum/U1991/ZN (INV_X1)                0.036      4.428 r
+  u_core/u_dec/u_minsum/U1911/ZN (OAI21_X1)              0.029      4.457 f
+  u_core/u_dec/u_minsum/U1863/ZN (OAI21_X1)              0.059      4.516 r
+  u_core/u_dec/u_minsum/U6104/ZN (AOI222_X1)             0.049      4.565 f
+  u_core/u_dec/u_minsum/U1784/ZN (AOI222_X1)             0.130      4.695 r
+  u_core/u_dec/u_minsum/U5592/ZN (AOI222_X4)             0.097      4.792 f
+  u_core/u_dec/u_minsum/U1668/ZN (INV_X1)                0.092      4.885 r
+  u_core/u_dec/u_minsum/U1625/ZN (OR2_X1)                0.047      4.931 r
+  u_core/u_dec/u_minsum/U1560/ZN (OAI21_X1)              0.042      4.973 f
+  u_core/u_dec/u_minsum/U1506/ZN (AOI21_X1)              0.052      5.025 r
+  u_core/u_dec/u_minsum/U1432/ZN (OAI21_X1)              0.035      5.060 f
+  u_core/u_dec/u_minsum/U6127/ZN (AOI222_X1)             0.124      5.184 r
+  u_core/u_dec/u_minsum/U1243/ZN (AOI222_X1)             0.066      5.250 f
+  u_core/u_dec/u_minsum/U1186/ZN (AOI222_X2)             0.167      5.417 r
+  u_core/u_dec/u_minsum/U1093/ZN (NAND3_X1)              0.091      5.509 f
+  u_core/u_dec/u_minsum/U969/ZN (NOR4_X2)                0.172      5.681 r
+  u_core/u_dec/u_minsum/U876/ZN (INV_X1)                 0.048      5.729 f
+  u_core/u_dec/u_minsum/U6142/ZN (AOI22_X1)              0.085      5.814 r
+  u_core/u_dec/u_minsum/U543/ZN (AOI21_X1)               0.040      5.854 f
+  u_core/u_dec/u_minsum/U446/ZN (NOR2_X1)                0.052      5.907 r
+  u_core/u_dec/u_minsum/U417/ZN (NOR2_X1)                0.030      5.937 f
+  u_core/u_dec/u_minsum/U292/ZN (NOR2_X1)                0.068      6.004 r
+  u_core/u_dec/u_minsum/U247/ZN (NOR2_X1)                0.029      6.034 f
+  u_core/u_dec/u_minsum/U6145/ZN (XNOR2_X1)              0.056      6.090 f
+  u_core/u_dec/u_minsum/beta_flat[118] (ldpc_minsum_W6)
+                                                         0.000      6.090 f
+  u_core/u_dec/U9/ZN (AOI22_X1)                          0.061      6.151 r
+  u_core/u_dec/U1138/ZN (INV_X1)                         0.021      6.172 f
+  u_core/u_dec/beta_reg[19][4]/D (DFFR_X1)               0.008      6.181 f
+  data arrival time                                                 6.181
+
+  clock core_clk (rise edge)                            27.778     27.778
+  clock network delay (ideal)                            0.000     27.778
+  clock uncertainty                                     -0.200     27.578
+  u_core/u_dec/beta_reg[19][4]/CK (DFFR_X1)              0.000     27.578 r
+  library setup time                                    -0.041     27.537
+  data required time                                               27.537
+  --------------------------------------------------------------------------
+  data required time                                               27.537
+  data arrival time                                                -6.181
+  --------------------------------------------------------------------------
+  slack (MET)                                                      21.356
+
+
+  Startpoint: u_core/u_mvm/x_reg[31][2]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: u_core/u_dec/beta_reg[10][4]
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  ldpc_asic_top_W6_DEPLOYED1
+                     5K_hvratio_1_1        NangateOpenCellLibrary
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                             0.000      0.000
+  clock network delay (ideal)                            0.000      0.000
+  u_core/u_mvm/x_reg[31][2]/CK (DFFR_X1)                 0.000 #    0.000 r
+  u_core/u_mvm/x_reg[31][2]/Q (DFFR_X1)                  0.122      0.122 r
+  u_core/u_mvm/U2345/ZN (AOI22_X1)                       0.040      0.162 f
+  u_core/u_mvm/U2711/ZN (XNOR2_X1)                       0.060      0.223 f
+  u_core/u_mvm/U2712/Z (XOR2_X1)                         0.078      0.301 f
+  u_core/u_mvm/U2035/ZN (INV_X1)                         0.038      0.338 r
+  u_core/u_mvm/U1840/ZN (AOI22_X1)                       0.033      0.371 f
+  u_core/u_mvm/U3149/CO (FA_X1)                          0.089      0.461 f
+  u_core/u_mvm/U2713/ZN (INV_X1)                         0.032      0.492 r
+  u_core/u_mvm/intadd_40/U4/S (FA_X1)                    0.127      0.619 f
+  u_core/u_mvm/U1038/ZN (OR2_X1)                         0.070      0.689 f
+  u_core/u_mvm/U835/ZN (AOI22_X1)                        0.085      0.774 r
+  u_core/u_mvm/U786/ZN (NAND2_X1)                        0.035      0.809 f
+  u_core/u_mvm/U635/ZN (OAI22_X1)                        0.072      0.881 r
+  u_core/u_mvm/U484/ZN (OAI221_X1)                       0.058      0.940 f
+  u_core/u_mvm/U3405/Z (XOR2_X1)                         0.065      1.005 r
+  u_core/u_mvm/U255/ZN (INV_X1)                          0.033      1.038 f
+  u_core/u_mvm/U247/ZN (AOI221_X1)                       0.160      1.198 r
+  u_core/u_mvm/U217/ZN (OAI211_X1)                       0.062      1.261 f
+  u_core/u_mvm/U180/ZN (OAI211_X1)                       0.066      1.327 r
+  u_core/u_mvm/mvm_data[60] (ldpc_mvm_W6)                0.000      1.327 r
+  u_core/u_dec/mvm_data[60] (ldpc_decoder_W6_DEPLOYED1)
+                                                         0.000      1.327 r
+  u_core/u_dec/u_minsum/alpha_flat[60] (ldpc_minsum_W6)
+                                                         0.000      1.327 r
+  u_core/u_dec/u_minsum/U3585/ZN (NOR4_X1)               0.043      1.369 f
+  u_core/u_dec/u_minsum/U6086/ZN (NAND3_X1)              0.049      1.419 r
+  u_core/u_dec/u_minsum/U3387/ZN (OAI211_X1)             0.060      1.478 f
+  u_core/u_dec/u_minsum/U3312/ZN (OAI21_X1)              0.053      1.532 r
+  u_core/u_dec/u_minsum/U3275/ZN (OAI21_X1)              0.036      1.567 f
+  u_core/u_dec/u_minsum/U6088/ZN (AOI222_X1)             0.118      1.685 r
+  u_core/u_dec/u_minsum/U3185/ZN (AOI222_X1)             0.066      1.751 f
+  u_core/u_dec/u_minsum/U3144/ZN (AOI222_X2)             0.211      1.962 r
+  u_core/u_dec/u_minsum/U3041/ZN (INV_X1)                0.051      2.013 f
+  u_core/u_dec/u_minsum/U3001/ZN (OR2_X1)                0.066      2.079 f
+  u_core/u_dec/u_minsum/U2963/ZN (OAI21_X1)              0.041      2.119 r
+  u_core/u_dec/u_minsum/U2918/ZN (NAND2_X1)              0.040      2.159 f
+  u_core/u_dec/u_minsum/U2890/ZN (AOI222_X1)             0.107      2.266 r
+  u_core/u_dec/u_minsum/U2872/ZN (AOI222_X1)             0.060      2.326 f
+  u_core/u_dec/u_minsum/U2840/ZN (AOI222_X1)             0.132      2.457 r
+  u_core/u_dec/u_minsum/U2815/ZN (AOI222_X1)             0.079      2.536 f
+  u_core/u_dec/u_minsum/U2779/ZN (INV_X1)                0.100      2.637 r
+  u_core/u_dec/u_minsum/U6091/Z (MUX2_X1)                0.088      2.725 f
+  u_core/u_dec/u_minsum/U6092/ZN (INV_X1)                0.034      2.759 r
+  u_core/u_dec/u_minsum/U2644/ZN (OAI21_X1)              0.036      2.795 f
+  u_core/u_dec/u_minsum/U6093/ZN (AOI222_X1)             0.124      2.919 r
+  u_core/u_dec/u_minsum/U2552/ZN (AOI222_X1)             0.066      2.985 f
+  u_core/u_dec/u_minsum/U2542/ZN (AOI222_X2)             0.202      3.187 r
+  u_core/u_dec/u_minsum/U6094/Z (MUX2_X1)                0.086      3.273 r
+  u_core/u_dec/u_minsum/U2444/ZN (OAI21_X1)              0.033      3.306 f
+  u_core/u_dec/u_minsum/U2427/ZN (OAI21_X1)              0.058      3.365 r
+  u_core/u_dec/u_minsum/U6096/ZN (AOI222_X1)             0.049      3.414 f
+  u_core/u_dec/u_minsum/U2363/ZN (AOI222_X1)             0.113      3.527 r
+  u_core/u_dec/u_minsum/U6097/ZN (INV_X1)                0.029      3.556 f
+  u_core/u_dec/u_minsum/U2284/ZN (OAI222_X1)             0.153      3.709 r
+  u_core/u_dec/u_minsum/U2269/ZN (INV_X1)                0.075      3.784 f
+  u_core/u_dec/u_minsum/U6099/Z (MUX2_X1)                0.097      3.881 r
+  u_core/u_dec/u_minsum/U2159/ZN (OAI21_X1)              0.037      3.918 f
+  u_core/u_dec/u_minsum/U2122/ZN (AOI222_X1)             0.107      4.025 r
+  u_core/u_dec/u_minsum/U2081/ZN (AOI222_X1)             0.066      4.091 f
+  u_core/u_dec/u_minsum/U2057/ZN (AOI222_X2)             0.208      4.299 r
+  u_core/u_dec/u_minsum/U6101/Z (MUX2_X1)                0.093      4.392 f
+  u_core/u_dec/u_minsum/U1991/ZN (INV_X1)                0.036      4.428 r
+  u_core/u_dec/u_minsum/U1911/ZN (OAI21_X1)              0.029      4.457 f
+  u_core/u_dec/u_minsum/U1863/ZN (OAI21_X1)              0.059      4.516 r
+  u_core/u_dec/u_minsum/U6104/ZN (AOI222_X1)             0.049      4.565 f
+  u_core/u_dec/u_minsum/U1784/ZN (AOI222_X1)             0.130      4.695 r
+  u_core/u_dec/u_minsum/U5592/ZN (AOI222_X4)             0.097      4.792 f
+  u_core/u_dec/u_minsum/U1668/ZN (INV_X1)                0.092      4.885 r
+  u_core/u_dec/u_minsum/U1625/ZN (OR2_X1)                0.047      4.931 r
+  u_core/u_dec/u_minsum/U1560/ZN (OAI21_X1)              0.042      4.973 f
+  u_core/u_dec/u_minsum/U1506/ZN (AOI21_X1)              0.052      5.025 r
+  u_core/u_dec/u_minsum/U1432/ZN (OAI21_X1)              0.035      5.060 f
+  u_core/u_dec/u_minsum/U6127/ZN (AOI222_X1)             0.124      5.184 r
+  u_core/u_dec/u_minsum/U1243/ZN (AOI222_X1)             0.066      5.250 f
+  u_core/u_dec/u_minsum/U1186/ZN (AOI222_X2)             0.167      5.417 r
+  u_core/u_dec/u_minsum/U1093/ZN (NAND3_X1)              0.091      5.509 f
+  u_core/u_dec/u_minsum/U990/ZN (NOR4_X2)                0.172      5.681 r
+  u_core/u_dec/u_minsum/U859/ZN (INV_X1)                 0.048      5.729 f
+  u_core/u_dec/u_minsum/U6148/ZN (AOI22_X1)              0.085      5.814 r
+  u_core/u_dec/u_minsum/U533/ZN (AOI21_X1)               0.040      5.854 f
+  u_core/u_dec/u_minsum/U459/ZN (NOR2_X1)                0.052      5.907 r
+  u_core/u_dec/u_minsum/U404/ZN (NOR2_X1)                0.030      5.937 f
+  u_core/u_dec/u_minsum/U287/ZN (NOR2_X1)                0.068      6.004 r
+  u_core/u_dec/u_minsum/U6151/ZN (NOR2_X1)               0.029      6.034 f
+  u_core/u_dec/u_minsum/U6152/ZN (XNOR2_X1)              0.056      6.090 f
+  u_core/u_dec/u_minsum/beta_flat[64] (ldpc_minsum_W6)
+                                                         0.000      6.090 f
+  u_core/u_dec/U1139/ZN (AOI22_X1)                       0.061      6.151 r
+  u_core/u_dec/U1140/ZN (INV_X1)                         0.021      6.172 f
+  u_core/u_dec/beta_reg[10][4]/D (DFFR_X1)               0.008      6.181 f
+  data arrival time                                                 6.181
+
+  clock core_clk (rise edge)                            27.778     27.778
+  clock network delay (ideal)                            0.000     27.778
+  clock uncertainty                                     -0.200     27.578
+  u_core/u_dec/beta_reg[10][4]/CK (DFFR_X1)              0.000     27.578 r
+  library setup time                                    -0.041     27.537
+  data required time                                               27.537
+  --------------------------------------------------------------------------
+  data required time                                               27.537
+  data arrival time                                                -6.181
+  --------------------------------------------------------------------------
+  slack (MET)                                                      21.357
+
+
+  Startpoint: u_core/u_mvm/x_reg[31][2]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: u_core/u_dec/beta_reg[27][4]
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  ldpc_asic_top_W6_DEPLOYED1
+                     5K_hvratio_1_1        NangateOpenCellLibrary
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                             0.000      0.000
+  clock network delay (ideal)                            0.000      0.000
+  u_core/u_mvm/x_reg[31][2]/CK (DFFR_X1)                 0.000 #    0.000 r
+  u_core/u_mvm/x_reg[31][2]/Q (DFFR_X1)                  0.122      0.122 r
+  u_core/u_mvm/U2345/ZN (AOI22_X1)                       0.040      0.162 f
+  u_core/u_mvm/U2711/ZN (XNOR2_X1)                       0.060      0.223 f
+  u_core/u_mvm/U2712/Z (XOR2_X1)                         0.078      0.301 f
+  u_core/u_mvm/U2035/ZN (INV_X1)                         0.038      0.338 r
+  u_core/u_mvm/U1840/ZN (AOI22_X1)                       0.033      0.371 f
+  u_core/u_mvm/U3149/CO (FA_X1)                          0.089      0.461 f
+  u_core/u_mvm/U2713/ZN (INV_X1)                         0.032      0.492 r
+  u_core/u_mvm/intadd_40/U4/S (FA_X1)                    0.127      0.619 f
+  u_core/u_mvm/U1038/ZN (OR2_X1)                         0.070      0.689 f
+  u_core/u_mvm/U835/ZN (AOI22_X1)                        0.085      0.774 r
+  u_core/u_mvm/U786/ZN (NAND2_X1)                        0.035      0.809 f
+  u_core/u_mvm/U635/ZN (OAI22_X1)                        0.072      0.881 r
+  u_core/u_mvm/U484/ZN (OAI221_X1)                       0.058      0.940 f
+  u_core/u_mvm/U3405/Z (XOR2_X1)                         0.065      1.005 r
+  u_core/u_mvm/U255/ZN (INV_X1)                          0.033      1.038 f
+  u_core/u_mvm/U247/ZN (AOI221_X1)                       0.160      1.198 r
+  u_core/u_mvm/U217/ZN (OAI211_X1)                       0.062      1.261 f
+  u_core/u_mvm/U180/ZN (OAI211_X1)                       0.066      1.327 r
+  u_core/u_mvm/mvm_data[60] (ldpc_mvm_W6)                0.000      1.327 r
+  u_core/u_dec/mvm_data[60] (ldpc_decoder_W6_DEPLOYED1)
+                                                         0.000      1.327 r
+  u_core/u_dec/u_minsum/alpha_flat[60] (ldpc_minsum_W6)
+                                                         0.000      1.327 r
+  u_core/u_dec/u_minsum/U3585/ZN (NOR4_X1)               0.043      1.369 f
+  u_core/u_dec/u_minsum/U6086/ZN (NAND3_X1)              0.049      1.419 r
+  u_core/u_dec/u_minsum/U3387/ZN (OAI211_X1)             0.060      1.478 f
+  u_core/u_dec/u_minsum/U3312/ZN (OAI21_X1)              0.053      1.532 r
+  u_core/u_dec/u_minsum/U3275/ZN (OAI21_X1)              0.036      1.567 f
+  u_core/u_dec/u_minsum/U6088/ZN (AOI222_X1)             0.118      1.685 r
+  u_core/u_dec/u_minsum/U3185/ZN (AOI222_X1)             0.066      1.751 f
+  u_core/u_dec/u_minsum/U3144/ZN (AOI222_X2)             0.211      1.962 r
+  u_core/u_dec/u_minsum/U3041/ZN (INV_X1)                0.051      2.013 f
+  u_core/u_dec/u_minsum/U3001/ZN (OR2_X1)                0.066      2.079 f
+  u_core/u_dec/u_minsum/U2963/ZN (OAI21_X1)              0.041      2.119 r
+  u_core/u_dec/u_minsum/U2918/ZN (NAND2_X1)              0.040      2.159 f
+  u_core/u_dec/u_minsum/U2890/ZN (AOI222_X1)             0.107      2.266 r
+  u_core/u_dec/u_minsum/U2872/ZN (AOI222_X1)             0.060      2.326 f
+  u_core/u_dec/u_minsum/U2840/ZN (AOI222_X1)             0.132      2.457 r
+  u_core/u_dec/u_minsum/U2815/ZN (AOI222_X1)             0.079      2.536 f
+  u_core/u_dec/u_minsum/U2779/ZN (INV_X1)                0.100      2.637 r
+  u_core/u_dec/u_minsum/U6091/Z (MUX2_X1)                0.088      2.725 f
+  u_core/u_dec/u_minsum/U6092/ZN (INV_X1)                0.034      2.759 r
+  u_core/u_dec/u_minsum/U2644/ZN (OAI21_X1)              0.036      2.795 f
+  u_core/u_dec/u_minsum/U6093/ZN (AOI222_X1)             0.124      2.919 r
+  u_core/u_dec/u_minsum/U2552/ZN (AOI222_X1)             0.066      2.985 f
+  u_core/u_dec/u_minsum/U2542/ZN (AOI222_X2)             0.202      3.187 r
+  u_core/u_dec/u_minsum/U6094/Z (MUX2_X1)                0.086      3.273 r
+  u_core/u_dec/u_minsum/U2444/ZN (OAI21_X1)              0.033      3.306 f
+  u_core/u_dec/u_minsum/U2427/ZN (OAI21_X1)              0.058      3.365 r
+  u_core/u_dec/u_minsum/U6096/ZN (AOI222_X1)             0.049      3.414 f
+  u_core/u_dec/u_minsum/U2363/ZN (AOI222_X1)             0.113      3.527 r
+  u_core/u_dec/u_minsum/U6097/ZN (INV_X1)                0.029      3.556 f
+  u_core/u_dec/u_minsum/U2284/ZN (OAI222_X1)             0.153      3.709 r
+  u_core/u_dec/u_minsum/U2269/ZN (INV_X1)                0.075      3.784 f
+  u_core/u_dec/u_minsum/U6099/Z (MUX2_X1)                0.097      3.881 r
+  u_core/u_dec/u_minsum/U2159/ZN (OAI21_X1)              0.037      3.918 f
+  u_core/u_dec/u_minsum/U2122/ZN (AOI222_X1)             0.107      4.025 r
+  u_core/u_dec/u_minsum/U2081/ZN (AOI222_X1)             0.066      4.091 f
+  u_core/u_dec/u_minsum/U2057/ZN (AOI222_X2)             0.208      4.299 r
+  u_core/u_dec/u_minsum/U6101/Z (MUX2_X1)                0.093      4.392 f
+  u_core/u_dec/u_minsum/U1991/ZN (INV_X1)                0.036      4.428 r
+  u_core/u_dec/u_minsum/U1911/ZN (OAI21_X1)              0.029      4.457 f
+  u_core/u_dec/u_minsum/U1863/ZN (OAI21_X1)              0.059      4.516 r
+  u_core/u_dec/u_minsum/U6104/ZN (AOI222_X1)             0.049      4.565 f
+  u_core/u_dec/u_minsum/U1784/ZN (AOI222_X1)             0.130      4.695 r
+  u_core/u_dec/u_minsum/U5592/ZN (AOI222_X4)             0.097      4.792 f
+  u_core/u_dec/u_minsum/U1668/ZN (INV_X1)                0.092      4.885 r
+  u_core/u_dec/u_minsum/U1625/ZN (OR2_X1)                0.047      4.931 r
+  u_core/u_dec/u_minsum/U1560/ZN (OAI21_X1)              0.042      4.973 f
+  u_core/u_dec/u_minsum/U1506/ZN (AOI21_X1)              0.052      5.025 r
+  u_core/u_dec/u_minsum/U1432/ZN (OAI21_X1)              0.035      5.060 f
+  u_core/u_dec/u_minsum/U6127/ZN (AOI222_X1)             0.124      5.184 r
+  u_core/u_dec/u_minsum/U1243/ZN (AOI222_X1)             0.066      5.250 f
+  u_core/u_dec/u_minsum/U1186/ZN (AOI222_X2)             0.167      5.417 r
+  u_core/u_dec/u_minsum/U1093/ZN (NAND3_X1)              0.091      5.509 f
+  u_core/u_dec/u_minsum/U1008/ZN (NOR3_X1)               0.163      5.672 r
+  u_core/u_dec/u_minsum/U914/ZN (INV_X1)                 0.048      5.720 f
+  u_core/u_dec/u_minsum/U625/ZN (AOI221_X1)              0.087      5.807 r
+  u_core/u_dec/u_minsum/U554/ZN (NOR2_X1)                0.032      5.838 f
+  u_core/u_dec/u_minsum/U541/ZN (NOR2_X1)                0.051      5.889 r
+  u_core/u_dec/u_minsum/U421/ZN (NOR2_X1)                0.030      5.919 f
+  u_core/u_dec/u_minsum/U350/ZN (NOR2_X1)                0.049      5.968 r
+  u_core/u_dec/u_minsum/U336/ZN (NOR2_X1)                0.035      6.002 f
+  u_core/u_dec/u_minsum/U228/ZN (NOR2_X1)                0.043      6.046 r
+  u_core/u_dec/u_minsum/U6140/ZN (XNOR2_X1)              0.058      6.104 r
+  u_core/u_dec/u_minsum/beta_flat[166] (ldpc_minsum_W6)
+                                                         0.000      6.104 r
+  u_core/u_dec/U1118/ZN (AOI22_X1)                       0.036      6.139 f
+  u_core/u_dec/U1119/ZN (INV_X1)                         0.033      6.172 r
+  u_core/u_dec/beta_reg[27][4]/D (DFFR_X1)               0.009      6.181 r
+  data arrival time                                                 6.181
+
+  clock core_clk (rise edge)                            27.778     27.778
+  clock network delay (ideal)                            0.000     27.778
+  clock uncertainty                                     -0.200     27.578
+  u_core/u_dec/beta_reg[27][4]/CK (DFFR_X1)              0.000     27.578 r
+  library setup time                                    -0.034     27.544
+  data required time                                               27.544
+  --------------------------------------------------------------------------
+  data required time                                               27.544
+  data arrival time                                                -6.181
+  --------------------------------------------------------------------------
+  slack (MET)                                                      21.363
+
+
+  Startpoint: u_core/u_mvm/x_reg[31][2]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: u_core/u_dec/beta_reg[10][5]
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  ldpc_asic_top_W6_DEPLOYED1
+                     5K_hvratio_1_1        NangateOpenCellLibrary
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                             0.000      0.000
+  clock network delay (ideal)                            0.000      0.000
+  u_core/u_mvm/x_reg[31][2]/CK (DFFR_X1)                 0.000 #    0.000 r
+  u_core/u_mvm/x_reg[31][2]/Q (DFFR_X1)                  0.122      0.122 r
+  u_core/u_mvm/U2345/ZN (AOI22_X1)                       0.040      0.162 f
+  u_core/u_mvm/U2711/ZN (XNOR2_X1)                       0.060      0.223 f
+  u_core/u_mvm/U2712/Z (XOR2_X1)                         0.078      0.301 f
+  u_core/u_mvm/U2035/ZN (INV_X1)                         0.038      0.338 r
+  u_core/u_mvm/U1840/ZN (AOI22_X1)                       0.033      0.371 f
+  u_core/u_mvm/U3149/CO (FA_X1)                          0.089      0.461 f
+  u_core/u_mvm/U2713/ZN (INV_X1)                         0.032      0.492 r
+  u_core/u_mvm/intadd_40/U4/S (FA_X1)                    0.127      0.619 f
+  u_core/u_mvm/U1038/ZN (OR2_X1)                         0.070      0.689 f
+  u_core/u_mvm/U835/ZN (AOI22_X1)                        0.085      0.774 r
+  u_core/u_mvm/U786/ZN (NAND2_X1)                        0.035      0.809 f
+  u_core/u_mvm/U635/ZN (OAI22_X1)                        0.072      0.881 r
+  u_core/u_mvm/U484/ZN (OAI221_X1)                       0.058      0.940 f
+  u_core/u_mvm/U3405/Z (XOR2_X1)                         0.065      1.005 r
+  u_core/u_mvm/U255/ZN (INV_X1)                          0.033      1.038 f
+  u_core/u_mvm/U247/ZN (AOI221_X1)                       0.160      1.198 r
+  u_core/u_mvm/U217/ZN (OAI211_X1)                       0.062      1.261 f
+  u_core/u_mvm/U180/ZN (OAI211_X1)                       0.066      1.327 r
+  u_core/u_mvm/mvm_data[60] (ldpc_mvm_W6)                0.000      1.327 r
+  u_core/u_dec/mvm_data[60] (ldpc_decoder_W6_DEPLOYED1)
+                                                         0.000      1.327 r
+  u_core/u_dec/u_minsum/alpha_flat[60] (ldpc_minsum_W6)
+                                                         0.000      1.327 r
+  u_core/u_dec/u_minsum/U3585/ZN (NOR4_X1)               0.043      1.369 f
+  u_core/u_dec/u_minsum/U6086/ZN (NAND3_X1)              0.049      1.419 r
+  u_core/u_dec/u_minsum/U3387/ZN (OAI211_X1)             0.060      1.478 f
+  u_core/u_dec/u_minsum/U3312/ZN (OAI21_X1)              0.053      1.532 r
+  u_core/u_dec/u_minsum/U3275/ZN (OAI21_X1)              0.036      1.567 f
+  u_core/u_dec/u_minsum/U6088/ZN (AOI222_X1)             0.118      1.685 r
+  u_core/u_dec/u_minsum/U3185/ZN (AOI222_X1)             0.066      1.751 f
+  u_core/u_dec/u_minsum/U3144/ZN (AOI222_X2)             0.211      1.962 r
+  u_core/u_dec/u_minsum/U3041/ZN (INV_X1)                0.051      2.013 f
+  u_core/u_dec/u_minsum/U3001/ZN (OR2_X1)                0.066      2.079 f
+  u_core/u_dec/u_minsum/U2963/ZN (OAI21_X1)              0.041      2.119 r
+  u_core/u_dec/u_minsum/U2918/ZN (NAND2_X1)              0.040      2.159 f
+  u_core/u_dec/u_minsum/U2890/ZN (AOI222_X1)             0.107      2.266 r
+  u_core/u_dec/u_minsum/U2872/ZN (AOI222_X1)             0.060      2.326 f
+  u_core/u_dec/u_minsum/U2840/ZN (AOI222_X1)             0.132      2.457 r
+  u_core/u_dec/u_minsum/U2815/ZN (AOI222_X1)             0.079      2.536 f
+  u_core/u_dec/u_minsum/U2779/ZN (INV_X1)                0.100      2.637 r
+  u_core/u_dec/u_minsum/U6091/Z (MUX2_X1)                0.088      2.725 f
+  u_core/u_dec/u_minsum/U6092/ZN (INV_X1)                0.034      2.759 r
+  u_core/u_dec/u_minsum/U2644/ZN (OAI21_X1)              0.036      2.795 f
+  u_core/u_dec/u_minsum/U6093/ZN (AOI222_X1)             0.124      2.919 r
+  u_core/u_dec/u_minsum/U2552/ZN (AOI222_X1)             0.066      2.985 f
+  u_core/u_dec/u_minsum/U2542/ZN (AOI222_X2)             0.202      3.187 r
+  u_core/u_dec/u_minsum/U6094/Z (MUX2_X1)                0.086      3.273 r
+  u_core/u_dec/u_minsum/U2444/ZN (OAI21_X1)              0.033      3.306 f
+  u_core/u_dec/u_minsum/U2427/ZN (OAI21_X1)              0.058      3.365 r
+  u_core/u_dec/u_minsum/U6096/ZN (AOI222_X1)             0.049      3.414 f
+  u_core/u_dec/u_minsum/U2363/ZN (AOI222_X1)             0.113      3.527 r
+  u_core/u_dec/u_minsum/U6097/ZN (INV_X1)                0.029      3.556 f
+  u_core/u_dec/u_minsum/U2284/ZN (OAI222_X1)             0.153      3.709 r
+  u_core/u_dec/u_minsum/U2269/ZN (INV_X1)                0.075      3.784 f
+  u_core/u_dec/u_minsum/U6099/Z (MUX2_X1)                0.097      3.881 r
+  u_core/u_dec/u_minsum/U2159/ZN (OAI21_X1)              0.037      3.918 f
+  u_core/u_dec/u_minsum/U2122/ZN (AOI222_X1)             0.107      4.025 r
+  u_core/u_dec/u_minsum/U2081/ZN (AOI222_X1)             0.066      4.091 f
+  u_core/u_dec/u_minsum/U2057/ZN (AOI222_X2)             0.208      4.299 r
+  u_core/u_dec/u_minsum/U6101/Z (MUX2_X1)                0.093      4.392 f
+  u_core/u_dec/u_minsum/U1991/ZN (INV_X1)                0.036      4.428 r
+  u_core/u_dec/u_minsum/U1911/ZN (OAI21_X1)              0.029      4.457 f
+  u_core/u_dec/u_minsum/U1863/ZN (OAI21_X1)              0.059      4.516 r
+  u_core/u_dec/u_minsum/U6104/ZN (AOI222_X1)             0.049      4.565 f
+  u_core/u_dec/u_minsum/U1784/ZN (AOI222_X1)             0.130      4.695 r
+  u_core/u_dec/u_minsum/U5592/ZN (AOI222_X4)             0.097      4.792 f
+  u_core/u_dec/u_minsum/U1668/ZN (INV_X1)                0.092      4.885 r
+  u_core/u_dec/u_minsum/U1625/ZN (OR2_X1)                0.047      4.931 r
+  u_core/u_dec/u_minsum/U1560/ZN (OAI21_X1)              0.042      4.973 f
+  u_core/u_dec/u_minsum/U1506/ZN (AOI21_X1)              0.052      5.025 r
+  u_core/u_dec/u_minsum/U1432/ZN (OAI21_X1)              0.035      5.060 f
+  u_core/u_dec/u_minsum/U6127/ZN (AOI222_X1)             0.124      5.184 r
+  u_core/u_dec/u_minsum/U1243/ZN (AOI222_X1)             0.066      5.250 f
+  u_core/u_dec/u_minsum/U1186/ZN (AOI222_X2)             0.167      5.417 r
+  u_core/u_dec/u_minsum/U1093/ZN (NAND3_X1)              0.091      5.509 f
+  u_core/u_dec/u_minsum/U990/ZN (NOR4_X2)                0.172      5.681 r
+  u_core/u_dec/u_minsum/U859/ZN (INV_X1)                 0.048      5.729 f
+  u_core/u_dec/u_minsum/U6148/ZN (AOI22_X1)              0.085      5.814 r
+  u_core/u_dec/u_minsum/U533/ZN (AOI21_X1)               0.040      5.854 f
+  u_core/u_dec/u_minsum/U459/ZN (NOR2_X1)                0.052      5.907 r
+  u_core/u_dec/u_minsum/U404/ZN (NOR2_X1)                0.030      5.937 f
+  u_core/u_dec/u_minsum/U287/ZN (NOR2_X1)                0.068      6.004 r
+  u_core/u_dec/u_minsum/U6153/ZN (AOI21_X1)              0.035      6.040 f
+  u_core/u_dec/u_minsum/beta_flat[65] (ldpc_minsum_W6)
+                                                         0.000      6.040 f
+  u_core/u_dec/U1126/ZN (AOI22_X1)                       0.063      6.102 r
+  u_core/u_dec/U1127/ZN (INV_X1)                         0.021      6.124 f
+  u_core/u_dec/beta_reg[10][5]/D (DFFR_X1)               0.008      6.132 f
+  data arrival time                                                 6.132
+
+  clock core_clk (rise edge)                            27.778     27.778
+  clock network delay (ideal)                            0.000     27.778
+  clock uncertainty                                     -0.200     27.578
+  u_core/u_dec/beta_reg[10][5]/CK (DFFR_X1)              0.000     27.578 r
+  library setup time                                    -0.041     27.537
+  data required time                                               27.537
+  --------------------------------------------------------------------------
+  data required time                                               27.537
+  data arrival time                                                -6.132
+  --------------------------------------------------------------------------
+  slack (MET)                                                      21.405
+
+
+  Startpoint: u_core/u_mvm/x_reg[31][2]
+              (rising edge-triggered flip-flop clocked by core_clk)
+  Endpoint: u_core/u_dec/beta_reg[19][5]
+            (rising edge-triggered flip-flop clocked by core_clk)
+  Path Group: core_clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  ldpc_asic_top_W6_DEPLOYED1
+                     5K_hvratio_1_1        NangateOpenCellLibrary
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock core_clk (rise edge)                             0.000      0.000
+  clock network delay (ideal)                            0.000      0.000
+  u_core/u_mvm/x_reg[31][2]/CK (DFFR_X1)                 0.000 #    0.000 r
+  u_core/u_mvm/x_reg[31][2]/Q (DFFR_X1)                  0.122      0.122 r
+  u_core/u_mvm/U2345/ZN (AOI22_X1)                       0.040      0.162 f
+  u_core/u_mvm/U2711/ZN (XNOR2_X1)                       0.060      0.223 f
+  u_core/u_mvm/U2712/Z (XOR2_X1)                         0.078      0.301 f
+  u_core/u_mvm/U2035/ZN (INV_X1)                         0.038      0.338 r
+  u_core/u_mvm/U1840/ZN (AOI22_X1)                       0.033      0.371 f
+  u_core/u_mvm/U3149/CO (FA_X1)                          0.089      0.461 f
+  u_core/u_mvm/U2713/ZN (INV_X1)                         0.032      0.492 r
+  u_core/u_mvm/intadd_40/U4/S (FA_X1)                    0.127      0.619 f
+  u_core/u_mvm/U1038/ZN (OR2_X1)                         0.070      0.689 f
+  u_core/u_mvm/U835/ZN (AOI22_X1)                        0.085      0.774 r
+  u_core/u_mvm/U786/ZN (NAND2_X1)                        0.035      0.809 f
+  u_core/u_mvm/U635/ZN (OAI22_X1)                        0.072      0.881 r
+  u_core/u_mvm/U484/ZN (OAI221_X1)                       0.058      0.940 f
+  u_core/u_mvm/U3405/Z (XOR2_X1)                         0.065      1.005 r
+  u_core/u_mvm/U255/ZN (INV_X1)                          0.033      1.038 f
+  u_core/u_mvm/U247/ZN (AOI221_X1)                       0.160      1.198 r
+  u_core/u_mvm/U217/ZN (OAI211_X1)                       0.062      1.261 f
+  u_core/u_mvm/U180/ZN (OAI211_X1)                       0.066      1.327 r
+  u_core/u_mvm/mvm_data[60] (ldpc_mvm_W6)                0.000      1.327 r
+  u_core/u_dec/mvm_data[60] (ldpc_decoder_W6_DEPLOYED1)
+                                                         0.000      1.327 r
+  u_core/u_dec/u_minsum/alpha_flat[60] (ldpc_minsum_W6)
+                                                         0.000      1.327 r
+  u_core/u_dec/u_minsum/U3585/ZN (NOR4_X1)               0.043      1.369 f
+  u_core/u_dec/u_minsum/U6086/ZN (NAND3_X1)              0.049      1.419 r
+  u_core/u_dec/u_minsum/U3387/ZN (OAI211_X1)             0.060      1.478 f
+  u_core/u_dec/u_minsum/U3312/ZN (OAI21_X1)              0.053      1.532 r
+  u_core/u_dec/u_minsum/U3275/ZN (OAI21_X1)              0.036      1.567 f
+  u_core/u_dec/u_minsum/U6088/ZN (AOI222_X1)             0.118      1.685 r
+  u_core/u_dec/u_minsum/U3185/ZN (AOI222_X1)             0.066      1.751 f
+  u_core/u_dec/u_minsum/U3144/ZN (AOI222_X2)             0.211      1.962 r
+  u_core/u_dec/u_minsum/U3041/ZN (INV_X1)                0.051      2.013 f
+  u_core/u_dec/u_minsum/U3001/ZN (OR2_X1)                0.066      2.079 f
+  u_core/u_dec/u_minsum/U2963/ZN (OAI21_X1)              0.041      2.119 r
+  u_core/u_dec/u_minsum/U2918/ZN (NAND2_X1)              0.040      2.159 f
+  u_core/u_dec/u_minsum/U2890/ZN (AOI222_X1)             0.107      2.266 r
+  u_core/u_dec/u_minsum/U2872/ZN (AOI222_X1)             0.060      2.326 f
+  u_core/u_dec/u_minsum/U2840/ZN (AOI222_X1)             0.132      2.457 r
+  u_core/u_dec/u_minsum/U2815/ZN (AOI222_X1)             0.079      2.536 f
+  u_core/u_dec/u_minsum/U2779/ZN (INV_X1)                0.100      2.637 r
+  u_core/u_dec/u_minsum/U6091/Z (MUX2_X1)                0.088      2.725 f
+  u_core/u_dec/u_minsum/U6092/ZN (INV_X1)                0.034      2.759 r
+  u_core/u_dec/u_minsum/U2644/ZN (OAI21_X1)              0.036      2.795 f
+  u_core/u_dec/u_minsum/U6093/ZN (AOI222_X1)             0.124      2.919 r
+  u_core/u_dec/u_minsum/U2552/ZN (AOI222_X1)             0.066      2.985 f
+  u_core/u_dec/u_minsum/U2542/ZN (AOI222_X2)             0.202      3.187 r
+  u_core/u_dec/u_minsum/U6094/Z (MUX2_X1)                0.086      3.273 r
+  u_core/u_dec/u_minsum/U2444/ZN (OAI21_X1)              0.033      3.306 f
+  u_core/u_dec/u_minsum/U2427/ZN (OAI21_X1)              0.058      3.365 r
+  u_core/u_dec/u_minsum/U6096/ZN (AOI222_X1)             0.049      3.414 f
+  u_core/u_dec/u_minsum/U2363/ZN (AOI222_X1)             0.113      3.527 r
+  u_core/u_dec/u_minsum/U6097/ZN (INV_X1)                0.029      3.556 f
+  u_core/u_dec/u_minsum/U2284/ZN (OAI222_X1)             0.153      3.709 r
+  u_core/u_dec/u_minsum/U2269/ZN (INV_X1)                0.075      3.784 f
+  u_core/u_dec/u_minsum/U6099/Z (MUX2_X1)                0.097      3.881 r
+  u_core/u_dec/u_minsum/U2159/ZN (OAI21_X1)              0.037      3.918 f
+  u_core/u_dec/u_minsum/U2122/ZN (AOI222_X1)             0.107      4.025 r
+  u_core/u_dec/u_minsum/U2081/ZN (AOI222_X1)             0.066      4.091 f
+  u_core/u_dec/u_minsum/U2057/ZN (AOI222_X2)             0.208      4.299 r
+  u_core/u_dec/u_minsum/U6101/Z (MUX2_X1)                0.093      4.392 f
+  u_core/u_dec/u_minsum/U1991/ZN (INV_X1)                0.036      4.428 r
+  u_core/u_dec/u_minsum/U1911/ZN (OAI21_X1)              0.029      4.457 f
+  u_core/u_dec/u_minsum/U1863/ZN (OAI21_X1)              0.059      4.516 r
+  u_core/u_dec/u_minsum/U6104/ZN (AOI222_X1)             0.049      4.565 f
+  u_core/u_dec/u_minsum/U1784/ZN (AOI222_X1)             0.130      4.695 r
+  u_core/u_dec/u_minsum/U5592/ZN (AOI222_X4)             0.097      4.792 f
+  u_core/u_dec/u_minsum/U1668/ZN (INV_X1)                0.092      4.885 r
+  u_core/u_dec/u_minsum/U1625/ZN (OR2_X1)                0.047      4.931 r
+  u_core/u_dec/u_minsum/U1560/ZN (OAI21_X1)              0.042      4.973 f
+  u_core/u_dec/u_minsum/U1506/ZN (AOI21_X1)              0.052      5.025 r
+  u_core/u_dec/u_minsum/U1432/ZN (OAI21_X1)              0.035      5.060 f
+  u_core/u_dec/u_minsum/U6127/ZN (AOI222_X1)             0.124      5.184 r
+  u_core/u_dec/u_minsum/U1243/ZN (AOI222_X1)             0.066      5.250 f
+  u_core/u_dec/u_minsum/U1186/ZN (AOI222_X2)             0.167      5.417 r
+  u_core/u_dec/u_minsum/U1093/ZN (NAND3_X1)              0.091      5.509 f
+  u_core/u_dec/u_minsum/U969/ZN (NOR4_X2)                0.172      5.681 r
+  u_core/u_dec/u_minsum/U876/ZN (INV_X1)                 0.048      5.729 f
+  u_core/u_dec/u_minsum/U6142/ZN (AOI22_X1)              0.085      5.814 r
+  u_core/u_dec/u_minsum/U543/ZN (AOI21_X1)               0.040      5.854 f
+  u_core/u_dec/u_minsum/U446/ZN (NOR2_X1)                0.052      5.907 r
+  u_core/u_dec/u_minsum/U417/ZN (NOR2_X1)                0.030      5.937 f
+  u_core/u_dec/u_minsum/U292/ZN (NOR2_X1)                0.068      6.004 r
+  u_core/u_dec/u_minsum/U259/ZN (AOI21_X1)               0.035      6.040 f
+  u_core/u_dec/u_minsum/beta_flat[119] (ldpc_minsum_W6)
+                                                         0.000      6.040 f
+  u_core/u_dec/U1124/ZN (AOI22_X1)                       0.063      6.102 r
+  u_core/u_dec/U1125/ZN (INV_X1)                         0.021      6.124 f
+  u_core/u_dec/beta_reg[19][5]/D (DFFR_X1)               0.008      6.132 f
+  data arrival time                                                 6.132
+
+  clock core_clk (rise edge)                            27.778     27.778
+  clock network delay (ideal)                            0.000     27.778
+  clock uncertainty                                     -0.200     27.578
+  u_core/u_dec/beta_reg[19][5]/CK (DFFR_X1)              0.000     27.578 r
+  library setup time                                    -0.041     27.537
+  data required time                                               27.537
+  --------------------------------------------------------------------------
+  data required time                                               27.537
+  data arrival time                                                -6.132
+  --------------------------------------------------------------------------
+  slack (MET)                                                      21.405
+
+
+1

@@ -1,0 +1,46 @@
+ 
+****************************************
+Report : area
+Design : ldpc_asic_top_W6_DEPLOYED1
+Version: V-2023.12-SP1
+Date   : Mon Oct 12 15:01:00 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /usr/synopsys/pdk/Nangate45/db/NangateOpenCellLibrary_typical.db)
+
+Number of ports:                         4990
+Number of nets:                         20820
+Number of cells:                        15319
+Number of combinational cells:          13219
+Number of sequential cells:              2097
+Number of macros/black boxes:               0
+Number of buf/inv:                       2406
+Number of references:                      13
+
+Combinational area:              17155.670039
+Buf/Inv area:                     1321.222010
+Noncombinational area:           11156.040360
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                 28311.710399
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area            Local cell area
+                                  -------------------  ------------------------------ 
+Hierarchical cell                 Absolute    Percent  Combi-      Noncombi-   Black-
+                                  Total       Total    national    national    boxes   Design
+--------------------------------  ----------  -------  ----------  ----------  ------  -------------------------
+ldpc_asic_top_W6_DEPLOYED1        28311.7104    100.0    572.6980   1649.2001  0.0000  ldpc_asic_top_W6_DEPLOYED1
+u_core/u_dec                      14518.5462     51.3   2047.1360   5250.8402  0.0000  ldpc_decoder_W6_DEPLOYED1
+u_core/u_dec/u_minsum              7220.5700     25.5   7220.5700      0.0000  0.0000  ldpc_minsum_W6
+u_core/u_mvm                      11571.2662     40.9   7315.2660   4256.0001  0.0000  ldpc_mvm_W6
+--------------------------------  ----------  -------  ----------  ----------  ------  -------------------------
+Total                                                  17155.6700  11156.0404  0.0000
+
+1

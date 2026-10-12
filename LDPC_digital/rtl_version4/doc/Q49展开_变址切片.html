@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Q49 展开 · 变址切片的两种命运</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#1e293b;background:#fff;line-height:1.7}
+h1{font-size:24px;border-bottom:3px solid #2563eb;padding-bottom:8px}
+h2{font-size:19px;color:#1d4ed8;margin-top:36px;border-left:4px solid #2563eb;padding-left:10px}
+p.m{background:#fef9ec;border-left:4px solid #f59e0b;padding:8px 12px;margin:10px 0;font-size:14px}
+p.a{background:#f0fdf4;border-left:4px solid #16a34a;padding:8px 12px;margin:10px 0;font-size:14px}
+pre{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px 14px;font-family:Consolas,monospace;font-size:13px;overflow-x:auto;line-height:1.5}
+code{background:#f1f5f9;padding:1px 5px;border-radius:3px;font-family:Consolas,monospace;font-size:13px;color:#be185d}
+svg{width:100%;height:auto;margin:8px 0}
+text{font-family:"Microsoft YaHei",sans-serif}
+.tb{font-size:14px;font-weight:bold;fill:#1e293b}
+.ts{font-size:12px;fill:#475569}
+.tt{font-size:13px;font-weight:bold;fill:#334155}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0}
+th,td{border:1px solid #cbd5e1;padding:6px 9px;text-align:left}
+th{background:#eff6ff;color:#1e3a8a}
+.ok{color:#16a34a;font-weight:bold}
+.warn{color:#dc2626;font-weight:bold}
+.foot{margin-top:40px;padding-top:12px;border-top:1px solid #e2e8f0;color:#94a3b8;font-size:12px}
+</style>
+</head>
+<body>
+
+<h1>Q49 展开 · 变址切片 <code>[base +: W]</code> 在电路里的两种命运</h1>
+<p>母篇一句话答了「elaboration 常数 → 排线」。但展开查证时发现：<b>同一套语法在 v4 里其实有两种命运</b>——93 处切片折叠成导线，唯独 1 处（UART 收包）真的综合出了译码网络。这篇把两种命运都拆开，顺带修正母篇图里两处错误。</p>
+
+<h2>§1 语法解剖：三要素与唯一合法写法</h2>
+<p class="m">数学：indexed part-select <code>vect[base +: W]</code> 有三个要素——base（起点）、<code>+</code>（方向：向高位）、W（宽度）。<b>W 必须是常数</b>，base 可以是任意表达式。它存在的唯一理由：Verilog-2001 的老式切片 <code>vect[a:b]</code> 要求两端都是常数，想要「可变起点、固定宽度」，<code>+: / -:</code> 是唯一合法写法。</p>
+<pre>// 三种写法在综合器眼里：
+wire [797:0] bus;
+wire [5:0]   a, b, c;
+assign a = bus[6*1 +: 6];   // base=6  常数 → 等价 bus[11:6]，固定线段
+// assign b = bus[i*6 -: 6]; // base=i 变量 → 宽度仍固定 6，向下取
+// assign c = bus[i*6, j*6]; // ✗ 语法错误：两端变量，Verilog-2001 不允许
+// b 里的 i 若是 elaboration 常数，照样折叠；若是运行期变量，出 MUX</pre>
+
+<h2>§2 分水岭定律：base 的求值时机决定命运</h2>
+<p class="m">数学：判断标准只有一条——<b>base 在哪一刻变成数字</b>。elaboration（ elaboration = 展开期，综合第一步）就确定 → 切片是常量位段 → 一组固定导线；要等运行期寄存器给出 → 位段会动 → 译码/MUX 网络。语法本身不提供任何信息，命运全在 base 的来源。</p>
+<svg viewBox="0 0 680 210">
+<rect x="240" y="10" width="200" height="36" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text class="tt" x="268" y="33">bus[base +: W]</text>
+<line x1="340" y1="46" x2="340" y2="66" stroke="#475569" stroke-width="1.4"/>
+<line x1="180" y1="66" x2="500" y2="66" stroke="#475569" stroke-width="1.4"/>
+<line x1="180" y1="66" x2="180" y2="86" stroke="#475569" stroke-width="1.4"/>
+<line x1="500" y1="66" x2="500" y2="86" stroke="#475569" stroke-width="1.4"/>
+<text class="ts" x="96" y="82">base = integer for / genvar / 字面量</text>
+<text class="ts" x="472" y="82">base = reg 计数器 / 输入信号</text>
+<rect x="60" y="86" width="240" height="52" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.4"/>
+<text class="tt" x="90" y="108">elaboration 期折叠</text>
+<text class="ts" x="82" y="128">→ 固定位段 → 一组导线，0 门</text>
+<rect x="400" y="86" width="220" height="52" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+<text class="tt" x="432" y="108">运行期求值</text>
+<text class="ts" x="416" y="128">→ 译码器 / MUX 网络，真花 LUT</text>
+<line x1="180" y1="138" x2="180" y2="158" stroke="#16a34a" stroke-width="1.4"/>
+<line x1="500" y1="138" x2="500" y2="158" stroke="#dc2626" stroke-width="1.4"/>
+<text class="tb" x="60" y="176">v4 里的 93 处切片</text>
+<text class="ts" x="60" y="194">decoder / minsum / mvm 全部常数侧</text>
+<text class="tb" x="440" y="176">v4 里的 1 处切片</text>
+<text class="ts" x="428" y="194">board_top.v:201 UART 收包写 lch_flat</text>
+</svg>
+
+<h2>§3 全片切片点普查：93 处常数 + 1 处运行期</h2>
+<p class="m">数学：把 v4 全部 <code>+: W</code> 出现点列成普查表。每处的 base 来源、命运、电路产物。这张表本身就是「语法相同、命运分化」的直接证据。</p>
+<table>
+<tr><th>位置</th><th>切片</th><th>base 来源</th><th>命运</th><th>电路产物</th></tr>
+<tr><td>decoder.v:80,82</td><td><code>mvm_input[i*W +: W] = β[i]>>>1</code></td><td>integer for，×95</td><td class="ok">导线</td><td>798bit 总线前 95 段组装</td></tr>
+<tr><td>decoder.v:85</td><td><code>mvm_input[(95+i)*W +: W] = lch[i]</code></td><td>integer for，×38</td><td class="ok">导线</td><td>总线后 38 段组装</td></tr>
+<tr><td>decoder.v:116,173</td><td><code>lch[i] &lt;= lch_flat[i*W +: W]</code></td><td>integer for，×38×2</td><td class="ok">导线</td><td>总线→lch 数组分流</td></tr>
+<tr><td>decoder.v:62</td><td><code>beta_raw[gi] = beta_raw_flat[gi*W +: W]</code></td><td>genvar，×95</td><td class="ok">导线</td><td>β 回程解包</td></tr>
+<tr><td>decoder.v:150-152</td><td><code>mvm_data[i*W +: W]</code> 一切三吃</td><td>integer for，×38</td><td class="ok">导线</td><td>A5 输出分流（见 §5）</td></tr>
+<tr><td>minsum.v:21-22</td><td><code>alpha[gi] / beta_flat[gi*W +: W]</code></td><td>genvar，×95×2</td><td class="ok">导线</td><td>minsum 前后解包/打包</td></tr>
+<tr><td>mvm.v:50</td><td><code>x[i] &lt;= mvm_input[i*W +: W]</code></td><td>integer for，×133</td><td class="ok">导线</td><td>输入快照寄存（798 FF）</td></tr>
+<tr><td>mvm.v:59-324</td><td><code>mvm_data[e*W +: W] = sat_clip(acc)</code></td><td><b>字面量</b> 0..94</td><td class="ok">导线</td><td>常数彻底到"没有 i"——纯数字位段</td></tr>
+<tr><td>board_top.v:210</td><td><code>lch_flat[i*W +: W] &lt;= LLR_TWO</code></td><td>integer for，×38</td><td class="ok">导线</td><td>按键自测 LLR 装载</td></tr>
+<tr><td class="warn">board_top.v:201</td><td><code>lch_flat[byte_i[6:1]*W +: W] ≤ …</code></td><td class="warn">byte_i：7bit 运行期计数器</td><td class="warn">译码网络</td><td>38:1 写使能 + 数据分发（见 §6）</td></tr>
+</table>
+<p class="a">电路要点：普查结果 93 : 1。常数侧占绝对多数是因为数据通路全部按「一轮一拍」的静态调度写死；唯一运行期切片在 UART 收包——因为字节到达顺序天然是运行期事件。</p>
+
+<h2>§4 常数侧电路深拆：798bit 总线的零成本组装</h2>
+<p class="m">数学：写侧把 133 个 6bit 数「放进」一条 798bit 总线。因为每段的起点 6i 都是 elaboration 常数，「放进」在电路里就是<b>给这 6 根线起个名字</b>——不消耗任何逻辑。95 个 <code>>>&gt;1</code> 也只是接线重排（每段内左补 1 位符号、丢最低位）。</p>
+<pre>// ldpc_decoder.v:77-86 组装现场
+always @(*) begin
+    for (i = 0; i &lt; 95; i = i + 1)              // 展开 95 次，i=0..94 字面量
+        mvm_input[i*W +: W] = beta[i] >>> 1;     // 段 [6i+5:6i] ← β[i] 算术右移
+    for (i = 0; i &lt; 38; i = i + 1)              // 展开 38 次，i=0..37
+        mvm_input[(95+i)*W +: W] = lch[i];       // 段 [798-1 : 570] ← lch
+end
+// ldpc_mvm.v:59 反方向更彻底：连 i 都没有
+mvm_data[0*W +: W] = sat_clip(acc);              // 直接写 [5:0]
+mvm_data[1*W +: W] = sat_clip(acc);              // 直接写 [11:6]</pre>
+<svg viewBox="0 0 680 200">
+<text class="tb" x="50" y="24">mvm_input[797:0] 组装图（0 MUX、0 AND、0 门）</text>
+<rect x="50" y="36" width="400" height="34" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+<rect x="450" y="36" width="180" height="34" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+<text class="ts" x="150" y="57">β[0]&gt;&gt;&gt;1 … β[94]&gt;&gt;&gt;1（95 段×6=570bit）</text>
+<text class="ts" x="474" y="57">lch[0] … lch[37]（38 段×6=228bit）</text>
+<line x1="140" y1="70" x2="140" y2="92" stroke="#475569" stroke-width="1.2"/>
+<line x1="290" y1="70" x2="290" y2="92" stroke="#475569" stroke-width="1.2"/>
+<line x1="440" y1="70" x2="440" y2="92" stroke="#475569" stroke-width="1.2"/>
+<line x1="540" y1="70" x2="540" y2="92" stroke="#475569" stroke-width="1.2"/>
+<rect x="60" y="94" width="120" height="30" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.2"/>
+<text class="ts" x="72" y="113">β[0] 寄存器 6bit</text>
+<rect x="210" y="94" width="120" height="30" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.2"/>
+<text class="ts" x="222" y="113">β[94] 寄存器 6bit</text>
+<rect x="460" y="94" width="120" height="30" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.2"/>
+<text class="ts" x="474" y="113">lch[0] 寄存器 6bit</text>
+<text class="ts" x="120" y="146">→&gt;&gt;&gt;1 = 每根线错位重接：bit[k+1]→段[k]，段[5]←符号位，段[0]←接地</text>
+<text class="tb" x="50" y="176">「写总线」的真实动作 = 给已存在的导线分组命名</text>
+<text class="ts" x="50" y="194">综合网表里甚至不会有 mvm_input 这个名字——它只是 net 的别名</text>
+</svg>
+<p class="a">电路要点：mvm_input 在网表里不是存储、不是逻辑，只是一组 net 别名。95 个 <code>>>1</code> 是免费移位（补符号位=拉高 1 根线，丢低位=不接），lch 段更是纯直连。组装成本严格为 0。</p>
+
+<h2>§5 一条切片三吃：A5 输出的分流现场</h2>
+<p class="m">数学：decoder.v:150-152 同一个切片 <code>mvm_data[i*W +: W]</code> 喂三个消费者——post（数组寄存）、posterior_flat（打包转发 UART）、hard_bits（硬判决）。切片只执行一次切割，三路免费分发；hard_bits 那路更极端，它其实只用 6 根线里的 1 根（符号位）。</p>
+<pre>// ldpc_decoder.v:149-153（S_WAIT_A5 内）
+for (i = 0; i &lt; 38; i = i + 1) begin
+    post[i]          &lt;= ldpc_clip_msg($signed(mvm_data[i*W +: W]));  // 吃① 全 6bit
+    posterior_flat[i*W +: W] &lt;= ldpc_clip_msg($signed(mvm_data[i*W +: W])); // 吃② 同一片再抄一份
+    hard_bits[i]     &lt;= ldpc_clip_msg($signed(mvm_data[i*W +: W])) &lt; 0;      // 吃③ 只看 bit[5]
+end</pre>
+<svg viewBox="0 0 680 190">
+<text class="tb" x="50" y="24">第 i 段切片 [6i+5:6i] 的一次切割、三路分发</text>
+<rect x="50" y="40" width="180" height="30" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.4"/>
+<text class="ts" x="72" y="60">mvm_data 段 [6i+5:6i]</text>
+<line x1="140" y1="70" x2="140" y2="90" stroke="#475569" stroke-width="1.4"/>
+<line x1="70" y1="90" x2="230" y2="90" stroke="#475569" stroke-width="1.4"/>
+<line x1="70" y1="90" x2="70" y2="112" stroke="#475569" stroke-width="1.4"/>
+<line x1="140" y1="90" x2="140" y2="112" stroke="#475569" stroke-width="1.4"/>
+<line x1="230" y1="90" x2="230" y2="112" stroke="#475569" stroke-width="1.4"/>
+<rect x="20" y="112" width="110" height="44" rx="4" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.2"/>
+<text class="ts" x="30" y="130">吃① post[i]</text><text class="ts" x="30" y="147">6bit 全收 → FF</text>
+<rect x="150" y="112" width="120" height="44" rx="4" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.2"/>
+<text class="ts" x="160" y="130">吃② posterior_flat</text><text class="ts" x="160" y="147">同 6bit 抄送 → UART</text>
+<rect x="290" y="112" width="120" height="44" rx="4" fill="#fef9ec" stroke="#f59e0b" stroke-width="1.2"/>
+<text class="ts" x="300" y="130">吃③ hard_bits[i]</text><text class="ts" x="300" y="147">只取 bit[5] 符号线</text>
+<rect x="470" y="40" width="180" height="116" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+<text class="tt" x="486" y="62">三吃的逻辑成本</text>
+<text class="ts" x="486" y="84">吃①②：同一 net 两个 FF 的 D 脚</text>
+<text class="ts" x="486" y="104">吃③：1 个 LUT6（6 输入里挑 1 根</text>
+<text class="ts" x="486" y="122">+ 判负=看符号位，与 clip 结果</text>
+<text class="ts" x="486" y="140">共用，实际并入相邻逻辑）</text>
+<text class="ts" x="486" y="158">切割本身：0 成本</text>
+</svg>
+<p class="a">电路要点：切片是「读」不是「搬」——三个消费者共享同一组 net，切割动作在网表里不存在。吃③ 的 <code>&lt; 0</code> 把 6bit 收窄成 1bit，是切片之后又一次免费瘦身：sign = 线上最高位，不用任何门。</p>
+
+<h2>§6 运行期反例：board_top.v:201 真的综合出了译码网络</h2>
+<p class="m">数学：UART 收包每 2 字节拼 1 个 LLR，<code>byte_i[6:1]</code> 是运行期递增的 7bit 计数器高 6 位（0..37），乘 W=6 后作 base。这次 base 要等时钟边沿才知道 → 38 个可能位段必须「都能被选中」→ 综合出 38 组写使能译码 + 数据分发网络。这是全片唯一的运行期切片。</p>
+<pre>// ldpc_board_top.v:197-207
+if (rx_valid &amp;&amp; !busy_dec) begin
+    if (byte_i[0] == 1'b0)
+        rx_lo &lt;= rx_data;                                // 偶数字节：先存低 8bit
+    else
+        lch_flat[byte_i[6:1]*W +: W] &lt;= q88_to_q41({rx_data, rx_lo}); // 奇数字节：拼接写入
+    if (byte_i == 7'd75) begin ... end                   // 76 字节收满 → start_req
+    else byte_i &lt;= byte_i + 7'd1;
+end</pre>
+<svg viewBox="0 0 680 230">
+<text class="tb" x="50" y="24">38:1 写译码网络（每 bit 一套，共 6 套并行）</text>
+<rect x="40" y="40" width="130" height="30" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.4"/>
+<text class="ts" x="52" y="60">byte_i[6:1]（6bit）</text>
+<rect x="40" y="80" width="130" height="30" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.4"/>
+<text class="ts" x="52" y="100">byte_i[0]（奇偶选通）</text>
+<line x1="105" y1="70" x2="105" y2="130" stroke="#475569" stroke-width="1.4"/>
+<line x1="60" y1="130" x2="170" y2="130" stroke="#475569" stroke-width="1.4"/>
+<line x1="60" y1="130" x2="60" y2="150" stroke="#475569" stroke-width="1.2"/>
+<line x1="115" y1="130" x2="115" y2="150" stroke="#475569" stroke-width="1.2"/>
+<line x1="170" y1="130" x2="170" y2="150" stroke="#475569" stroke-width="1.2"/>
+<rect x="30" y="150" width="60" height="24" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+<text class="ts" x="34" y="167">译码 0</text>
+<rect x="100" y="150" width="60" height="24" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+<text class="ts" x="102" y="167">译码 1</text>
+<rect x="160" y="150" width="60" height="24" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+<text class="ts" x="162" y="167">译码 37</text>
+<text class="ts" x="34" y="192">每组 = 6 输入常数比较器（one-hot 使能）× byte_i[0] 与门</text>
+<rect x="290" y="40" width="170" height="30" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.4"/>
+<text class="ts" x="300" y="60">q88_to_q41({rx_data, rx_lo})</text>
+<line x1="375" y1="70" x2="375" y2="94" stroke="#475569" stroke-width="1.4"/>
+<line x1="330" y1="94" x2="430" y2="94" stroke="#475569" stroke-width="1.4"/>
+<line x1="330" y1="94" x2="330" y2="114" stroke="#475569" stroke-width="1.2"/>
+<line x1="380" y1="94" x2="380" y2="114" stroke="#475569" stroke-width="1.2"/>
+<line x1="430" y1="94" x2="430" y2="114" stroke="#475569" stroke-width="1.2"/>
+<rect x="300" y="114" width="60" height="24" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+<text class="ts" x="304" y="131">→ 段 [5:0]</text>
+<rect x="370" y="114" width="66" height="24" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+<text class="ts" x="374" y="131">→ 段 [11:6]</text>
+<rect x="446" y="114" width="70" height="24" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+<text class="ts" x="452" y="131">→ 段 [227:222]</text>
+<text class="ts" x="300" y="165">数据侧：6bit 输入同时可达 38 段的 D 脚，</text>
+<text class="ts" x="300" y="183">由对应译码使能决定哪一段的 FF 真正写入</text>
+<rect x="530" y="40" width="120" height="140" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+<text class="tt" x="540" y="62">资源账</text>
+<text class="ts" x="540" y="84">38 组 one-hot 译码</text>
+<text class="ts" x="540" y="102">（6bit 常数比较）</text>
+<text class="ts" x="540" y="124">+ 38×6 FF 写使能</text>
+<text class="ts" x="540" y="146">≈ 60–80 LUT</text>
+<text class="ts" x="540" y="168">对比常数切片：0</text>
+<text class="ts" x="540" y="190">代价：全程 > 0</text>
+</svg>
+<p class="a">电路要点：<code>byte_i[6:1]*W</code> 里的 ×6 是常数乘法，综合器把它折叠进译码器——每个译码器就是「byte_i[6:1] 等于常数 j」的 6 输入比较，而不是真乘法器。运行期切片的真实代价 ≈ 60–80 LUT，一次性、固定，但与常数侧的「0」形成命运对照。</p>
+
+<h2>§7 generate 版切片：genvar 与 integer for 是同一个命运</h2>
+<p class="m">数学：minsum.v:21-22 和 decoder.v:62 用 <code>generate for + genvar</code> 展开。genvar 与 integer 循环变量在 elaboration 期的待遇完全一样——都变成字面量。generate 只是额外给每个实例起了层次名（<code>g_unpack[3].xxx</code>），方便约束、调试和 netlist 浏览。</p>
+<pre>// ldpc_minsum.v:18-24
+genvar gi;
+generate
+    for (gi = 0; gi &lt; 95; gi = gi + 1) begin : g_unpack
+        assign alpha[gi] = alpha_flat[gi*W +: W];        // 95 组固定线段
+        assign beta_flat[gi*W +: W] = beta[gi];          // 反方向同一次数
+    end
+endgenerate
+// elaboration 后等价于：
+// assign alpha[0] = alpha_flat[5:0];  assign alpha[1] = alpha_flat[11:6]; …
+// 层次名 g_unpack[0]…g_unpack[94] 在 Vivado netlist 里可逐个点开</pre>
+<p class="a">电路要点：generate 切片 = integer for 切片 + 可命名。选哪种纯属风格：decoder 写侧用 integer（因为只是连线），minsum 用 generate（95 组实例想在层次里看得见）。综合结果无差别。</p>
+
+<h2>§8 反事实收拢：如果 decoder 写侧也是运行期会怎样</h2>
+<p class="m">数学：把写侧假设改成「base 来自寄存器」做个思想实验——133 段每段都要可寻址，就得 133 组 one-hot 译码 + 798 个 FF 的写使能网络，而且「一轮一拍写完全部」的静态调度失效，要么串行 133 拍、要么组合巨网。这正是 §2 分水岭两列的差距放大到全片尺度。</p>
+<table>
+<tr><th>维度</th><th>常数切片（93 处）</th><th>运行期切片（1 处）</th></tr>
+<tr><td>base 求值时机</td><td>elaboration（综合前）</td><td>时钟边沿（运行中）</td></tr>
+<tr><td>电路产物</td><td>固定线段，0 LUT</td><td>one-hot 译码 + 使能网络</td></tr>
+<tr><td>调度含义</td><td>静态：一轮一拍全量并行</td><td>动态：谁到谁写</td></tr>
+<tr><td>v4 落点</td><td>decoder/minsum/mvm 数据通路</td><td>UART 收包（事件天然异步）</td></tr>
+<tr><td>设计守则</td><td>核心通路 base 一律编译期常数</td><td>只在协议边界允许"会动的切片"</td></tr>
+</table>
+<p class="a">电路要点：扁平总线 + 常数切片的本质是「把二维数组编码进线序」，RAM 消失后存储只剩排线；运行期切片的本质是「把 RAM 的地址译码器重新请回来」。v4 的架构选择——核心全常数、边界唯一变量——让 798bit 数据通路一分钱逻辑都不花，只给 UART 交了 60–80 LUT 的过路费。</p>
+
+<div class="foot">rtl_version4 · Q49 展开篇 · 生成于 2026-09-28 · 母篇 Q49 图已同步修正（798bit/β 头 lch 尾）· 系列前作：Q12 A5与A2 / Q13 min1链 / Q19 weight树 / Q25-Q26 楼梯链与β坝</div>
+
+</body>
+</html>

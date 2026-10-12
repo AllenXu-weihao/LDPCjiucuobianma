@@ -14,8 +14,8 @@
 | 1 | 浮点参考基准可信（不是自说自话） | Python 浮点金标 ≡ MATLAB 母源，200 帧**逐位一致** | ✅ 已跑 |
 | 2 | 量化代价到底多大 | **ΔFER = 0.03~4.1 pp，等效 dB 代价平均 0.093 dB（最大 0.154）**；位宽 5/6/7/8 在 4dB 工作点 FER 完全相同 | ✅ 已跑 |
 | 3 | 校验/纠错功能是否存活 | 干净信道 100% 合法码字；1 位错纠回 87.6%（浮点 93.1%）；syndrome 判据与浮点一致 | ✅ 已跑 |
-| 4a | v4 RTL 是否与 Q4.1 定点模型逐位等价 | 预期 120 行 × 41 字段**全一致** | ⏳ 待跑 Vivado |
-| 4b | ce 每 4 拍门控与每拍结果是否相同 | 预期**逐位相同**（节拍只改时间） | ⏳ 待跑 Vivado |
+| 4a | v4 RTL 是否与 Q4.1 定点模型逐位等价 | 120 行 × 41 字段**全一致**（posterior/hard_bits/syndrome/整行 0 不一致） | ✅ **已跑，PASS**（2026-09-28） |
+| 4b | ce 每 4 拍门控与每拍结果是否相同 | **逐位相同**（节拍只改时间） | ✅ **已跑，PASS**（2026-09-28） |
 
 **一句话**：位宽管理不破坏校验/纠错功能，代价是约 **0.1 dB**（不是 0.2dB）；v4 的 ce 拆 MMCM 不改任何数据。
 
@@ -133,7 +133,7 @@ MATLAB 母源 ──①浮点≡母源──> Python 浮点金标 ──②差�
 
 ---
 
-## 5. 证明 4：v4 RTL 逐位等价 + 节拍不变性（v4 新增，待跑 Vivado）
+## 5. 证明 4：v4 RTL 逐位等价 + 节拍不变性（✅ 2026-09-28 已跑，双 PASS）
 
 **必要性**：
 - 4a：模型正确 ≠ RTL 正确。饱和写错、截断回卷在模型里看不出来，必须在 RTL 层逐位对齐。
@@ -152,6 +152,23 @@ MATLAB 母源 ──①浮点≡母源──> Python 浮点金标 ──②差�
 - `start` 常有效协议 → 顺带验证 **v4 的 S_DONE 丢帧修复**（v3 连续发帧会丢偶数帧）
 
 **判定**：`tb_check_xsim_v4.py` 输出 `[PASS] v4 双重验证通过` ⇒ 4a、4b 同时成立。
+
+**实测结果（2026-09-28，用户手动跑 Vivado 2018.3）**：
+
+```
+XSim 侧（tb_ldpc_v4_bitexact_behav）：
+  TB-PASS 0 done: rows=120 ce_div=1
+  TB-PASS 1 done: rows=240 ce_div=4
+  TB-DONE frames=20 passes=2 iteration_rows=240 (expect 240)
+  TB-CAPTURE-OK   $finish at 37230 ns
+
+tb_check_xsim_v4.py 侧：
+  [证明4a 位宽] Python Q4.1 金标 vs RTL v4（ce 每拍）
+    posterior 不一致: 0   hard_bits 不一致: 0   syndrome 不一致: 0   整行不一致: 0  ⇒ [PASS] 逐位一致
+  [证明4b 节拍] RTL v4（ce 每拍） vs RTL v4（ce 每4拍）
+    posterior 不一致: 0   hard_bits 不一致: 0   syndrome 不一致: 0   整行不一致: 0  ⇒ [PASS] 逐位一致
+  [PASS] v4 双重验证通过（120 行 × 41 字段）
+```
 
 **自测情况（AI 侧已完成）**：用金标合成"完美结果"与"故意改坏一行"两份输入，PASS / FAIL 两条路径均按预期输出；
 且 `sim_v4/tb_golden_xsim.csv` 与 v3 金标**逐字节相同**（数据通路未改的直接证据）。
@@ -185,9 +202,9 @@ MATLAB 母源 ──①浮点≡母源──> Python 浮点金标 ──②差�
 |---|---|---|---|
 | `sim_v4/v4_quant_delta.py` | **证明 2/3 定量**：Eb/N0 扫描、位宽扫描、误码注入、干净信道 | 无（自造码字+AWGN）→ `results_v4/v4_quant_delta.json`、`v4_quant_tables.md` | ✅ 已跑 |
 | `sim_v4/tb_prep_xsim_v4.py` | **生成 XSim 输入与金标**（复用 v3 定点模型，因数据通路未改） | `sim_v3/tb_vectors_v3.csv` → `tb_frame_data.vh`、`tb_golden_xsim.csv` | ✅ 已跑 |
-| `sim_v4/tb_ldpc_v4_bitexact.v` | **testbench**：喂 20 帧，两个 pass（ce 每拍 / 每 4 拍），逐迭代写 CSV | RTL + `tb_frame_data.vh` → `xsim_results_v4.csv` | ⏳ 待 Vivado |
-| `sim_v4/tb_check_xsim_v4.py` | **双重比对**：pass0 vs 金标（4a）、pass1 vs pass0（4b） | `xsim_results_v4.csv` + 金标 → PASS/FAIL 明细 | ✅ 自测通过 |
-| `fpga/create_vivado_2018.3_v4_sim.tcl` | 一条龙：建独立仿真工程 → 跑仿真 → 拷回结果 | tcl → 工程 + 结果 | ⏳ 待跑 |
+| `sim_v4/tb_ldpc_v4_bitexact.v` | **testbench**：喂 20 帧，两个 pass（ce 每拍 / 每 4 拍），逐迭代写 CSV | RTL + `tb_frame_data.vh` → `xsim_results_v4.csv` | ✅ 已跑（240 行，TB-PASS×2） |
+| `sim_v4/tb_check_xsim_v4.py` | **双重比对**：pass0 vs 金标（4a）、pass1 vs pass0（4b） | `xsim_results_v4.csv` + 金标 → PASS/FAIL 明细 | ✅ **实跑双 PASS** |
+| `fpga/create_vivado_2018.3_v4_sim.tcl` | 一条龙：建独立仿真工程 → 跑仿真 → 拷回结果 | tcl → 工程 + 结果 | ✅ 已跑 |
 | `results_v4/v4_quant_tables.md` | 证明 2/3 的表格（自动生成，可贴报告） | — | ✅ |
 | `sim_v3/v3_verify_bitwidth.py` | 证明 1 的浮点/定点模型 + MATLAB 对比 + T0 交叉校验 | 报告改为写 `bitwidth_verification_auto.md`（**不再覆盖**人工报告） | ✅ 已跑 |
 | `sim_v3/matlab_gold_batch.m` | MATLAB 母源金标（调用真母源函数与矩阵） | `vectors_real.csv` → `matlab_gold_hard.csv`、`matlab_gold_sws.csv` | ✅ 已跑 |
@@ -196,19 +213,27 @@ MATLAB 母源 ──①浮点≡母源──> Python 浮点金标 ──②差�
 
 ## 7. 人工复现步骤（cwd = `LDPC_digital`）
 
+> **详细版见 `results_v4/v4位宽验证_复现手册.md`**（含环境坑、期望输出、卡点排查、幂等性证据）。
+> ⚠ 本机裸 `python` 解析到无 numpy 的解释器，脚本必须用全路径 Python312：
+> `$PY = "C:\Users\123\AppData\Local\Programs\Python\Python312\python.exe"`（numpy 2.5.0）。
+
 ```powershell
 # ---------- 证明 1（MATLAB 母源，可选：结果文件已在仓库）----------
 matlab -batch "cd('sim_v3'); matlab_gold_batch"
 
 # ---------- 证明 1/2/3（模型级，约 3 秒）----------
-python sim_v4\v4_quant_delta.py            # 精确表格
-python sim_v3\v3_verify_bitwidth.py        # 浮点 vs MATLAB 交叉校验
+& $PY sim_v4\v4_quant_delta.py            # 精确表格（实测 2 秒）
+& $PY sim_v3\v3_verify_bitwidth.py        # 浮点 vs MATLAB 交叉校验
 
 # ---------- 证明 4（RTL 逐位等价 + 节拍不变性，约 1~2 分钟）----------
-python sim_v4\tb_prep_xsim_v4.py
+& $PY sim_v4\tb_prep_xsim_v4.py
 & "E:\Vivado_2018.3\Vivado\2018.3\bin\vivado.bat" -mode batch -source fpga\create_vivado_2018.3_v4_sim.tcl
-python sim_v4\tb_check_xsim_v4.py
+& $PY sim_v4\tb_check_xsim_v4.py
 ```
+
+**可选前置自查**（不装 Vivado 也能验证比对链路）：用金标合成"完美结果"喂给比对脚本，期望双 PASS —— 命令见复现手册 §5，2026-09-28 实测通过。
+
+**幂等性实测**（2026-09-28）：重跑 `tb_prep_xsim_v4.py` 后金标 md5 未变、`git status` 中 `sim_v4/` 与 `results_v4/` 零改动 → 结果与提交版本逐字节一致。
 
 证明 4 的通过标志（三项全绿）：
 
@@ -227,7 +252,7 @@ python sim_v4\tb_check_xsim_v4.py
 | 证明 1（浮点基准 = MATLAB 母源） | ✅ 0/200 不一致 |
 | 证明 2（量化代价 0.093 dB 平均 / 最大 0.154；ΔFER 0.03~4.1pp） | ✅ |
 | 证明 3（干净信道 100% 合法码字；1 位错 87.6%；bit37 弱点与位宽无关） | ✅ |
-| 证明 4a / 4b | ⏳ **待人工跑 Vivado**（脚本与金标已就绪，比对脚本已自测） |
+| 证明 4a / 4b | ✅ **实跑双 PASS（2026-09-28）**：120 行 × 41 字段，posterior/hard_bits/syndrome/整行 0 不一致；ce 每 4 拍门控与每拍逐位相同 ⇒ **四级证据链闭环** |
 
 ### ⚠️ 待核对项：LLR 下发标度（影响粒度是 1.0 还是 0.5）
 
@@ -238,7 +263,7 @@ python sim_v4\tb_check_xsim_v4.py
 - 若 PC 端按 **real × 256**（真 Q8.8）下发，则得到 stored = 2×real ⇒ 粒度 0.5、饱和 ±15.5。
 
 两种标度都自洽（译码对均匀缩放不敏感，只是饱和点不同），但**量化代价的数字会略有差异**。
-建议上板实测时固定一种标度并记录（EVB 上位机下发 LLR 的那段代码即为准）。
+现阶段无板卡：以 PC 下发端实际采用的标度为准记录即可（EVB 上位机下发 LLR 的那段代码即为准）；若未来上板，再实测复核。
 
 ### 已知边界（如实声明）
 

@@ -1,0 +1,85 @@
+Information: Updating design information... (UID-85)
+Warning: Design 'ldpc_asic_top_W6_DEPLOYED1' contains 2 high-fanout nets. A fanout number of 1000 will be used for delay calculations involving these nets. (TIM-134)
+ 
+****************************************
+Report : qor
+Design : ldpc_asic_top_W6_DEPLOYED1
+Version: V-2023.12-SP1
+Date   : Mon Oct 12 15:01:00 2026
+****************************************
+
+
+  Timing Path Group 'core_clk'
+  -----------------------------------
+  Levels of Logic:              81.00
+  Critical Path Length:          6.18
+  Critical Path Slack:          21.36
+  Critical Path Clk Period:     27.78
+  Total Negative Slack:          0.00
+  No. of Violating Paths:        0.00
+  Worst Hold Violation:         -0.10
+  Total Hold Violation:       -116.90
+  No. of Hold Violations:     2095.00
+  -----------------------------------
+
+
+  Cell Count
+  -----------------------------------
+  Hierarchical Cell Count:          3
+  Hierarchical Port Count:       4438
+  Leaf Cell Count:              15316
+  Buf/Inv Cell Count:            2406
+  Buf Cell Count:                 100
+  Inv Cell Count:                2306
+  CT Buf/Inv Cell Count:            0
+  Combinational Cell Count:     13219
+  Sequential Cell Count:         2097
+  Macro Count:                      0
+  -----------------------------------
+
+
+  Area
+  -----------------------------------
+  Combinational Area:    17155.670039
+  Noncombinational Area: 11156.040360
+  Buf/Inv Area:           1321.222010
+  Total Buffer Area:            89.91
+  Total Inverter Area:        1231.31
+  Macro/Black Box Area:      0.000000
+  Net Area:                  0.000000
+  -----------------------------------
+  Cell Area:             28311.710399
+  Design Area:           28311.710399
+
+
+  Design Rules
+  -----------------------------------
+  Total Number of Nets:         16792
+  Nets With Violations:             1
+  Max Trans Violations:             0
+  Max Cap Violations:               1
+  -----------------------------------
+
+
+  Hostname: DESKTOP-D2C814G
+
+  Compile CPU Statistics
+  -----------------------------------------
+  Resource Sharing:                    3.89
+  Logic Optimization:                  1.06
+  Mapping Optimization:                5.40
+  -----------------------------------------
+  Overall Compile Time:               36.76
+  Overall Compile Wall Clock Time:    39.17
+
+  --------------------------------------------------------------------
+
+  Design  WNS: 0.00  TNS: 0.00  Number of Violating Paths: 0
+
+
+  Design (Hold)  WNS: 0.10  TNS: 116.90  Number of Violating Paths: 2095
+
+  --------------------------------------------------------------------
+
+
+1

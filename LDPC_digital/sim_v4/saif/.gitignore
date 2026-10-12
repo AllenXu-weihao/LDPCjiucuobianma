@@ -1,0 +1,15 @@
+# SAIF 回注流程：运行时生成的中间产物（体积大，随时可重跑再生成，不进仓库）
+saif_work/
+ldpc_board_top_v4_funcsim.v
+ldpc_decode_v4.saif
+saif_hier_v4.vh
+
+# 仿真器杂项
+xsim.dir/
+*.jou
+*.log
+*.pb
+*.wdb
+
+# 注意：功耗报告是结论产物，要提交，不要加进忽略
+#   ldpc_board_top_v4_power_saif_<档>.rpt
